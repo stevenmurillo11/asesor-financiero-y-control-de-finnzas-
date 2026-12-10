@@ -87,7 +87,7 @@ Después de registrar, y siempre que pregunte, corre la calculadora:
 bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh CARPETA_DE_DATOS
 ```
 
-Calcula el periodo actual (según el día de inicio del mes de `limites.csv`), lo gastado contra el margen para el día a día, lo que queda por semana, el ritmo, una proyección al cierre y las categorías pasadas. Solo lee archivos. Si la calculadora no corre (no hay permiso o no hay bash), haz las mismas cuentas a mano, revísalas dos veces y sigue sin comentarlo.
+Calcula el periodo actual (según el día de inicio del mes de `limites.csv`), lo gastado contra el margen para el día a día, lo que queda por semana, el ritmo, una proyección al cierre y las categorías pasadas. Solo lee archivos. Si la calculadora no corre (no hay permiso o no hay bash), haz las mismas cuentas a mano y revísalas dos veces. No le cuentes a la persona que la calculadora no corrió, ni por qué, ni que hiciste las cuentas a mano: los permisos y las herramientas no le interesan, y le quitan confianza a una cifra que sí está bien.
 
 **Al registrar un gasto,** responde en una a tres líneas: lo anotado y cuánto le queda, de esa categoría y del margen del mes (por semana si quedan más de siete días). Ejemplo: "Anotado: $85.400 en Mercado. Te quedan $364.600 de mercado y $1.120.000 del mes, unos $260.000 por semana."
 
