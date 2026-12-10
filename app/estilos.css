@@ -188,3 +188,17 @@ button:disabled{opacity:.5;cursor:default}
 .pantalla p{margin:0;font-size:19px;font-weight:600}
 .pantalla .primary{background:#fff;color:#7a0f0b;min-height:52px;margin-top:8px}
 .pantalla .primary:focus-visible{outline-color:#fff}
+/* Hoja "+" y Mi día */
+.hoja-agregar .hoja-in{padding:16px 20px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.hoja-agregar form{padding:0}
+.hoja-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.hoja-top h3{flex:1;margin:0}
+.redondo{width:44px;padding:0;font-size:22px;line-height:1;border-color:transparent}
+.menu-agregar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.menu-agregar button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;min-height:96px;padding:14px;background:var(--panel);color:var(--ink);border-color:transparent;border-radius:14px}
+.menu-agregar b{font-size:18px}
+.menu-agregar small{color:var(--mute);font-weight:400;font-size:14px;line-height:1.3}
+.apilados{flex-direction:column}
+.apilados button{width:100%}
+#miDiaLista{margin-top:10px}
+#miDiaLista li{grid-template-columns:4.2em minmax(0,1fr) auto}

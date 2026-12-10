@@ -67,42 +67,6 @@
   </div>
   <div class="btns midia"><button class="ghost" id="btnMiDia" type="button">Mi día: cerrar el día</button></div>
 
-  <div class="cols" id="anotarBox">
-    <div>
-      <section class="card">
-        <h2>Cuéntame qué gastaste</h2>
-        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
-        <label for="vozTxt">Lo que gastaste</label>
-        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
-        <div class="btns">
-          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
-          <button class="primary" id="entender" type="button">Entender</button>
-        </div>
-        <div id="revision" hidden>
-          <ul class="rev" id="revLista"></ul>
-          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
-        </div>
-        <p class="msg" id="vozMsg"></p>
-      </section>
-
-      <section class="card">
-        <h2>Anotar a mano</h2>
-        <form id="rapido" novalidate>
-          <div class="two">
-            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
-          </div>
-          <label id="catLbl">Categoría</label>
-          <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
-          <p class="pasado-aviso" id="pasadoAviso" role="status" hidden></p>
-          <label for="nota">Nota (opcional)</label>
-          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
-          <div class="btns"><button class="primary" type="submit">Guardar gasto</button></div>
-          <p class="msg" id="rapMsg"></p>
-        </form>
-      </section>
-    </div>
-  </div>
   </div>
 
   <div id="vistaHist" hidden>
@@ -200,6 +164,66 @@
     <h2 id="pantallaTit"></h2>
     <p id="pantallaTxt"></p>
     <button class="primary" value="ok" id="pantallaOk">Entendido</button>
+  </form>
+</dialog>
+<dialog class="conf hoja-agregar" id="agregarDlg" aria-labelledby="agregarTit">
+  <div class="hoja-in">
+    <div class="hoja-top">
+      <button type="button" class="ghost redondo" id="agregarVolver" aria-label="Volver" hidden>‹</button>
+      <h3 id="agregarTit">Agregar</h3>
+      <button type="button" class="ghost redondo" id="agregarCerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="menu-agregar" id="agregarMenu">
+      <button type="button" data-agregar="gasto"><b>Gasto</b><small>Lo que pagaste</small></button>
+      <button type="button" data-agregar="ingreso"><b>Ingreso</b><small>Lo que te entró</small></button>
+      <button type="button" data-agregar="dictar"><b>Dictar</b><small>Dilo como te salga y Claude lo anota</small></button>
+      <button type="button" data-agregar="midia"><b>Mi día</b><small>Mira lo de hoy y ciérralo</small></button>
+    </div>
+    <div id="panelForm" hidden>
+<form id="rapido" novalidate>
+          <div class="two">
+            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+          </div>
+          <div id="catZona">
+          <label id="catLbl">Categoría</label>
+          <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
+          <p class="pasado-aviso" id="pasadoAviso" role="status" hidden></p>
+          </div>
+          <label for="nota">Nota (opcional)</label>
+          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
+          <div class="btns"><button class="primary" type="submit" id="guardarBtn">Guardar gasto</button></div>
+          <p class="msg" id="rapMsg"></p>
+        </form>
+    </div>
+    <div id="panelVoz" hidden>
+        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
+        <label for="vozTxt">Lo que gastaste</label>
+        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
+        <div class="btns">
+          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
+          <button class="primary" id="entender" type="button">Entender</button>
+        </div>
+        <div id="revision" hidden>
+          <ul class="rev" id="revLista"></ul>
+          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
+        </div>
+        <p class="msg" id="vozMsg"></p>
+      
+    </div>
+  </div>
+</dialog>
+<dialog class="conf hoja" id="miDiaDlg" aria-labelledby="miDiaTit">
+  <form method="dialog">
+    <h3 id="miDiaTit">Mi día</h3>
+    <p id="miDiaTxt"></p>
+    <ul class="list" id="miDiaLista"></ul>
+    <div class="btns apilados">
+      <button type="button" class="primary" id="diaTodo">Ya anoté todo</button>
+      <button type="button" class="ghost" id="diaNada">Hoy no gasté nada</button>
+      <button type="button" class="ghost" id="diaFalta">Agregar lo que falta</button>
+    </div>
+    <div class="btns"><button class="ghost" value="cerrar">Cerrar</button></div>
   </form>
 </dialog>
 <nav class="barra" aria-label="Secciones">

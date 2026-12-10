@@ -162,10 +162,7 @@ $('usarEj').addEventListener('click', async () => {
   try { await App.datos.guardarConfigEntera({...EJEMPLO, inicio: hoyStr()}); } catch(err){ toast('No se pudo guardar el presupuesto.'); }
 });
 
-// Por ahora "Mi día" cierra el día de una vez; en la próxima tarea abre su propia hoja.
-$('btnMiDia').addEventListener('click', async () => {
-  try { await App.datos.marcarDia(hoyStr(), 'listo'); toast('Listo: hoy quedó anotado.'); } catch(e){ toast('No se pudo guardar.'); }
-});
+$('btnMiDia').addEventListener('click', () => App.agregar.miDia());
 
 // ---- Días pendientes ----
 const ACCIONES = {nada: 'listo', todo: 'listo', olvido: 'sin-recuerdo'};

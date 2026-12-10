@@ -56,7 +56,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   await p.click('#navHist'); await p.waitForTimeout(100);
   ok(await p.isVisible('#franja'), 'muy: la franja sale también en Historial');
   await p.click('#navHoy'); await p.waitForTimeout(100);
-  await p.click('.pill[data-cat="comida"]'); await p.waitForTimeout(100);
+  await p.click('#btnAgregar'); await p.click('[data-agregar="gasto"]'); await p.click('.pill[data-cat="comida"]'); await p.waitForTimeout(100);
   ok((await p.textContent('#pasadoAviso')).includes('Ya vas $10.00 por encima en Comida'), 'muy: al elegir Comida lo recuerda: ' + await p.textContent('#pasadoAviso'));
   await p.click('.pill[data-cat="mercado"]'); await p.waitForTimeout(100);
   ok(!(await p.isVisible('#pasadoAviso')), 'en una categoría con margen no dice nada');
@@ -66,7 +66,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   ({p, ctx} = await abrir(semilla('suave'), 'suave')); await p.waitForTimeout(500);
   ok(!(await abierta(p)), 'suave: no se abre la pantalla completa');
   ok(await p.isVisible('#franja'), 'suave: la franja sí está');
-  await p.click('.pill[data-cat="comida"]'); await p.waitForTimeout(100);
+  await p.click('#btnAgregar'); await p.click('[data-agregar="gasto"]'); await p.click('.pill[data-cat="comida"]'); await p.waitForTimeout(100);
   ok(!(await p.isVisible('#pasadoAviso')), 'suave: al elegir Comida no insiste');
   await ctx.close();
 

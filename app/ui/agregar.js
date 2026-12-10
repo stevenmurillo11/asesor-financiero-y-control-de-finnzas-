@@ -1,5 +1,5 @@
-// Agregar: anotar a mano y por voz. En la próxima tarea esto pasa a la hoja "+".
-let catSel = null, pend = [];
+// Hoja "+": gasto, ingreso, dictar y Mi día.
+let catSel = null, pend = [], modo = 'gasto';
 // Con "Muy insistente", al elegir una categoría ya pasada se recuerda cuánto va por encima.
 function pintarPasado(){
   const el = $('pasadoAviso');
@@ -10,7 +10,7 @@ function pintarPasado(){
 }
 function pintarPills(){
   const cats = E.cfg?.categorias || [];
-  $('pills').innerHTML = [...cats, {id:'ingreso', nombre:'Ingreso'}, {id:'ahorro', nombre:'A mi ahorro'}].map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
+  $('pills').innerHTML = [...cats, {id:'ahorro', nombre:'A mi ahorro'}].map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
   pintarPasado();
 }
 $('fecha').value = hoyStr();
@@ -21,11 +21,13 @@ $('rapido').addEventListener('submit', async e => {
   e.preventDefault();
   const m = parseMonto($('monto').value);
   if (!(m > 0)) return aviso('rapMsg', 'Escribe el monto.', true);
-  if (!catSel) return aviso('rapMsg', 'Elige una categoría.', true);
+  const cat = modo === 'ingreso' ? 'ingreso' : catSel;
+  if (!cat) return aviso('rapMsg', 'Elige una categoría.', true);
   try {
-    await App.datos.guardarMovimientos([{monto: m, tipo: tipoDe(catSel), categoria: catSel, nota: $('nota').value.trim().slice(0, 60), fecha: $('fecha').value || hoyStr(), origen: 'manual'}]);
-    $('monto').value = ''; $('nota').value = ''; catSel = null; pintarPills();
-    aviso('rapMsg', `Guardado: ${money(m)}.`);
+    await App.datos.guardarMovimientos([{monto: m, tipo: tipoDe(cat), categoria: cat, nota: $('nota').value.trim().slice(0, 60), fecha: C.fechaValida($('fecha').value) ? $('fecha').value : hoyStr(), origen: 'manual'}]);
+    $('monto').value = ''; $('nota').value = ''; catSel = null; pintarPills(); aviso('rapMsg', '');
+    $('agregarDlg').close();
+    toast(`Guardado: ${modo === 'ingreso' ? '+' : ''}${money(m)}${cat === 'ahorro' ? ' a tu ahorro' : modo === 'ingreso' ? '' : ' en ' + catNombre(cat)}.`);
   } catch(err){ aviso('rapMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
 });
 
@@ -47,8 +49,9 @@ $('guardarRev').addEventListener('click', async () => {
   if (!ok.length) return aviso('vozMsg', 'No hay montos para guardar.', true);
   try {
     await App.datos.guardarMovimientos(ok.map(p => ({...p, origen: 'voz'})));
-    pend = []; pintarRevision(); $('vozTxt').value = '';
-    aviso('vozMsg', ok.length === 1 ? 'Guardé 1 movimiento.' : `Guardé ${ok.length} movimientos.`);
+    pend = []; pintarRevision(); $('vozTxt').value = ''; aviso('vozMsg', '');
+    $('agregarDlg').close();
+    toast(ok.length === 1 ? 'Guardé 1 movimiento.' : `Guardé ${ok.length} movimientos.`);
   } catch(err){ aviso('vozMsg', 'No se pudo guardar. Intenta de nuevo.', true); }
 });
 
@@ -107,13 +110,56 @@ Lo que dijo la persona:
     d.start().catch(e => { if (e?.code === 'not_granted'){ mic.hidden = true; aviso('vozMsg', 'Sin permiso de micrófono: usa el del teclado.', true); } });
   });
 })();
-App.vistas.agregar = {pintar: pintarPills};
-// Lleva al formulario para anotar un gasto de cierto día (lo usa la lista de días pendientes).
-App.agregar = {
-  abrir(fecha){
-    if (fecha) $('fecha').value = fecha;
-    $('anotarBox').scrollIntoView({behavior: 'smooth', block: 'start'});
-    $('monto').focus({preventScroll: true});
+const TITULOS = {menu: 'Agregar', gasto: 'Anotar un gasto', ingreso: 'Anotar un ingreso', dictar: 'Dictar'};
+function panel(p, fecha){
+  $('agregarMenu').hidden = p !== 'menu';
+  $('panelForm').hidden = p !== 'gasto' && p !== 'ingreso';
+  $('panelVoz').hidden = p !== 'dictar';
+  $('agregarVolver').hidden = p === 'menu';
+  $('agregarTit').textContent = TITULOS[p];
+  if (p === 'gasto' || p === 'ingreso'){
+    modo = p; $('catZona').hidden = p === 'ingreso';
+    $('fecha').value = fecha || hoyStr(); $('guardarBtn').textContent = p === 'ingreso' ? 'Guardar ingreso' : 'Guardar gasto';
+    aviso('rapMsg', ''); pintarPills(); $('monto').focus();
   }
-};
-$('btnAgregar').addEventListener('click', () => { App.nav.ver('hoy'); App.agregar.abrir(); });
+  if (p === 'dictar') $('vozTxt').focus();
+}
+function abrirHoja(p, fecha){
+  const d = $('agregarDlg');
+  if (!d.open) d.showModal();
+  panel(p, fecha);
+}
+
+// ---- Mi día ----
+function pintarMiDia(){
+  const hoy = hoyStr(), deHoy = E.movs.filter(g => g.fecha === hoy && C.mesDe(g) === hoy.slice(0, 7));
+  const listo = (E.dias?.[hoy.slice(0, 7)] || {})[hoy] === 'listo';
+  const gastado = deHoy.filter(g => g.tipo === 'gasto').reduce((t, g) => t + (+g.monto || 0), 0);
+  $('miDiaTxt').textContent = (deHoy.length ? `Hoy anotaste ${deHoy.length === 1 ? '1 movimiento' : deHoy.length + ' movimientos'}: ${money(gastado)} en gastos.` : 'Todavía no anotaste nada hoy.')
+    + (listo ? ' Hoy ya quedó cerrado.' : ' ¿Falta algo?');
+  $('miDiaLista').innerHTML = deHoy.map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}<small>${g.tipo === 'ahorro' ? '→ ahorro' : esc(catNombre(g.categoria))}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : g.tipo === 'ahorro' ? 'ah' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span></li>`).join('');
+}
+function abrirMiDia(){
+  if ($('agregarDlg').open) $('agregarDlg').close();
+  pintarMiDia(); $('miDiaDlg').showModal();
+}
+async function cerrarDia(texto){
+  try { await App.datos.marcarDia(hoyStr(), 'listo'); $('miDiaDlg').close(); toast(texto); }
+  catch(e){ toast('No se pudo guardar. Revisa tu conexión.'); }
+}
+$('diaTodo').addEventListener('click', () => cerrarDia('Listo: hoy quedó cerrado.'));
+$('diaNada').addEventListener('click', () => cerrarDia('Listo: hoy sin gastos.'));
+$('diaFalta').addEventListener('click', () => { $('miDiaDlg').close(); abrirHoja('gasto'); });
+
+$('agregarMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-agregar]'); if (!b) return;
+  if (b.dataset.agregar === 'midia') abrirMiDia(); else panel(b.dataset.agregar);
+});
+$('agregarVolver').addEventListener('click', () => panel('menu'));
+$('agregarCerrar').addEventListener('click', () => $('agregarDlg').close());
+for (const id of ['agregarDlg', 'miDiaDlg']) $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });
+$('btnAgregar').addEventListener('click', () => abrirHoja('menu'));
+
+App.vistas.agregar = {pintar(){ pintarPills(); if ($('miDiaDlg').open) pintarMiDia(); }};
+// Lo usan Hoy (botón Mi día) y la lista de días pendientes ("Agregar gasto" de un día).
+App.agregar = {abrir: fecha => abrirHoja('gasto', fecha), miDia: abrirMiDia};
