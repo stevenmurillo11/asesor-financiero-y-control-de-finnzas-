@@ -4,19 +4,25 @@
 # Uso: bash chequeo-pendiente.sh CARPETA_DE_DATOS
 #
 # Lee la línea "- Chequeo diario: 21:00 (America/Los_Angeles), todos los días"
-# de perfil.md y los días ya hechos de registro/chequeos.md. Imprime dos líneas:
+# de perfil.md y lo ya registrado en registro/chequeos.md, y cuenta TODOS los
+# días sin registrar desde que se activó el chequeo ("# desde="): ninguno se
+# olvida. Hoy cuenta solo si ya pasó la hora. Imprime dos líneas:
 #   1. Datos, para los hooks:
 #      configurado=no
-#      configurado=si estado=activo|pausado pendiente=hoy|ayer|ambos|no hoy=AAAA-MM-DD
-#        ayer=AAAA-MM-DD hora=HH:MM zona=Zona/IANA zona_ok=si|no ahora=AAAA-MM-DDTHH:MM dia=lunes
+#      configurado=si estado=activo|pausado pendiente=si|no faltan=N hoy_falta=si|no
+#        ayer_falta=si|no esperan_datos=K dias=AAAA-MM-DD..AAAA-MM-DD,AAAA-MM-DD
+#        hoy=AAAA-MM-DD ayer=AAAA-MM-DD hora=HH:MM zona=Zona/IANA zona_ok=si|no
+#        ahora=AAAA-MM-DDTHH:MM dia=lunes
+#      "faltan" incluye los días marcados "pendiente:" (no los recordaba y
+#      esperan un extracto o capturas); "esperan_datos" dice cuántos son.
 #   2. Una frase en español con lo mismo.
 #
-# "pendiente=ayer" solo sale si el chequeo ya estaba activo ayer ("# desde=" en
-# chequeos.md): nunca pregunta por días de antes de configurarlo, ni por los de
-# hace más de un día (esos se cuadran con el extracto del mes).
+# En chequeos.md, un día queda cubierto con una línea "- AAAA-MM-DD: ..." o con
+# un rango "- AAAA-MM-DD a AAAA-MM-DD: ...". Si el texto después de la fecha
+# empieza con "pendiente", el día sigue contando como faltante.
 #
-# Solo usa bash y una llamada a date. Para pruebas, ASESOR_AHORA="AAAA-MM-DD HH:MM"
-# fija la fecha y la hora de la persona.
+# Solo usa bash (3.2 o más nuevo) y una llamada a date. Para pruebas,
+# ASESOR_AHORA="AAAA-MM-DD HH:MM" fija la fecha y la hora de la persona.
 
 set -u
 
@@ -69,10 +75,15 @@ rez='([A-Za-z_]+/[A-Za-z_]+(/[A-Za-z_]+)?)'
 
 ESTADO=activo
 case "$linea" in *ausad*|*esactivad*) ESTADO=pausado ;; esac
-# "pausado hasta AAAA-MM-DD": vuelve solo ese día (se revisa más abajo, con la fecha de hoy).
-PAUSA_HASTA=""
-rph='ausad[oa][[:space:]]+hasta[[:space:]]+(el[[:space:]]+)?([0-9]{4}-[0-9]{2}-[0-9]{2})'
-[[ $linea =~ $rph ]] && PAUSA_HASTA="${BASH_REMATCH[2]}"
+# "pausado desde AAAA-MM-DD hasta AAAA-MM-DD": esos días no cuentan, y el día
+# "hasta" vuelve solo (se revisa más abajo, con la fecha de hoy).
+PAUSA_DESDE=""; PAUSA_HASTA=""
+rph='hasta[[:space:]]+(el[[:space:]]+)?([0-9]{4}-[0-9]{2}-[0-9]{2})'
+rpd='ausad[oa][[:space:]]+desde[[:space:]]+(el[[:space:]]+)?([0-9]{4}-[0-9]{2}-[0-9]{2})'
+if [ "$ESTADO" = pausado ]; then
+  [[ $linea =~ $rph ]] && PAUSA_HASTA="${BASH_REMATCH[2]}"
+  [[ $linea =~ $rpd ]] && PAUSA_DESDE="${BASH_REMATCH[2]}"
+fi
 SOLO_SEMANA=no
 case "$linea" in *unes\ a\ viernes*|*"días hábiles"*|*"dias habiles"*) SOLO_SEMANA=si ;; esac
 
@@ -137,43 +148,110 @@ toca() {   # toca DIA_SEMANA -> 0 si ese día hay chequeo
   [ "$1" -ge 1 ] && [ "$1" -le 5 ]
 }
 
-# --- Lo que ya se hizo -----------------------------------------------------------
-HECHO_HOY=no; HECHO_AYER=no; DESDE=""
+a_num() {  # a_num AAAA-MM-DD -> NUM (días desde 1970); 1 si la fecha no sirve
+  local rf='^([0-9]{4})-([0-9]{2})-([0-9]{2})'
+  [[ $1 =~ $rf ]] || return 1
+  a_dias $((10#${BASH_REMATCH[1]})) $((10#${BASH_REMATCH[2]})) $((10#${BASH_REMATCH[3]}))
+  NUM=$DIAS
+}
+
+# --- Lo que ya se registró -------------------------------------------------------
+# CUB[n]=1 si el día n está cubierto; ESP[n]=1 si quedó "pendiente" (espera datos).
+# Arreglos indexados (bash 3.2 no tiene asociativos); los índices son días desde 1970.
+CUB=(); ESP=(); DESDE=""
+rr='^-[[:space:]]+([0-9]{4}-[0-9]{2}-[0-9]{2})([[:space:]]+(a|al|hasta)[[:space:]]+([0-9]{4}-[0-9]{2}-[0-9]{2}))?[[:space:]]*:?[[:space:]]*(.*)$'
 if [ -r "$CHEQUEOS" ]; then
   while IFS= read -r l || [ -n "$l" ]; do
     t="${l#"${l%%[![:space:]]*}"}"
     case "$t" in
-      "# desde="*) DESDE="${t#\# desde=}"; DESDE="${DESDE:0:10}" ;;
-      "- $HOY"*) HECHO_HOY=si ;;
-      "- $AYER"*) HECHO_AYER=si ;;
+      "# desde="*) DESDE="${t#\# desde=}"; DESDE="${DESDE:0:10}"; continue ;;
     esac
+    [[ $t =~ $rr ]] || continue
+    d1="${BASH_REMATCH[1]}"; d2="${BASH_REMATCH[4]:-$d1}"; resto="${BASH_REMATCH[5]}"
+    a_num "$d1" || continue; n1=$NUM
+    a_num "$d2" || continue; n2=$NUM
+    [ "$n2" -ge "$n1" ] || continue
+    [ $((n2 - n1)) -le 400 ] || n2=$((n1 + 400))
+    espera=no
+    case "$resto" in [Pp]endiente*) espera=si ;; esac
+    n=$n1
+    while [ "$n" -le "$n2" ]; do
+      if [ "$espera" = si ]; then
+        [ -n "${CUB[$n]:-}" ] || ESP[$n]=1
+      else
+        CUB[$n]=1; unset 'ESP[$n]'
+      fi
+      n=$((n + 1))
+    done
   done < "$CHEQUEOS"
 fi
 
-PEND_HOY=no; PEND_AYER=no
-if [ "$ESTADO" = activo ]; then
-  if toca "$W_HOY" && [ "$HECHO_HOY" = no ] && [ $((AH * 60 + AM)) -ge $((H * 60 + M)) ]; then
-    PEND_HOY=si
-  fi
-  # Ayer, solo si el chequeo ya estaba activo ayer (las fechas ISO se comparan como texto).
-  if toca "$W_AYER" && [ "$HECHO_AYER" = no ] && [ -n "$DESDE" ] && ! [[ $DESDE > $AYER ]] \
-     && { [ -z "$PAUSA_HASTA" ] || ! [[ $PAUSA_HASTA > $AYER ]]; }; then
-    PEND_AYER=si
-  fi
-fi
-case "$PEND_HOY$PEND_AYER" in
-  sisi) PEND=ambos ;; sino) PEND=hoy ;; nosi) PEND=ayer ;; *) PEND=no ;;
-esac
+# --- Días que faltan -------------------------------------------------------------
+N_PD=-1; N_PH=-1
+[ -n "$PAUSA_DESDE" ] && a_num "$PAUSA_DESDE" && N_PD=$NUM
+[ -n "$PAUSA_HASTA" ] && a_num "$PAUSA_HASTA" && N_PH=$NUM
 
-echo "configurado=si estado=$ESTADO pendiente=$PEND hoy=$HOY ayer=$AYER hora=$HORA zona=${ZONA:-local} zona_ok=$ZONA_OK ahora=$AHORA_ISO dia=$DIA"
+en_pausa() {  # en_pausa NUM -> 0 si ese día estaba pausado
+  [ "$N_PH" -ge 0 ] || return 1
+  [ "$1" -lt "$N_PH" ] || return 1
+  [ "$N_PD" -lt 0 ] || [ "$1" -ge "$N_PD" ]
+}
+
+FALTAN=0; ESPERAN=0; HOY_FALTA=no; AYER_FALTA=no; DIAS_TXT=""; RANGOS=0
+ini=-1; fin=-1
+cerrar_rango() {
+  [ "$ini" -ge 0 ] || return 0
+  RANGOS=$((RANGOS + 1))
+  if [ "$RANGOS" -le 12 ]; then
+    a_fecha "$ini"; local f1=$FECHA
+    if [ "$fin" -gt "$ini" ]; then a_fecha "$fin"; f1="$f1..$FECHA"; fi
+    DIAS_TXT="${DIAS_TXT:+$DIAS_TXT,}$f1"
+  elif [ "$RANGOS" -eq 13 ]; then
+    DIAS_TXT="$DIAS_TXT,…"
+  fi
+  ini=-1; fin=-1
+}
+
+if [ "$ESTADO" = activo ] && [ -n "$DESDE" ] && a_num "$DESDE"; then
+  n=$NUM
+  ultimo=$N_HOY
+  [ $((AH * 60 + AM)) -ge $((H * 60 + M)) ] || ultimo=$((N_HOY - 1))
+  [ $((ultimo - n)) -le 3660 ] || n=$((ultimo - 3660))   # tope de diez años
+  while [ "$n" -le "$ultimo" ]; do
+    falta=no
+    if toca $(((n + 4) % 7)) && ! en_pausa "$n" && [ -z "${CUB[$n]:-}" ]; then
+      falta=si
+      FALTAN=$((FALTAN + 1))
+      [ -n "${ESP[$n]:-}" ] && ESPERAN=$((ESPERAN + 1))
+      [ "$n" -eq "$N_HOY" ] && HOY_FALTA=si
+      [ "$n" -eq $((N_HOY - 1)) ] && AYER_FALTA=si
+    fi
+    if [ "$falta" = si ]; then
+      if [ "$fin" -eq $((n - 1)) ]; then fin=$n; else cerrar_rango; ini=$n; fin=$n; fi
+    fi
+    n=$((n + 1))
+  done
+  cerrar_rango
+fi
+PEND=no; [ "$FALTAN" -gt 0 ] && PEND=si
+
+echo "configurado=si estado=$ESTADO pendiente=$PEND faltan=$FALTAN hoy_falta=$HOY_FALTA ayer_falta=$AYER_FALTA esperan_datos=$ESPERAN dias=${DIAS_TXT:-ninguno} hoy=$HOY ayer=$AYER hora=$HORA zona=${ZONA:-local} zona_ok=$ZONA_OK ahora=$AHORA_ISO dia=$DIA"
 
 lugar="hora de ${ZONA:-este computador}"
 [ "$ZONA_OK" = no ] && [ -n "$ZONA" ] && lugar="hora de este computador (no encontré la zona $ZONA)"
-case "$ESTADO/$PEND" in
-  pausado/*) if [ -n "$PAUSA_HASTA" ]; then echo "El chequeo diario está pausado hasta el $PAUSA_HASTA."; else echo "El chequeo diario está pausado."; fi ;;
-  */hoy)   echo "Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar): ya pasó la hora del chequeo ($HORA) y el de hoy no se ha hecho." ;;
-  */ayer)  echo "Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar): el chequeo de ayer ($AYER) quedó sin hacer." ;;
-  */ambos) echo "Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar): faltan el chequeo de ayer ($AYER) y el de hoy." ;;
-  *)       echo "Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar): no hay chequeo pendiente (es a las $HORA)." ;;
-esac
+inicio="Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar)"
+if [ "$ESTADO" = pausado ]; then
+  if [ -n "$PAUSA_HASTA" ]; then echo "El chequeo diario está pausado hasta el $PAUSA_HASTA."; else echo "El chequeo diario está pausado."; fi
+elif [ -z "$DESDE" ]; then
+  echo "$inicio. El chequeo es a las $HORA; todavía no hay registro de chequeos (falta registro/chequeos.md con su línea \"# desde=\")."
+elif [ "$FALTAN" -eq 0 ]; then
+  echo "$inicio. No falta ningún día por registrar (el chequeo es a las $HORA)."
+else
+  if [ "$FALTAN" -eq 1 ]; then cuantos="falta 1 día"; else cuantos="faltan $FALTAN días"; fi
+  extra=""
+  if [ "$ESPERAN" -eq 1 ]; then extra=" Uno de ellos no lo recordaba y espera un extracto o capturas."
+  elif [ "$ESPERAN" -gt 1 ]; then extra=" De esos, $ESPERAN no los recordaba y esperan un extracto o capturas."; fi
+  legible="${DIAS_TXT//../ a }"; legible="${legible//,/, }"
+  echo "$inicio. Por registrar $cuantos: $legible.$extra"
+fi
 exit 0

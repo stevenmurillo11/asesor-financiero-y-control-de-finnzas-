@@ -105,7 +105,7 @@ Seguimiento diario (skill asesor-financiero:registro):
     seguimiento=""
   fi
 
-  # --- Chequeo diario: ¿le toca hoy o quedó pendiente el de ayer? ---
+  # --- Chequeo diario: ¿cuántos días faltan por registrar? ---
   chequeo=""
   if [ -f "$CHEQUEO_SH" ]; then
     PATH="${PATH:-}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
@@ -113,38 +113,37 @@ Seguimiento diario (skill asesor-financiero:registro):
     ch_salida=$("${BASH:-bash}" "$CHEQUEO_SH" "$DATA_DIR" 2>/dev/null) || ch_salida=""
     ch_datos="${ch_salida%%$'\n'*}"
     ch_frase="${ch_salida#*$'\n'}"
-    ch_conf=""; ch_estado=""; ch_pend=""; ch_hoy=""; ch_ayer=""; ch_hora=""
+    ch_conf=""; ch_faltan=0; ch_hoyf=no; ch_hoy=""; ch_dias=""
     for par in $ch_datos; do
       case "$par" in
         configurado=*) ch_conf="${par#*=}" ;;
-        estado=*) ch_estado="${par#*=}" ;;
-        pendiente=*) ch_pend="${par#*=}" ;;
+        faltan=*) ch_faltan="${par#*=}" ;;
+        hoy_falta=*) ch_hoyf="${par#*=}" ;;
         hoy=*) ch_hoy="${par#*=}" ;;
-        ayer=*) ch_ayer="${par#*=}" ;;
-        hora=*) ch_hora="${par#*=}" ;;
+        dias=*) ch_dias="${par#*=}" ;;
       esac
     done
+    case "$ch_faltan" in ''|*[!0-9]*) ch_faltan=0 ;; esac
     if [ "$ch_conf" = si ]; then
       chequeo="Chequeo diario (skill asesor-financiero:chequeo-diario), calculado ahora con chequeo-pendiente.sh: $ch_frase
 Usa esa fecha como \"hoy\" de la persona al anotar gastos."
-      case "$ch_pend" in
-        hoy|ayer|ambos)
-          case "$ch_pend" in
-            hoy) que="el de hoy ($ch_hoy)" ;;
-            ayer) que="el de ayer ($ch_ayer); sus gastos e ingresos se anotan con fecha de ayer" ;;
-            *) que="el de ayer ($ch_ayer) y el de hoy ($ch_hoy), juntos en un solo mensaje; cada gasto con su fecha" ;;
-          esac
-          chequeo="$chequeo
-Haz en esta sesión el chequeo pendiente: $que.
-- Si el primer mensaje es un saludo, es sobre dinero o es el mensaje programado del chequeo, empieza por el chequeo. Si viene a otra cosa, atiéndela primero y al final de esa misma respuesta hazle las preguntas del chequeo.
-- El chequeo ya incluye sincronizar las alertas y decirle cómo va: no repitas aparte el resumen de inicio.
-- Si dice que ahora no, respétalo y no insistas en esta sesión."
-          # Si ya se pidió el de hoy, que el aviso de cada mensaje no lo vuelva a pedir.
-          case "$ch_pend" in
-            hoy|ambos) [ -d "$DATA_DIR/registro" ] && [ -n "$ch_hoy" ] && printf '%s\n' "$ch_hoy" > "$DATA_DIR/registro/.ultimo-chequeo-aviso" 2>/dev/null ;;
-          esac
-          ;;
-      esac
+      if [ "$ch_faltan" -gt 0 ]; then
+        if [ "$ch_faltan" -le 6 ]; then
+          como="Haz en esta sesión el chequeo de esos días, todos en un solo mensaje y cada gasto con su fecha (skill chequeo-diario, \"Días atrasados\")."
+        else
+          como="Son una semana o más: no le preguntes día por día. Pídele lo mínimo para cubrirlos: capturas de los movimientos de sus cuentas y tarjetas de esas fechas (o el extracto) y un total aproximado de efectivo (skill chequeo-diario, \"Días atrasados\")."
+        fi
+        chequeo="$chequeo
+$como
+- Si el primer mensaje es un saludo, es sobre dinero o es el mensaje programado del chequeo, empieza por ahí. Si viene a otra cosa, atiéndela primero y al final de esa misma respuesta dile cuántos días faltan y pídeselos.
+- Dile siempre cuántos días faltan, aunque no quiera completarlos ahora: ningún día se olvida. Si dice que ahora no, respétalo en esta sesión; el conteo vuelve en la próxima.
+- El chequeo ya incluye sincronizar las alertas y decirle cómo va: no repitas aparte el resumen de inicio."
+        # Para que el aviso de cada mensaje no lo repita hoy.
+        if [ -d "$DATA_DIR/registro" ] && [ -n "$ch_hoy" ]; then
+          if [ "$ch_hoyf" = si ]; then ch_marca=hoy; else ch_marca=atrasados; fi
+          printf '%s %s\n' "$ch_hoy" "$ch_marca" > "$DATA_DIR/registro/.ultimo-chequeo-aviso" 2>/dev/null
+        fi
+      fi
     fi
   fi
 

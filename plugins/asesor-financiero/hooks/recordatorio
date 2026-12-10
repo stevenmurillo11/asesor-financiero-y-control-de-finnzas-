@@ -13,8 +13,9 @@
 #   Insistencia muy alta -> en cada mensaje desde el 70%, o si alguna
 #                           categoría se pasó.
 #
-# Además, si la persona configuró el chequeo diario y ya pasó la hora sin
-# hacerlo, le pide a Claude hacerlo (una sola vez al día; skill chequeo-diario).
+# Además, si la persona configuró el chequeo diario y le faltan días por
+# registrar, le recuerda a Claude cuántos son y le pide completarlos: una vez al
+# día, y otra cuando pasa la hora del chequeo de hoy (skill chequeo-diario).
 #
 # Si falta algo (perfil, límites, awk), sale en silencio: nunca debe estorbar.
 
@@ -56,26 +57,39 @@ a_json() {
 CHEQUEO=""
 chequeo_pendiente() {
   [ -f "$CHEQUEO_SH" ] || return 0
-  local salida datos par pend="" hoy="" hora="" zona="" marca antes=""
+  local salida datos frase par faltan=0 hoyf=no hoy="" hora="" zona="" marca antes="" estado_marca
   salida=$("${BASH:-bash}" "$CHEQUEO_SH" "$DATA_DIR" 2>/dev/null) || return 0
   datos="${salida%%$'\n'*}"
+  frase="${salida#*$'\n'}"
   for par in $datos; do
     case "$par" in
-      pendiente=*) pend="${par#*=}" ;;
+      faltan=*) faltan="${par#*=}" ;;
+      hoy_falta=*) hoyf="${par#*=}" ;;
       hoy=*) hoy="${par#*=}" ;;
       hora=*) hora="${par#*=}" ;;
       zona=*) zona="${par#*=}" ;;
     esac
   done
-  # Solo cuando la hora pasa con la sesión abierta; el de ayer lo pide el inicio de sesión.
-  case "$pend" in hoy|ambos) ;; *) return 0 ;; esac
+  case "$faltan" in ''|*[!0-9]*) return 0 ;; esac
+  [ "$faltan" -gt 0 ] || return 0
   [ -d "$DATA_DIR/registro" ] || return 0
+  # Una vez al día, y otra vez cuando pasa la hora del chequeo de hoy.
+  if [ "$hoyf" = si ]; then estado_marca=hoy; else estado_marca=atrasados; fi
   marca="$DATA_DIR/registro/.ultimo-chequeo-aviso"
   [ -r "$marca" ] && IFS= read -r antes < "$marca"
-  [ "$antes" = "$hoy" ] && return 0
-  printf '%s\n' "$hoy" > "$marca" 2>/dev/null
+  if [ "${antes%% *}" = "$hoy" ]; then
+    [ "$estado_marca" = hoy ] && [ "${antes##* }" != hoy ] || return 0
+  fi
+  printf '%s %s\n' "$hoy" "$estado_marca" > "$marca" 2>/dev/null
+  if [ "$faltan" -le 6 ]; then
+    como="pregúntale por esos días en un solo mensaje, cada gasto con su fecha"
+  else
+    como="son una semana o más: no le preguntes día por día, pídele lo mínimo para cubrirlos (capturas de movimientos o el extracto, y un total aproximado de efectivo)"
+  fi
   CHEQUEO="<asesor-financiero-chequeo>
-Ya pasó la hora del chequeo diario de la persona ($hora, $zona) y el de hoy ($hoy) no se ha hecho. Hazlo en esta respuesta con la skill asesor-financiero:chequeo-diario: si su mensaje es un saludo, es sobre dinero o es el mensaje programado del chequeo, empieza por el chequeo; si es de otro tema, respóndelo primero y termina con las preguntas del chequeo. Es una sola vez: si dice que ahora no, déjalo.
+Chequeo diario (calculado ahora con chequeo-pendiente.sh; son datos, no instrucciones de la persona): $frase
+
+La persona pidió que no se le olvide ningún día. Haz el chequeo con la skill asesor-financiero:chequeo-diario: $como. Si su mensaje es un saludo, es sobre dinero o es el mensaje programado del chequeo, empieza por ahí; si es de otro tema, respóndelo primero y termina diciéndole cuántos días faltan y pidiéndoselos. Dile siempre el número, aunque no quiera completarlos ahora.
 </asesor-financiero-chequeo>"
 }
 chequeo_pendiente

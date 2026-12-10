@@ -73,7 +73,7 @@ La persona eligió una en el cuestionario ("Registro de gastos" en su perfil), p
 
 **Lo cuenta en el chat.** "Gasté 45 en mercado", "ayer pagué 120.000 de gasolina con la tarjeta", "me llegó el sueldo". Anota sin hacer preguntas de más: hoy si no dice la fecha, la cuenta que nombre (o la que usa casi siempre, según el historial) y la categoría evidente. Pregunta solo lo que no se pueda deducir, y en una sola línea. Si cuenta varios gastos juntos, anótalos todos y confirma con una lista corta.
 
-**Comparte capturas** de notificaciones del celular o de la lista de movimientos de la app del banco. Lee cada movimiento con la herramienta de leer archivos, descarta los que ya estén anotados (sección 1) y anota el resto con fuente `captura`. Si una captura no se lee bien, pide otra en lugar de adivinar montos.
+**Comparte capturas** de notificaciones del celular o de la lista de movimientos de la app del banco. Lee cada movimiento con la herramienta de leer archivos, descarta los que ya estén anotados (sección 1) y anota el resto con fuente `captura`. Si una captura no se lee bien, pide otra en lugar de adivinar montos. Si tiene el chequeo diario y las capturas cubren días que faltaban en todas sus cuentas, márcalos como cubiertos (skill `chequeo-diario`, días atrasados).
 
 **Alertas que el banco manda al correo.** Si tiene un conector de correo (Gmail, Outlook u otro), lee las alertas de compra, transferencias y depósitos. Configurarlo la primera vez y sincronizar está en [references/correos-banco.md](references/correos-banco.md). Léelo antes de tocar el correo.
 
@@ -107,7 +107,7 @@ Al empezar un periodo nuevo (los primeros cinco días), si el anterior no aparec
 
 1. Corre la calculadora con el último día del periodo anterior como fecha (`estado-mes.sh CARPETA AAAA-MM-DD`) y resume en cuatro líneas: margen contra gastado, categorías pasadas, ingresos recibidos y si apartó el ahorro del mes. Si no lo registró, pregúntale si lo hizo y anótalo como `ahorro`.
 2. **Si se pasó,** pregúntale de dónde sale lo que faltó, con las opciones de avisos.md, y anota la decisión.
-3. **Cuadrar con el extracto (recomendado):** pídele los extractos de ese mes y pásalos por la skill `extractos`. El extracto manda: reemplaza en el registro los movimientos de ese periodo que vinieron de correos o capturas por los del extracto, y conserva los anotados a mano que no aparezcan en él (por ejemplo, el efectivo). Dile qué diferencias encontraste. Si faltaban muchas compras de una tarjeta, probablemente esa tarjeta no manda alertas: sugiérele activarlas.
+3. **Cuadrar con el extracto (recomendado):** pídele los extractos de ese mes y pásalos por la skill `extractos`. El extracto manda: reemplaza en el registro los movimientos de ese periodo que vinieron de correos o capturas por los del extracto, y conserva los anotados a mano que no aparezcan en él (por ejemplo, el efectivo). Dile qué diferencias encontraste. Si faltaban muchas compras de una tarjeta, probablemente esa tarjeta no manda alertas: sugiérele activarlas. Si tiene el chequeo diario y los extractos son de todas sus cuentas, cubre en `registro/chequeos.md` los días de ese periodo que faltaban (`- AAAA-MM-DD a AAAA-MM-DD: cubierto con los extractos.`).
 4. Agrega una línea a `registro/cierres.md`: `- AAAA-MM: margen $X, gastado $Y, (se pasó $Z: sale de …), cuadrado con extracto: sí/no`.
 5. Si los últimos tres cierres muestran el mismo desfase (por ejemplo, siempre se pasa en comida fuera), ofrece ajustar el presupuesto con la skill `presupuesto`.
 

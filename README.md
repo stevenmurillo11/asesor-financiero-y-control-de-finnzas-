@@ -6,7 +6,7 @@ Un plugin de Claude, en español, que funciona como asesor financiero personal. 
 - **O con preguntas:** 11 preguntas, una a la vez, entre 5 y 7 minutos. País, ingresos, hogar, gastos, deudas, ahorros y metas. Si la persona lo deja a medias, se retoma donde iba.
 - **Presupuesto mensual:** reparte el ingreso en necesidades, gastos del año, gustos y ahorro, con porcentajes que dependen de cuánto le queda libre. Le da un límite de gasto para el mes y para cada semana.
 - **Seguimiento diario:** registra lo que gastas leyendo las alertas que tu banco te manda al correo, con lo que le cuentes en el chat o con capturas, y te dice en cualquier momento cuánto llevas y cuánto te queda en el mes. Si te acercas al límite o te pasas, te avisa con la insistencia que elijas.
-- **Chequeo diario:** cada noche, a la hora que elijas, te pregunta qué gastaste ese día y si te entró dinero, y te dice cómo vas.
+- **Chequeo diario:** cada noche, a la hora que elijas, te pregunta qué gastaste ese día y si te entró dinero, y te dice cómo vas. Si se te pasan días, no los olvida: te recuerda cuántos faltan hasta que los completes.
 - **Ahorro e inversión por etapas:** primero un mini fondo de emergencia, luego las deudas caras, después el fondo completo y las metas, y al final la inversión en fondos indexados.
 - **Cualquier país:** usa la moneda y las palabras de cada lugar (quincena, aguinaldo, PTU, pagas extra, prima).
 
