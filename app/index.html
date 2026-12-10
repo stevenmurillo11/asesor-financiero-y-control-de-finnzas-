@@ -13,32 +13,60 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 id="mes">Este mes</h1>
+    <h1 id="titulo">Hoy</h1>
     <p class="sub" id="sub">Cargando tu presupuesto…</p>
   </header>
-  <div class="tabs" role="tablist" aria-label="Vistas">
-    <button type="button" role="tab" id="tabMes" aria-selected="true" aria-controls="vistaMes">Este mes</button>
-    <button type="button" role="tab" id="tabHist" aria-selected="false" aria-controls="vistaHist">Historial</button>
-  </div>
 
-  <div id="vistaMes" role="tabpanel" aria-labelledby="tabMes">
+  <div id="vistaHoy">
+  <div class="franja" id="franja" role="alert" hidden></div>
+
+  <section class="card pend" id="pendientes" hidden>
+    <p id="pendTxt"></p>
+    <div class="btns"><button class="primary" id="pendAbrir" type="button">Completarlos</button></div>
+  </section>
 
   <section class="hero" aria-live="polite">
-    <p class="lbl" id="heroLbl">Te quedan</p>
-    <p class="big" id="heroNum">…</p>
-    <p class="pace" id="pace"></p>
-    <div class="metro" id="metro" aria-hidden="true">
-      <div class="rail"></div><div class="fill" id="fill" style="width:0"></div>
-      <div id="stops"></div>
-      <div class="ends"><span id="ini"></span><span id="fin"></span></div>
-    </div>
-    <div class="nums"><span id="gastadoLbl"></span><span id="limiteLbl"></span><span id="entroLbl"></span></div>
+    <p class="lbl" id="hoyLbl">Puedes gastar hoy</p>
+    <p class="big" id="hoyNum">…</p>
+    <p class="pace" id="hoySub"></p>
     <div class="btns" id="vacio" hidden><button class="primary" id="usarEj">Usar un presupuesto de ejemplo</button></div>
   </section>
 
-  <div class="alert" id="alert" role="alert" hidden></div>
+  <section class="card" id="sueldoCard" hidden>
+    <p class="pregunta" id="sueldoTxt"></p>
+    <div class="btns">
+      <button class="primary" id="sueldoSi" type="button">Sí</button>
+      <button class="ghost" id="sueldoOtro" type="button">Llegó otro monto</button>
+      <button class="ghost" id="sueldoNo" type="button">Todavía no</button>
+    </div>
+    <form id="sueldoForm" novalidate hidden>
+      <label for="sueldoMonto">¿Cuánto llegó?</label>
+      <input id="sueldoMonto" inputmode="decimal" autocomplete="off" placeholder="0">
+      <div class="btns"><button class="primary" type="submit">Guardar</button></div>
+    </form>
+    <p class="msg" id="sueldoMsg"></p>
+  </section>
+
+  <section class="bloque" id="proxBox">
+    <h2>Próximos 14 días</h2>
+    <ul class="list prox" id="proximos"></ul>
+    <div class="btns"><button class="ghost" id="verCal" type="button">Ver calendario</button></div>
+  </section>
 
   <div class="cols">
+    <section>
+      <h2>Por categoría</h2>
+      <div id="cats"></div>
+    </section>
+    <section>
+      <h2>Movimientos del mes</h2>
+      <ul class="list" id="lista"></ul>
+      <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+    </section>
+  </div>
+  <div class="btns midia"><button class="ghost" id="btnMiDia" type="button">Mi día: cerrar el día</button></div>
+
+  <div class="cols" id="anotarBox">
     <div>
       <section class="card">
         <h2>Cuéntame qué gastaste</h2>
@@ -72,22 +100,10 @@
         </form>
       </section>
     </div>
-
-    <div>
-      <section>
-        <h2>Por categoría</h2>
-        <div id="cats"></div>
-      </section>
-      <section style="margin-top:24px">
-        <h2>Últimos movimientos</h2>
-        <ul class="list" id="lista"></ul>
-        <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
-      </section>
-    </div>
   </div>
   </div>
 
-  <div id="vistaHist" role="tabpanel" aria-labelledby="tabHist" hidden>
+  <div id="vistaHist" hidden>
     <div class="periodo" role="group" aria-label="Período">
       <button type="button" data-periodo="6" aria-pressed="true">6 meses</button>
       <button type="button" data-periodo="12" aria-pressed="false">12 meses</button>
@@ -110,6 +126,12 @@
         <ul class="meses" id="hLista"></ul>
       </section>
     </div>
+  </div>
+
+  <div id="vistaPlan" hidden></div>
+
+  <div id="vistaMas" hidden>
+    <p class="hint">Aquí van a estar tu presupuesto, tus pagos fijos, tus sueldos y qué tan insistente soy.</p>
   </div>
 
   <footer class="estado" id="estado">
@@ -143,14 +165,54 @@
     </div>
   </form>
 </dialog>
+<dialog class="conf hoja" id="diasDlg" aria-labelledby="diasTit">
+  <form method="dialog">
+    <h3 id="diasTit">Días por anotar</h3>
+    <p>Anota lo que gastaste ese día o márcalo. Para marcar varios a la vez, elígelos y usa los botones de abajo.</p>
+    <ul class="dias" id="diasLista"></ul>
+    <p class="hint dias-varios" id="diasCuantos">Elegidos: 0</p>
+    <div class="btns">
+      <button class="ghost" type="button" id="diasNada" disabled>No gasté nada</button>
+      <button class="ghost" type="button" id="diasTodo" disabled>Ya está todo</button>
+      <button class="ghost" type="button" id="diasOlvido" disabled>No me acuerdo</button>
+    </div>
+    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
+<dialog class="conf hoja" id="calDlg" aria-labelledby="calTit">
+  <form method="dialog">
+    <div class="cal-top">
+      <button class="ghost" type="button" id="calAnt" aria-label="Mes anterior">‹</button>
+      <h3 id="calTit"></h3>
+      <button class="ghost" type="button" id="calSig" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="cal-sem" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-dia" id="calDia" aria-live="polite"></div>
+    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
+<nav class="barra" aria-label="Secciones">
+  <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Hoy</span></button>
+  <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historial</span></button>
+  <button type="button" id="navPlan" data-vista="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 5V3M15 5V3"/></svg><span>Plan</span></button>
+  <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
+</nav>
+<button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
 
 <script src="logica/calculos.js"></script>
 <script src="logica/dinero.js"></script>
+<script src="logica/ritmo.js"></script>
+<script src="logica/dias.js"></script>
+<script src="logica/calendario.js"></script>
 <script src="ui/base.js"></script>
 <script src="ui/datos.js"></script>
+<script src="ui/nav.js"></script>
 <script src="ui/historial.js"></script>
-<script src="ui/mes.js"></script>
+<script src="ui/hoy.js"></script>
+<script src="ui/agregar.js"></script>
+<script src="ui/plan.js"></script>
 <script src="ui/app.js"></script>
 </body>
 </html>

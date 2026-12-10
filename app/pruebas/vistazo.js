@@ -27,14 +27,14 @@ const respuesta = {movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado'
       console.log('revision:', JSON.stringify(rev));
       await p.click('#guardarRev'); await p.waitForTimeout(200);
       console.log('msg:', await p.textContent('#vozMsg'));
-      console.log('hero:', await p.textContent('#heroLbl'), await p.textContent('#heroNum'), '|', await p.textContent('#pace'));
+      console.log('hero:', await p.textContent('#hoyLbl'), await p.textContent('#hoyNum'), '|', await p.textContent('#hoySub'));
       await p.fill('#monto', '20'); await p.click('.pill[data-cat="salidas"]'); await p.click('#rapido button[type=submit]'); await p.waitForTimeout(150);
       console.log('rapido:', await p.textContent('#rapMsg'));
       await p.click('#lista .x'); await p.waitForTimeout(150); await p.click('#confSi'); await p.waitForTimeout(150);
       console.log('toast:', await p.textContent('#toastTxt'));
       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
       console.log('scrollWidth 390 ->', sw);
-      console.log('alert:', await p.textContent('#alert'));
+      console.log('franja:', await p.textContent('#franja'));
     }
     await ctx.close();
   }

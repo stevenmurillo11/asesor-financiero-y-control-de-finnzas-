@@ -23,7 +23,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await p.addInitScript(simulado, simulado.privada(semilla));
     await p.goto(url); await p.waitForTimeout(500);
-    await p.click('#tabHist'); await p.click('[data-periodo="todo"]'); await p.waitForTimeout(150);
+    await p.click('#navHist'); await p.click('[data-periodo="todo"]'); await p.waitForTimeout(150);
     if (nombre === 'hist-celular') {
       ok((await p.textContent('#hLbl')).trim() === 'Te faltó', 'el total dice "Te faltó"');
       ok((await p.textContent('#hNum')).includes('$3,100'), 'el total es $3,100 (' + (await p.textContent('#hNum')) + ')');
@@ -63,9 +63,9 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
       ok((await p.textContent('#dEstado')).includes('Faltan los días 24 al 30'), 'el detalle muestra la nota del mes');
       await p.click('#dCerrar'); await p.waitForTimeout(100);
       ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'sin desplazamiento horizontal a 390 px');
-      await p.click('#tabMes'); await p.waitForTimeout(100);
-      ok(await p.isVisible('#heroNum') && !(await p.isVisible('#vistaHist')), 'la pestaña "Este mes" vuelve a la vista del mes');
-      await p.click('#tabHist'); await p.waitForTimeout(100);
+      await p.click('#navHoy'); await p.waitForTimeout(100);
+      ok(await p.isVisible('#hoyNum') && !(await p.isVisible('#vistaHist')), 'la barra vuelve a Hoy');
+      await p.click('#navHist'); await p.waitForTimeout(100);
     }
     await p.screenshot({path: `${out}/${nombre}.png`, fullPage: nombre === 'hist-celular'});
     ok(errs.length === 0, `${nombre}: sin errores` + (errs.length ? ': ' + errs.join(' | ') : ''));

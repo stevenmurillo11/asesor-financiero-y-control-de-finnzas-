@@ -1,57 +1,5 @@
-// Pestaña del mes: resumen, categorías, movimientos, anotar a mano y por voz.
-let catSel = null, pend = [], borrado = null;
-function render(){
-  if (!E.listo.cfg || !E.listo.movs) return;
-  const now = new Date(), y = now.getFullYear(), mi = now.getMonth();
-  const dias = new Date(y, mi + 1, 0).getDate(), dia = now.getDate(), mes = `${y}-${pad(mi+1)}`;
-  $('mes').textContent = MESES[mi][0].toUpperCase() + MESES[mi].slice(1);
-  if (!E.cfg){
-    $('sub').textContent = 'Aún no hay presupuesto guardado.'; $('heroLbl').textContent = 'Sin presupuesto';
-    $('heroNum').textContent = '—'; $('vacio').hidden = false; return;
-  }
-  $('vacio').hidden = true;
-  const cats = E.cfg.categorias || [];
-  const delMes = E.movs.filter(g => C.mesDe(g) === mes), rm = C.resumenMes(E.movs, mes);
-  const limite = cats.reduce((t, c) => t + (+c.limite || 0), 0), gastado = rm.salio, queda = limite - gastado, entro = rm.entro;
-  const resto = dias - dia + 1, esperado = limite * dia / dias, pct = limite ? gastado / limite * 100 : 0;
-  $('sub').textContent = `Límite para gastos del mes: ${money(limite)}`;
-  $('heroLbl').textContent = queda >= 0 ? 'Te quedan' : 'Te pasaste por';
-  $('heroNum').textContent = money(Math.abs(queda));
-  $('heroNum').classList.toggle('over', queda < 0);
-  const pace = $('pace'); pace.textContent = '';
-  if (queda >= 0){
-    pace.append('Unos ', Object.assign(document.createElement('b'), {textContent: money(queda / resto) + ' por día'}), ` hasta el ${dias} de ${MESES[mi]}.`);
-    if (gastado > esperado * 1.05){ const s = document.createElement('span'); s.className = 'fast'; s.textContent = ` Vas más rápido que el mes: a hoy deberías llevar ${money(esperado)}.`; pace.append(s); }
-  } else pace.textContent = `Ya no queda margen este mes. Cada gasto que no sea necesario aumenta los ${money(-queda)} de más.`;
-  const fill = $('fill'); fill.style.width = Math.min(100, pct) + '%';
-  fill.className = 'fill' + (pct > 100 ? ' over' : gastado > esperado * 1.05 ? ' warn' : '');
-  const pos = d => ((d - 1) / (dias - 1) * 100).toFixed(2) + '%';
-  let st = '';
-  for (let d = 1; d <= dias - 3; d += 7) if (Math.abs(d - dia) > 2) st += `<div class="st" style="left:${pos(d)}"></div>`;
-  if (Math.abs(dias - dia) > 2) st += `<div class="st" style="left:${pos(dias)}"></div>`;
-  const tl = Math.min(88, Math.max(12, (dia - 1) / (dias - 1) * 100));
-  st += `<div class="today" style="left:${pos(dia)}"></div><div class="tlab" style="left:${tl}%">hoy, día ${dia}</div>`;
-  $('stops').innerHTML = st;
-  $('ini').textContent = `1 ${MESES[mi].slice(0,3)}`; $('fin').textContent = `${dias} ${MESES[mi].slice(0,3)}`;
-  $('gastadoLbl').textContent = `Gastado: ${money(gastado)} (${Math.round(pct)}%)`;
-  $('limiteLbl').textContent = `Límite: ${money(limite)}`;
-  $('entroLbl').textContent = entro ? `Entró este mes: ${money(entro)}` : '';
-
-  const porCat = rm.porCategoria;
-  const pasadas = [];
-  $('cats').innerHTML = cats.map(c => {
-    const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
-    if (p > 100) pasadas.push(`<p>Te pasaste en <b>${esc(c.nombre)}</b> por <b>${esc(money(v - c.limite))}</b>. No gastes más ahí este mes.</p>`);
-    return `<div class="cat ${cls}"><b>${esc(c.nombre)}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
-  }).join('');
-  if (queda < 0) pasadas.unshift(`<p><b>Te pasaste del presupuesto del mes por ${esc(money(-queda))}.</b></p>`);
-  $('alert').innerHTML = pasadas.join(''); $('alert').hidden = !pasadas.length;
-
-  const orden = [...delMes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || '').localeCompare(a.creado || ''));
-  $('lista').innerHTML = orden.slice(0, 15).map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}${g.ejemplo ? '<span class="tag">ejemplo</span>' : g.origen === 'fijo' ? '<span class="tag">fijo</span>' : g.origen === 'extracto' ? '<span class="tag">extracto</span>' : ''}<small>${g.tipo === 'ahorro' ? '→ ahorro' : esc(catNombre(g.categoria))}${g.origen === 'voz' ? ' · por voz' : ''}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : g.tipo === 'ahorro' ? 'ah' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span><button class="x" data-del="${esc(g.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li><span></span><span class="n">Nada anotado este mes todavía.</span></li>';
-  $('borrarEj').hidden = !E.movs.some(g => g.ejemplo);
-  pintarPills();
-}
+// Agregar: anotar a mano y por voz. En la próxima tarea esto pasa a la hoja "+".
+let catSel = null, pend = [];
 function pintarPills(){
   const cats = E.cfg?.categorias || [];
   $('pills').innerHTML = [...cats, {id:'ingreso', nombre:'Ingreso'}, {id:'ahorro', nombre:'A mi ahorro'}].map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
@@ -72,36 +20,6 @@ $('rapido').addEventListener('submit', async e => {
   } catch(err){ aviso('rapMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
 });
 
-$('lista').addEventListener('click', async e => {
-  const b = e.target.closest('[data-del]'); if (!b || !App.datos.listo) return;
-  const g = E.movs.find(x => x.id === b.dataset.del); if (!g) return;
-  const que = g.nota || catNombre(g.categoria);
-  const ok = await confirmar({
-    titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : g.tipo === 'ahorro' ? '¿Borrar este movimiento al ahorro?' : '¿Borrar este gasto?',
-    texto: 'Se quita de tu mes y de tus totales.',
-    detalle: `${esc(que)} · <b>${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</b> · ${esc(fechaCorta(g.fecha))}`
-  });
-  if (!ok) return;
-  try { await App.datos.borrarMovimiento(g.id); borrado = g; toast(`Borrado: ${g.nota || catNombre(g.categoria)}.`, true); }
-  catch(err){ toast('No se pudo borrar.'); }
-});
-$('deshacer').addEventListener('click', async () => {
-  if (!borrado || !App.datos.listo) return; const g = borrado; borrado = null;
-  try { await App.datos.restaurarMovimiento(g); toast('Listo, volvió.'); } catch(err){ toast('No se pudo deshacer.'); }
-});
-$('borrarEj').addEventListener('click', async () => {
-  const ej = E.movs.filter(g => g.ejemplo); if (!ej.length || !App.datos.listo) return;
-  const ok = await confirmar({
-    titulo: `¿Borrar los ${ej.length} ejemplos?`,
-    texto: 'Solo se borran los movimientos marcados «ejemplo». Lo que anotaste tú se queda.',
-    boton: `Sí, borrar ${ej.length}`
-  });
-  if (!ok) return;
-  try { for (const g of ej) await App.datos.borrarMovimiento(g.id); toast(`Borré ${ej.length} ejemplos.`); } catch(err){ toast('No se pudieron borrar todos.'); }
-});
-$('usarEj').addEventListener('click', async () => {
-  try { await App.datos.guardarConfigEntera(EJEMPLO); } catch(err){ aviso('vozMsg', 'No se pudo guardar el presupuesto.', true); }
-});
 function pintarRevision(){
   const cats = E.cfg?.categorias || [];
   const opts = sel => cats.map(c => `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('') + `<option value="ingreso"${sel === 'ingreso' ? ' selected' : ''}>Ingreso</option><option value="ahorro"${sel === 'ahorro' ? ' selected' : ''}>A mi ahorro</option>`;
@@ -180,4 +98,13 @@ Lo que dijo la persona:
     d.start().catch(e => { if (e?.code === 'not_granted'){ mic.hidden = true; aviso('vozMsg', 'Sin permiso de micrófono: usa el del teclado.', true); } });
   });
 })();
-App.vistas.mes = {pintar: render};
+App.vistas.agregar = {pintar: pintarPills};
+// Lleva al formulario para anotar un gasto de cierto día (lo usa la lista de días pendientes).
+App.agregar = {
+  abrir(fecha){
+    if (fecha) $('fecha').value = fecha;
+    $('anotarBox').scrollIntoView({behavior: 'smooth', block: 'start'});
+    $('monto').focus({preventScroll: true});
+  }
+};
+$('btnAgregar').addEventListener('click', () => { App.nav.ver('hoy'); App.agregar.abrir(); });

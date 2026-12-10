@@ -1,13 +1,7 @@
-// Arranque: pestañas, conexión con los datos y repintado.
-function verVista(v){
-  const hist = v === 'hist';
-  $('tabMes').setAttribute('aria-selected', String(!hist)); $('tabHist').setAttribute('aria-selected', String(hist));
-  $('vistaMes').hidden = hist; $('vistaHist').hidden = !hist;
-}
-$('tabMes').addEventListener('click', () => verVista('mes'));
-$('tabHist').addEventListener('click', () => verVista('hist'));
+// Arranque: conexión con los datos y repintado. La barra de abajo vive en ui/nav.js.
 function sinDatos(motivo){
-  $('sub').textContent = motivo; $('heroLbl').textContent = 'Sin conexión con tus datos'; $('heroNum').textContent = '—';
+  $('sub').textContent = motivo; $('sub').dataset.error = '1';
+  $('hoyLbl').textContent = 'Sin conexión con tus datos'; $('hoyNum').textContent = '—'; $('hoySub').textContent = '';
   $('eDb').innerHTML = 'Datos guardados: <span class="no">no conectados</span>.';
 }
 
