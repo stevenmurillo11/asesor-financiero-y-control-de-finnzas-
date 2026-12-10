@@ -3,7 +3,6 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const simulado = require('./claude-simulado.js');
 const semilla = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const url = 'file://' + process.argv[3];
 const out = process.argv[4];
 const hoy = new Date(), mes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
 semilla['config/presupuesto'] = {...semilla['config/presupuesto'], fijos: [{id: 'internet', nombre: 'Internet', monto: 30, categoria: 'otros', dia: 1}]};
@@ -12,6 +11,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({viewport: {width: 390, height: 900}});
+  const url = await simulado.servir(ctx, process.argv[3]);
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));

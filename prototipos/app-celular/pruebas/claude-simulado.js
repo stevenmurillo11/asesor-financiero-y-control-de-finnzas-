@@ -28,3 +28,11 @@ module.exports = function simulado(semilla) {
   sample.json = async () => ({movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: 200, tipo: 'ahorro', categoria: 'ahorro', nota: 'a Vanguard', fecha: '2026-12-10'}], dudas: ''});
   window.claude = {use: async n => n === 'db' ? db : n === 'sample' ? sample : null};
 };
+
+// Sirve la carpeta de la página en http://app.prueba/ (localStorage estable entre recargas, a diferencia de file://).
+module.exports.servir = async function servir(ctx, rutaIndex) {
+  const path = require('path');
+  const carpeta = path.dirname(rutaIndex);
+  await ctx.route('http://app.prueba/**', r => r.fulfill({path: path.join(carpeta, decodeURIComponent(new URL(r.request().url()).pathname))}));
+  return 'http://app.prueba/' + path.basename(rutaIndex);
+};
