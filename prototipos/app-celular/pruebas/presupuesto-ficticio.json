@@ -1,0 +1,13 @@
+{
+ "moneda": "USD",
+ "categorias": [
+  {"id": "mercado", "nombre": "Mercado", "limite": 400},
+  {"id": "carro", "nombre": "Préstamo del carro", "limite": 400, "alias": ["Préstamo carro"]},
+  {"id": "estudio", "nombre": "Estudios", "limite": 80, "alias": ["Educación"]},
+  {"id": "cuidado", "nombre": "Cuidado personal, mascotas y salud", "limite": 100, "alias": ["Mascotas", "Salud", "Cuidado personal"]},
+  {"id": "compras", "nombre": "Ropa y compras", "limite": 200},
+  {"id": "anual", "nombre": "Gastos del año", "limite": 300, "alias": ["Gastos del año o únicos", "Transporte fijo"]},
+  {"id": "otros", "nombre": "Otros sin identificar", "limite": 100, "alias": ["Sin identificar", "Intereses y comisiones", "Regalos"], "resto": true}
+ ],
+ "fijos": []
+}

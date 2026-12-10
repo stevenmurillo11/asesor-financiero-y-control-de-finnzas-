@@ -1,0 +1,15 @@
+fecha;mes;descripcion;monto;tipo;categoria;cuenta
+2026-07-01;2026-07;Nómina Empresa Ficticia;2000.00;ingreso;Sueldo;Banco A
+2026-07-03;2026-07;Súper; tienda 12;85.50;gasto;Mercado;Tarjeta B
+2026-07-05;2026-07;Pago tarjeta B;300.00;excluido;Pago de tarjeta;Banco A
+2026-07-07;2026-07;Cuota carro;400.00;cuota;Préstamo carro;Banco A
+2026-07-10;2026-07;Colegio;80.00;gasto;Educación;Banco A
+2026-07-12;2026-07;Veterinario;60.00;gasto;Mascotas;Tarjeta B
+2026-07-15;2026-07;Transferencia a ahorros;1000.00;excluido;Transferencia propia;Banco A
+2026-07-20;2026-07;Dinero de un amigo;500.00;excluido;Dinero de terceros;Banco A
+2026-07-31;2026-08;Seguro del carro;650.00;gasto;Transporte fijo;Banco A
+2026-08-01;2026-08;Nómina Empresa Ficticia;2000.00;ingreso;Sueldo;Banco A
+2026-08-02;2026-08;Comisión extranjera;3.10;gasto;Intereses y comisiones;Tarjeta B
+2026-08-03;2026-08;Devolución tienda;-20.00;gasto;Ropa y compras;Tarjeta B
+2026-08-03;2026-08;Camisa;45.00;gasto;ropa y compras;Tarjeta B
+2026-08-04;2026-08;Algo raro;12.00;gasto;Categoría nueva;Tarjeta B
