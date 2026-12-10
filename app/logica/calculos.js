@@ -99,7 +99,7 @@
     return mesDoc?.confirmado ? 'confirmado' : 'sin-confirmar';
   }
 
-  const api = {mesDe, fechaValida, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, mesesPorMantener, estadoMes};
+  const api = {centavos, mesDe, fechaValida, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, mesesPorMantener, estadoMes};
   root.Calculos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,70 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+globalThis.Calculos = require('../logica/calculos.js');
+const R = require('../logica/ritmo.js');
+
+const categorias = [{id: 'mercado', nombre: 'Mercado', limite: 300, clase: 'dia'}, {id: 'comida', nombre: 'Comida', limite: 150}, {id: 'internet', nombre: 'Internet', limite: 60, clase: 'fijo'}];
+const g = (categoria, monto, fecha, extra = {}) => ({tipo: 'gasto', categoria, monto, fecha, ...extra});
+const base = [
+  g('mercado', 100, '2026-12-01'), g('comida', 50, '2026-12-05'), g('internet', 60, '2026-12-01', {origen: 'fijo'}),
+  g('mercado', 30, '2026-12-11'), g('comida', 40, '2026-12-03', {apartado: 'viaje'}),
+  {tipo: 'ingreso', monto: 1000, fecha: '2026-12-01'}, g('mercado', 20, '2026-11-30'), g('mercado', 500, '2026-13-01')];
+const hoy = '2026-12-11';
+
+test('puedesGastarHoy reparte el margen del día a día entre los días que quedan', () => {
+  const r = R.puedesGastarHoy({categorias, movimientos: base, hoy});
+  assert.equal(r.margenMes, 450); assert.equal(r.gastadoAntes, 150); assert.equal(r.gastadoHoy, 30);
+  assert.equal(r.gastadoMes, 180); assert.equal(r.diasQuedan, 21); assert.equal(r.baseHoy, 14.29);
+  assert.equal(r.hoyQueda, -15.71); assert.equal(r.quedaMes, 270); assert.equal(r.pasadoMes, false); assert.equal(r.desdeDia, null);
+});
+
+test('puedesGastarHoy no baja de cero cuando el mes ya se pasó', () => {
+  const r = R.puedesGastarHoy({categorias, movimientos: [...base, g('mercado', 400, '2026-12-02')], hoy});
+  assert.equal(r.pasadoMes, true); assert.equal(r.quedaMes, -130); assert.equal(r.baseHoy, 0);
+});
+
+test('puedesGastarHoy prorratea el margen si la persona empezó a mitad de mes', () => {
+  const r = R.puedesGastarHoy({categorias, movimientos: [], hoy, inicio: '2026-12-11'});
+  assert.equal(r.margenMes, 304.84); assert.equal(r.desdeDia, 11);
+});
+
+test('puedesGastarHoy no prorratea si empezó antes de este mes', () => {
+  const r = R.puedesGastarHoy({categorias, movimientos: [], hoy, inicio: '2026-11-24'});
+  assert.equal(r.margenMes, 450); assert.equal(r.desdeDia, null);
+});
+
+const conAvisos = [g('mercado', 250, '2026-12-02'), g('comida', 160, '2026-12-03')];
+
+test('avisos ordena de mayor a menor y suma el día a día', () => {
+  const a = R.avisos({categorias, movimientos: conAvisos, mes: '2026-12'});
+  assert.deepEqual(a.map(x => [x.id, x.nivel]), [['comida', 'pasado'], ['_dia', 'alerta'], ['mercado', 'alerta']]);
+  assert.equal(a[1].nombre, 'Día a día'); assert.equal(a[1].gastado, 410); assert.equal(a[1].limite, 450);
+  assert.ok(!a.some(x => x.id === 'internet'));
+});
+
+test('avisos marca nota desde el 70%', () => {
+  const a = R.avisos({categorias, movimientos: [g('comida', 105, '2026-12-03')], mes: '2026-12'});
+  assert.deepEqual(a.map(x => [x.id, x.nivel]), [['comida', 'nota']]);
+});
+
+test('debeMostrarPantalla según la insistencia', () => {
+  const f = (insistencia, hayPasado, vistoEl) => R.debeMostrarPantalla({insistencia, hayPasado, hoy, vistoEl});
+  assert.equal(f('normal', true, hoy), false);
+  assert.equal(f('normal', true, '2026-12-10'), true);
+  assert.equal(f('muy', true, hoy), true);
+  assert.equal(f('suave', true, '2026-12-10'), false);
+  for (const i of ['suave', 'normal', 'muy']) assert.equal(f(i, false, '2026-12-10'), false);
+});
+
+const fmt = n => '$' + n.toFixed(2);
+
+test('consejo cuando todavía queda margen', () => {
+  const ritmo = R.puedesGastarHoy({categorias, movimientos: base, hoy});
+  assert.equal(R.consejo({ritmo, avisos: [], categorias, fmt}), 'Para no pasarte del total, gasta máximo $12.86 por día. Donde más margen te queda: Mercado.');
+});
+
+test('consejo cuando el mes ya se pasó', () => {
+  const movs = [...base, g('mercado', 400, '2026-12-02')];
+  const ritmo = R.puedesGastarHoy({categorias, movimientos: movs, hoy});
+  assert.equal(R.consejo({ritmo, avisos: [], categorias, fmt}), 'Ya no queda margen este mes: cada gasto que no sea necesario aumenta los $130.00 de más.');
+});
