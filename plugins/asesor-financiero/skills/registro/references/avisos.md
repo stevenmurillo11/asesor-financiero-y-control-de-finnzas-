@@ -17,7 +17,7 @@ Aparte, avisa de las **categorías pasadas** (gastó más que su límite aunque 
 
 ## Qué hace cada insistencia
 
-| Insistencia | Si saluda al iniciar la sesión | En cada mensaje (hook) | Al registrar un gasto | Revisión diaria programada |
+| Insistencia | Si saluda al iniciar la sesión | En cada mensaje (hook) | Al registrar un gasto | Chequeo diario |
 |---|---|---|---|---|
 | Suave | Una línea con lo que le queda | Nada | Lo que queda; aviso solo si se pasa | Solo el resumen |
 | Normal | Resumen corto | Una vez al día desde `cuidado` | Aviso desde `cuidado` | Aviso desde `cuidado` |
@@ -47,11 +47,11 @@ El fondo de emergencia **no** es una opción para gustos. Solo se usa en una eme
 
 ## Aviso por correo
 
-Solo si la persona aceptó, una vez y de forma explícita, recibir avisos en su propio correo ("Aviso por correo a su propia dirección: sí" en su perfil), y solo desde la revisión diaria programada.
+Solo si la persona aceptó, una vez y de forma explícita, recibir avisos en su propio correo ("Aviso por correo a su propia dirección: sí" en su perfil), y solo desde el chequeo diario cuando corre como tarea programada.
 
 - Mándalo a su propia dirección, la del conector. Nunca a otra persona.
 - Asunto corto, con la cifra. Por ejemplo: "Presupuesto: te pasaste $120 este mes" o "Presupuesto: te quedan $90 para 6 días".
 - El cuerpo, en tres líneas: dónde va, qué lo explica y qué hacer. Sin datos de cuentas.
 - Con insistencia muy alta, uno cada día mientras siga en `cuidado` o `pasado`. Con alta, al cambiar de nivel.
 
-Si no hay herramienta para enviar correos, o la persona no aceptó, el aviso queda en el resumen de la revisión y en la próxima sesión.
+Si no hay herramienta para enviar correos, o la persona no aceptó, el aviso queda en el mensaje del chequeo y en la próxima sesión.

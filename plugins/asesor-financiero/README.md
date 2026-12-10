@@ -13,7 +13,7 @@ Con eso guarda un perfil y le entrega su presupuesto del mes:
 - cuánto puede gastar en el mes, cuánto le queda para el día a día y el límite de cada categoría;
 - cuánto ahorrar o invertir cada mes y en qué orden: fondo de emergencia, deudas caras, metas y fondos indexados.
 
-Después lleva el **seguimiento diario**: registra lo que gasta (leyendo las alertas que el banco manda al correo, con lo que la persona cuente en el chat o con capturas de las notificaciones) y le dice en cualquier momento cuánto lleva gastado en el mes y cuánto le queda, por semana y por categoría. Cuando se acerca al límite o se pasa, le avisa con la insistencia que ella eligió, desde un aviso suave hasta "no me dejes en paz".
+Después lleva el **seguimiento diario**: registra lo que gasta (leyendo las alertas que el banco manda al correo, con lo que la persona cuente en el chat o con capturas de las notificaciones) y le dice en cualquier momento cuánto lleva gastado en el mes y cuánto le queda, por semana y por categoría. Cuando se acerca al límite o se pasa, le avisa con la insistencia que ella eligió, desde un aviso suave hasta "no me dejes en paz". Si quiere, cada noche a la hora que elija (por ejemplo, a las 9) le hace el **chequeo diario**: qué gastó ese día y si le entró dinero.
 
 En las sesiones siguientes no repite el cuestionario: carga el perfil, el presupuesto y cómo va el mes. Si el perfil tiene más de 90 días, ofrece actualizarlo.
 
@@ -22,13 +22,16 @@ En las sesiones siguientes no repite el cuestionario: carga el perfil, el presup
 | Pieza | Qué hace |
 |---|---|
 | Aviso de inicio de sesión | Revisa si la persona es nueva, si dejó el cuestionario a medias o si ya tiene perfil, y se lo dice a Claude para que actúe en consecuencia. Si ya tiene perfil, le pasa también cómo va el mes. |
-| Aviso antes de cada mensaje | Si la persona va cerca o por encima de su presupuesto, le pide a Claude que abra su respuesta con un aviso, tantas veces como indique la insistencia que eligió. |
+| Aviso antes de cada mensaje | Si la persona va cerca o por encima de su presupuesto, le pide a Claude que abra su respuesta con un aviso, tantas veces como indique la insistencia que eligió. Si ya pasó la hora del chequeo diario y no se ha hecho, le pide hacerlo (una vez al día). |
 | Skill `bienvenida` | Ofrece los dos caminos, conduce las preguntas una a la vez, adapta los términos al país, guarda el avance y escribe el perfil. También sirve para actualizarlo. |
 | Skill `extractos` | Lee los extractos, anota cada movimiento en `movimientos.csv`, los suma con una calculadora incluida (un script de `bash` y `awk`) y guarda el resumen por mes y por categoría. También sirve después, con extractos nuevos. |
 | Skill `presupuesto` | Calcula el reparto, los límites y el plan de ahorro e inversión, y los guarda. |
-| Skill `registro` | El seguimiento diario: anota gastos e ingresos (alertas del banco por correo, chat o capturas), calcula cuánto lleva y cuánto le queda con una calculadora incluida, da los avisos, ofrece una revisión diaria programada y cierra cada mes, cuadrándolo con el extracto. |
+| Skill `registro` | El seguimiento diario: anota gastos e ingresos (alertas del banco por correo, chat o capturas), calcula cuánto lleva y cuánto le queda con una calculadora incluida, da los avisos y cierra cada mes, cuadrándolo con el extracto. |
+| Skill `chequeo-diario` | Una vez al día, a la hora que la persona elija y en la zona horaria de su ciudad, le pregunta qué gastó y si le entró dinero, lo anota y le dice cómo va. Lo configura, lo programa como tarea diaria cuando la app lo permite, y lo cambia o lo pausa. |
 
-**Sobre el "tiempo real":** el asesor no vigila la cuenta todo el tiempo. Actualiza el registro cuando la persona abre una sesión, cuando cuenta un gasto o comparte una captura, y en la revisión diaria si la programa. Para leer las alertas del banco hace falta que el banco las mande al correo y que ese correo esté conectado a Claude (Gmail, Outlook u otro conector).
+**Sobre el "tiempo real":** el asesor no vigila la cuenta todo el tiempo. Actualiza el registro cuando la persona abre una sesión, cuando cuenta un gasto o comparte una captura, y en el chequeo diario.
+
+**Sobre el chequeo diario:** para que el mensaje llegue solo a la hora elegida, la app tiene que poder programar tareas que corran aunque la conversación esté cerrada (la app de escritorio tiene tareas programadas). En Claude Code, lo programado solo dura mientras la sesión siga abierta. Siempre hay un respaldo: si a esa hora no hay nada abierto, el asesor hace el chequeo apenas la persona abre una sesión, y al día siguiente pregunta por el día que se quedó sin hacer. Para leer las alertas del banco hace falta que el banco las mande al correo y que ese correo esté conectado a Claude (Gmail, Outlook u otro conector).
 
 Por venir: seguimiento de la inversión.
 
@@ -65,7 +68,7 @@ Todo se guarda **en el computador de la persona**, en la carpeta `mis-finanzas/`
 - `movimientos.csv`: cada movimiento de los extractos, clasificado. Se abre con Excel.
 - `resumen-extractos.md`: cuánto entró y salió cada mes, por categoría.
 - `limites.csv`: los límites del presupuesto, para el seguimiento diario.
-- `registro/`: un archivo por mes con lo que gastó y recibió (se abre con Excel), cuándo se leyeron las alertas del banco por última vez y el cierre de cada mes.
+- `registro/`: un archivo por mes con lo que gastó y recibió (se abre con Excel), cuándo se leyeron las alertas del banco por última vez, los días en que se hizo el chequeo diario y el cierre de cada mes.
 
 Lo ideal es tener una carpeta dedicada (por ejemplo, "Mis finanzas") y abrir siempre ahí las sesiones del asesor. Para empezar de cero basta con borrar la carpeta `mis-finanzas/`.
 

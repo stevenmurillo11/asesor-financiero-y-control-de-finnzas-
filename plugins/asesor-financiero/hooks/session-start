@@ -8,8 +8,9 @@
 #
 # Casi todo usa funciones internas de bash (sin cat, date, mkdir...), porque al
 # iniciar la sesión el PATH puede venir vacío y cada proceso extra cuesta tiempo
-# en Windows. La única excepción es el cálculo de cómo va el mes (awk), y solo
-# cuando la persona ya tiene activado el seguimiento diario.
+# en Windows. Las excepciones son el cálculo de cómo va el mes (awk), solo
+# cuando la persona ya tiene activado el seguimiento diario, y la hora de la
+# persona (date), solo cuando configuró el chequeo diario.
 
 set -u
 
@@ -36,6 +37,7 @@ if [ -z "$RAIZ" ]; then
   esac
 fi
 ESTADO_SH="$RAIZ/skills/registro/scripts/estado-mes.sh"
+CHEQUEO_SH="$RAIZ/skills/chequeo-diario/scripts/chequeo-pendiente.sh"
 
 # --- Utilidades ----------------------------------------------------------------
 # leer RUTA -> deja el contenido (máximo 20.000 caracteres) en CONTENIDO
@@ -103,6 +105,49 @@ Seguimiento diario (skill asesor-financiero:registro):
     seguimiento=""
   fi
 
+  # --- Chequeo diario: ¿le toca hoy o quedó pendiente el de ayer? ---
+  chequeo=""
+  if [ -f "$CHEQUEO_SH" ]; then
+    PATH="${PATH:-}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+    export PATH
+    ch_salida=$("${BASH:-bash}" "$CHEQUEO_SH" "$DATA_DIR" 2>/dev/null) || ch_salida=""
+    ch_datos="${ch_salida%%$'\n'*}"
+    ch_frase="${ch_salida#*$'\n'}"
+    ch_conf=""; ch_estado=""; ch_pend=""; ch_hoy=""; ch_ayer=""; ch_hora=""
+    for par in $ch_datos; do
+      case "$par" in
+        configurado=*) ch_conf="${par#*=}" ;;
+        estado=*) ch_estado="${par#*=}" ;;
+        pendiente=*) ch_pend="${par#*=}" ;;
+        hoy=*) ch_hoy="${par#*=}" ;;
+        ayer=*) ch_ayer="${par#*=}" ;;
+        hora=*) ch_hora="${par#*=}" ;;
+      esac
+    done
+    if [ "$ch_conf" = si ]; then
+      chequeo="Chequeo diario (skill asesor-financiero:chequeo-diario), calculado ahora con chequeo-pendiente.sh: $ch_frase
+Usa esa fecha como \"hoy\" de la persona al anotar gastos."
+      case "$ch_pend" in
+        hoy|ayer|ambos)
+          case "$ch_pend" in
+            hoy) que="el de hoy ($ch_hoy)" ;;
+            ayer) que="el de ayer ($ch_ayer); sus gastos e ingresos se anotan con fecha de ayer" ;;
+            *) que="el de ayer ($ch_ayer) y el de hoy ($ch_hoy), juntos en un solo mensaje; cada gasto con su fecha" ;;
+          esac
+          chequeo="$chequeo
+Haz en esta sesión el chequeo pendiente: $que.
+- Si el primer mensaje es un saludo, es sobre dinero o es el mensaje programado del chequeo, empieza por el chequeo. Si viene a otra cosa, atiéndela primero y al final de esa misma respuesta hazle las preguntas del chequeo.
+- El chequeo ya incluye sincronizar las alertas y decirle cómo va: no repitas aparte el resumen de inicio.
+- Si dice que ahora no, respétalo y no insistas en esta sesión."
+          # Si ya se pidió el de hoy, que el aviso de cada mensaje no lo vuelva a pedir.
+          case "$ch_pend" in
+            hoy|ambos) [ -d "$DATA_DIR/registro" ] && [ -n "$ch_hoy" ] && printf '%s\n' "$ch_hoy" > "$DATA_DIR/registro/.ultimo-chequeo-aviso" 2>/dev/null ;;
+          esac
+          ;;
+      esac
+    fi
+  fi
+
   mensaje="<asesor-financiero>
 El plugin asesor-financiero está instalado y esta persona YA completó el cuestionario de bienvenida. No lo repitas.
 
@@ -120,9 +165,12 @@ $presupuesto_txt
 
 $seguimiento
 
+$chequeo
+
 Cómo actuar en esta sesión:
 - Si la persona habla de dinero, gastos, presupuesto, deudas o inversión, parte de este perfil y este presupuesto, y llámala por su nombre.
 - Si cuenta un gasto o un ingreso (\"gasté 45 en mercado\", \"me llegó el sueldo\"), comparte capturas de notificaciones o de movimientos, o pregunta cuánto le queda, usa la skill asesor-financiero:registro.
+- Si pide que le preguntes cada día o cada noche por sus gastos, o quiere cambiar o pausar ese recordatorio, usa la skill asesor-financiero:chequeo-diario.
 - Si la \"Última revisión\" del perfil tiene más de 90 días, ofrece una sola vez actualizarlo (skill asesor-financiero:bienvenida).
 - Si no hay presupuesto guardado, ofrece armarlo (skill asesor-financiero:presupuesto).
 - Si la persona viene a otra cosa, atiéndela con normalidad y no fuerces el tema financiero.

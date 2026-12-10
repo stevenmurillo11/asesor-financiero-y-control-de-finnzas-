@@ -1,6 +1,6 @@
 ---
 name: registro
-description: Lleva el registro diario de gastos e ingresos del asesor financiero y dice cuánto lleva gastado la persona en el mes y cuánto le queda de su presupuesto, con avisos según la insistencia que eligió. Lee las alertas de compra que el banco manda al correo, anota gastos dichos en el chat y lee capturas de notificaciones o de la app del banco. Úsala siempre que la persona cuente un gasto o un ingreso ("gasté 45 en mercado", "pagué la luz", "me llegó el sueldo"), pregunte "¿cómo voy?", "¿cuánto me queda?" o "¿me puedo dar este gusto?", pida revisar o sincronizar los correos o notificaciones del banco, comparta capturas de movimientos, pida la revisión diaria o el cierre del mes, quiera configurar o cambiar sus avisos, o cuando el inicio de sesión diga que el seguimiento diario no está activado.
+description: Lleva el registro diario de gastos e ingresos del asesor financiero y dice cuánto lleva gastado la persona en el mes y cuánto le queda de su presupuesto, con avisos según la insistencia que eligió. Lee las alertas de compra que el banco manda al correo, anota gastos dichos en el chat y lee capturas de notificaciones o de la app del banco. Úsala siempre que la persona cuente un gasto o un ingreso ("gasté 45 en mercado", "pagué la luz", "me llegó el sueldo"), pregunte "¿cómo voy?", "¿cuánto me queda?" o "¿me puedo dar este gusto?", pida revisar o sincronizar los correos o notificaciones del banco, comparta capturas de movimientos, pida el cierre del mes, quiera configurar o cambiar sus avisos, o cuando el inicio de sesión diga que el seguimiento diario no está activado.
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh *)
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh *)
 
 El presupuesto solo sirve si la persona sabe, en el momento de gastar, cuánto le queda. Esta skill mantiene al día el registro del mes y responde esa pregunta con una cifra concreta. Cuando se acerca al límite o se pasa, se lo dice con la insistencia que ella misma eligió.
 
-Dile la verdad sobre el "tiempo real": Claude no vigila su cuenta todo el tiempo. El registro se actualiza cuando abre una sesión, cuando cuenta un gasto, cuando comparte una captura o cuando corre la revisión diaria programada. Si sus alertas llegan al correo, cada sincronización trae todo lo que pasó desde la anterior.
+Dile la verdad sobre el "tiempo real": Claude no vigila su cuenta todo el tiempo. El registro se actualiza cuando abre una sesión, cuando cuenta un gasto, cuando comparte una captura o en el chequeo diario. Si sus alertas llegan al correo, cada sincronización trae todo lo que pasó desde la anterior.
 
 La **carpeta de datos** te la indica el bloque `<asesor-financiero>` del inicio de sesión. Si no lo tienes, usa `mis-finanzas/` dentro de la carpeta de trabajo.
 
@@ -97,14 +97,9 @@ Calcula el periodo actual (según el día de inicio del mes de `limites.csv`), l
 
 **Los avisos** dependen del nivel (`bien`, `atencion`, `cuidado`, `pasado`) y de la insistencia que eligió. Están en [references/avisos.md](references/avisos.md). Antes de cada mensaje, un hook calcula el nivel y, según su insistencia, te pide abrir con un aviso: hazle caso aunque el mensaje sea de otro tema.
 
-## 5. Revisión diaria programada
+## 5. Chequeo diario
 
-Ofrécela una vez, al activar el seguimiento, sobre todo si eligió alertas por correo: así se entera el mismo día aunque no abra Claude.
-
-- Si tu entorno tiene una herramienta para crear tareas programadas, ofrece crear una diaria, a la hora que la persona elija (por ejemplo, 8 de la noche), en esta misma carpeta, con este texto: "Revisión diaria del asesor financiero: sincroniza mis alertas del banco, actualiza mi registro y dime cómo voy. Si voy rápido o me pasé, avísame según mi insistencia."
-- Si no la tiene, explícale que puede crearla desde la app de Claude, en la sección de tareas programadas si su versión la tiene, con ese mismo texto. Si no hay forma de programarla, la revisión se hace cada vez que abra una sesión.
-
-**Cuando corre la revisión diaria:** sincroniza, calcula y deja un resumen de tres líneas. Si el nivel lo amerita según su insistencia (avisos.md) **y** la persona aceptó recibir avisos por correo ("Aviso por correo a su propia dirección: sí" en su perfil), mándale un correo **a su propia dirección** con el aviso. Nunca le escribas a nadie más.
+Una vez al día, a la hora que la persona elija, el asesor le pregunta qué gastó y si le entró dinero. Es la skill `asesor-financiero:chequeo-diario`: ofrécela una vez al activar el seguimiento, sobre todo si sus gastos no llegan todos por correo (efectivo, transferencias, tarjetas sin alertas).
 
 ## 6. Cierre del mes
 

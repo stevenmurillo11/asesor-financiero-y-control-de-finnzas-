@@ -94,9 +94,9 @@ Con el presupuesto guardado (y su `limites.csv`), activa el registro diario con 
 - **Contarlos en el chat:** dale un ejemplo de cómo hacerlo ("gasté 45.000 en mercado") y dile que después de cada gasto le vas a decir cuánto le queda.
 - **Subir el extracto cada mes:** dile que al cierre de cada mes le pedirás el extracto, y que entre tanto puede contar en el chat los gastos grandes para no perder el control.
 
-Ofrece también, una sola vez, la revisión diaria programada (sección 5 de la skill `registro`). Si eligió avisos insistentes y el método es por correo, pregúntale si quiere recibir los avisos también en su propio correo, y anota la respuesta en el perfil ("Aviso por correo a su propia dirección: sí/no").
+Ofrece también, una sola vez, el **chequeo diario**: cada noche, a la hora que elija (propón las 9 de la noche de su ciudad), le preguntas qué gastó ese día y si le entró dinero. Es lo que atrapa el efectivo, las transferencias y lo que las alertas no ven. Si acepta, configúralo con la skill `asesor-financiero:chequeo-diario`. Si eligió avisos insistentes y el método es por correo, pregúntale si quiere recibir los avisos también en su propio correo, y anota la respuesta en el perfil ("Aviso por correo a su propia dirección: sí/no").
 
-Sé honesto sobre el tiempo real: el asesor revisa cuando abre una sesión, cuando cuenta un gasto o cuando corre la revisión programada. No vigila la cuenta todo el tiempo.
+Sé honesto sobre el tiempo real: el asesor revisa cuando abre una sesión, cuando cuenta un gasto o en el chequeo diario. No vigila la cuenta todo el tiempo.
 
 ### 7. Cierre
 

@@ -6,6 +6,7 @@ Un plugin de Claude, en español, que funciona como asesor financiero personal. 
 - **O con preguntas:** 11 preguntas, una a la vez, entre 5 y 7 minutos. País, ingresos, hogar, gastos, deudas, ahorros y metas. Si la persona lo deja a medias, se retoma donde iba.
 - **Presupuesto mensual:** reparte el ingreso en necesidades, gastos del año, gustos y ahorro, con porcentajes que dependen de cuánto le queda libre. Le da un límite de gasto para el mes y para cada semana.
 - **Seguimiento diario:** registra lo que gastas leyendo las alertas que tu banco te manda al correo, con lo que le cuentes en el chat o con capturas, y te dice en cualquier momento cuánto llevas y cuánto te queda en el mes. Si te acercas al límite o te pasas, te avisa con la insistencia que elijas.
+- **Chequeo diario:** cada noche, a la hora que elijas, te pregunta qué gastaste ese día y si te entró dinero, y te dice cómo vas.
 - **Ahorro e inversión por etapas:** primero un mini fondo de emergencia, luego las deudas caras, después el fondo completo y las metas, y al final la inversión en fondos indexados.
 - **Cualquier país:** usa la moneda y las palabras de cada lugar (quincena, aguinaldo, PTU, pagas extra, prima).
 
@@ -26,7 +27,7 @@ Después abre Claude Code en esa carpeta y escribe "hola". Más opciones, inclui
 
 | Carpeta | Qué contiene |
 |---|---|
-| `plugins/asesor-financiero/` | El plugin: los avisos (al iniciar la sesión y antes de cada mensaje) y las skills `bienvenida`, `extractos`, `presupuesto` y `registro` |
+| `plugins/asesor-financiero/` | El plugin: los avisos (al iniciar la sesión y antes de cada mensaje) y las skills `bienvenida`, `extractos`, `presupuesto`, `registro` y `chequeo-diario` |
 | `ejemplos/luis/` | El perfil y el presupuesto que el plugin generó para Luis, una persona ficticia de prueba |
 | `ejemplos/valeria/` | Extractos ficticios de 5 meses (de un banco inventado) y lo que el plugin generó con ellos: movimientos clasificados, resumen, perfil y presupuesto. Sirven para probar el camino de los extractos sin usar datos reales |
 | `demo/` | La demo interactiva: la conversación de Luis paso a paso |

@@ -142,7 +142,7 @@ Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierr
 - **Pregunta:** "Dos últimas cosas prácticas. ¿Cómo quieres llevar tus gastos del día a día: que lea las alertas que tu banco te manda al correo por cada compra, contármelos tú en el chat, o subir el extracto cada mes? Y cuando te estés pasando del presupuesto, ¿qué tan insistente quieres que sea: un aviso suave, normal, insistente, o que no te deje en paz?"
 - **Ramas:** si elige el correo, pregúntale a qué correo le llegan las alertas y de qué bancos o tarjetas. Si solo le llegan como notificaciones del celular, explícale que puede compartir capturas de esas notificaciones o contar los gastos en el chat.
 - **Anota:** método de registro (y bancos, si son correos), insistencia de los avisos (suave, normal, alta o muy alta) y canal preferido.
-- **Al responder, sé exacto sobre lo que hace:** el asesor lee las alertas cuando abre una sesión, cuando se lo pide o en la revisión diaria programada; no vigila la cuenta todo el tiempo. La configuración se hace al final, después del presupuesto (paso 6 de la skill).
+- **Al responder, sé exacto sobre lo que hace:** el asesor lee las alertas cuando abre una sesión, cuando se lo pide o en el chequeo diario; no vigila la cuenta todo el tiempo. La configuración se hace al final, después del presupuesto (paso 6 de la skill).
 
 **→ Guarda el borrador (Pregunta siguiente: D o resumen).**
 

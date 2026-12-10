@@ -103,6 +103,7 @@ Reglas:
 - Insistencia de los avisos: alta
 - Canal preferido: aviso en la sesión
 - Aviso por correo a su propia dirección: no
+- Chequeo diario: 21:00 (America/Bogota), todos los días
 
 ## Supuestos
 - Comida fuera y salidas estimados a partir de una semana típica (× 4,3).
