@@ -4,6 +4,26 @@ Hay 11 preguntas en tres bloques (A, B y C) y un bloque opcional de inversión (
 
 La pregunta 0 (cómo quiere que la llames) va en el mensaje de bienvenida.
 
+## Si la persona compartió extractos
+
+Los extractos responden casi todo lo que es dinero que se movió, pero no ven lo que pasa fuera de esas cuentas ni lo que la persona planea. Usa esta tabla para saber qué falta. "Confirmar" va dentro del mensaje en que le muestras lo que encontraste; "Preguntar" es una pregunta pendiente.
+
+| Pregunta | Lo que dan los extractos | Qué falta |
+|---|---|---|
+| 1. País y moneda | La moneda y el banco | Confirmar |
+| 2. Ingreso | Sueldo, días de pago, si cambia, promedio y mes más bajo | Confirmar que es todo su ingreso (¿le pagan algo en efectivo o en otra cuenta?) |
+| 3. Ingresos extra | Los que cayeron en esos meses | Preguntar por los de meses que no están, con su nombre local y su mes: "No vi la prima de junio porque no está en estos meses, ¿te la pagan?" |
+| 4. Hogar | Nada | Preguntar completa. Si comparte gastos, los montos de los extractos ya son su parte: no los dividas otra vez |
+| 5. Gastos fijos | Los que se repiten cada mes | Confirmar los que no tengan nombre claro |
+| 6. Gastos variables | Promedio real por categoría | Confirmar solo los movimientos grandes sin identificar |
+| 7. Gastos del año | Los que cayeron en esos meses | Preguntar por los del resto del año, mostrando los que ya viste |
+| 8. Deudas | Tarjetas: saldo, pago mínimo, tasa y si paga el total. Préstamos: la cuota | Preguntar el saldo y la tasa de cada préstamo, y si tiene deudas que no se paguen desde estas cuentas |
+| 9. Ahorros | Saldos al último extracto y lo que pasa a ahorro | Preguntar si tiene ahorros o inversiones en otros lugares |
+| 10. Metas | Nada | Preguntar completa |
+| 11. Cómo usar el asesor | Nada | Preguntar completa. Como ya compartió extractos, menciona que subir el del mes es una forma de llevar el registro |
+
+Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierran con una sola respuesta. Si los extractos tienen huecos (faltan meses o una tarjeta), pregunta lo que esos huecos dejan sin responder.
+
 ---
 
 ## Bloque A: Tú y tus ingresos

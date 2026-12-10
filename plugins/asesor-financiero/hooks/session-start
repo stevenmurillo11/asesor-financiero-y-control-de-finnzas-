@@ -86,7 +86,7 @@ elif [ -f "$BORRADOR" ]; then
   mensaje="<asesor-financiero>
 El plugin asesor-financiero está instalado. Esta persona empezó el cuestionario de bienvenida y lo dejó a medias.
 
-Antes que cualquier otra cosa, aunque su primer mensaje sea solo un saludo: dale la bienvenida de vuelta, dile en una línea por qué pregunta iba y retoma el cuestionario con la skill asesor-financiero:bienvenida desde la primera pregunta sin responder. No vuelvas a preguntar lo que ya respondió.
+Antes que cualquier otra cosa, aunque su primer mensaje sea solo un saludo: dale la bienvenida de vuelta, dile en una línea por qué pregunta iba y retoma el cuestionario con la skill asesor-financiero:bienvenida desde la primera pregunta sin responder (si el borrador trae \"Preguntas pendientes\", desde la primera de esa lista). No vuelvas a preguntar lo que ya respondió.
 Si pide expresamente otra cosa, atiéndela primero y luego ofrece retomar. Si dice que ahora no, respétalo y dile que puede seguir cuando quiera escribiendo \"sigamos con el cuestionario\".
 
 Carpeta de datos: $DATA_DIR

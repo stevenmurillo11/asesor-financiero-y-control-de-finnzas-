@@ -1,6 +1,6 @@
 ---
 name: bienvenida
-description: Cuestionario de bienvenida del asesor financiero personal. Entrevista a la persona una pregunta a la vez (país, ingresos, hogar, gastos fijos y variables, gastos anuales, deudas, ahorros, metas y preferencias), guarda su perfil financiero en su computador y le entrega su primer presupuesto. Úsala siempre en la primera sesión de alguien que todavía no tiene perfil, cuando el contexto de inicio de sesión lo pida, para retomar un cuestionario a medias, y cuando la persona diga cosas como "empecemos", "configúrame", "el cuestionario", "actualiza mi perfil", "me subieron el sueldo", "cambié de trabajo", "tengo una deuda nueva", "me mudé" o cualquier cambio en su situación de dinero.
+description: Cuestionario de bienvenida del asesor financiero personal. Ofrece dos caminos: leer los extractos del banco y de las tarjetas de los últimos 5 meses y preguntar solo lo que no responden, o entrevistar a la persona una pregunta a la vez (país, ingresos, hogar, gastos fijos y variables, gastos anuales, deudas, ahorros, metas y preferencias), guarda su perfil financiero en su computador y le entrega su primer presupuesto. Úsala siempre en la primera sesión de alguien que todavía no tiene perfil, cuando el contexto de inicio de sesión lo pida, para retomar un cuestionario a medias, y cuando la persona diga cosas como "empecemos", "configúrame", "el cuestionario", "actualiza mi perfil", "me subieron el sueldo", "cambié de trabajo", "tengo una deuda nueva", "me mudé" o cualquier cambio en su situación de dinero.
 ---
 
 # Bienvenida: el cuestionario del asesor financiero
@@ -14,11 +14,12 @@ La **carpeta de datos** te la indica el bloque `<asesor-financiero>` que llegó 
 - `perfil.md`: el perfil terminado.
 - `perfil-borrador.md`: respuestas de un cuestionario a medias.
 - `presupuesto.md`: el presupuesto vigente (lo escribe la skill `presupuesto`).
+- `resumen-extractos.md` y `movimientos.csv`: lo que salió de los extractos, si la persona los compartió (los escribe la skill `extractos`).
 
 Elige la ruta:
 
 1. **No hay nada → cuestionario completo** (sigue leyendo).
-2. **Hay borrador → retomar.** Saluda de vuelta, di en una línea por dónde iban y sigue desde la primera pregunta sin respuesta. No repitas lo ya respondido.
+2. **Hay borrador → retomar.** Saluda de vuelta, di en una línea por dónde iban y sigue desde la primera pregunta sin respuesta (o la primera de "Preguntas pendientes", si el borrador viene del camino con extractos). No repitas lo ya respondido.
 3. **Hay perfil → actualizar.** Ve a "Actualizar un perfil existente", al final.
 
 ## Cómo conducir la entrevista
@@ -37,21 +38,40 @@ Elige la ruta:
 
 ### 1. Bienvenida (un mensaje corto)
 
-Preséntate como su asesor financiero personal y cuenta en tres o cuatro líneas:
+Preséntate como su asesor financiero personal y cuenta, en pocas líneas:
 
-- Que le harás unas 11 preguntas cortas, que toman entre 5 y 7 minutos, y que al final le entregas su presupuesto del mes: cuánto puede gastar, cuánto ahorrar y cuánto invertir.
-- Que sus respuestas se guardan **solo en su computador**, en la carpeta `mis-finanzas`, donde puede verlas o borrarlas cuando quiera, y que nunca le vas a pedir contraseñas ni números de cuenta o tarjeta.
+- Que al final le entregas su presupuesto del mes: cuánto puede gastar, cuánto ahorrar y cuánto invertir.
+- Que hay **dos caminos** para llegar ahí:
+  - **Compartir sus extractos** (estados de cuenta) de su cuenta bancaria y de sus tarjetas de crédito de los **últimos 5 meses**. Con ellos calculas sus números reales y solo le haces las preguntas que los extractos no responden, unas 6.
+  - **Responder 11 preguntas cortas** (entre 5 y 7 minutos), con números aproximados.
+- Recomienda los extractos en media línea: casi todo el mundo gasta más de lo que cree, y con números reales el presupuesto sí se cumple. Pero la decisión es suya, sin presión.
+- Que todo se guarda **solo en su computador**, en la carpeta `mis-finanzas`, donde puede verlo o borrarlo cuando quiera. Que nunca le vas a pedir contraseñas ni claves, y que no necesitas sus números de cuenta o tarjeta: si quiere, puede taparlos en los extractos.
 - Que tus recomendaciones son orientación educativa y no reemplazan a un asesor financiero certificado.
 
-Termina preguntando cómo quiere que la llames. Esa es la pregunta 0.
+Termina con dos preguntas juntas, porque son rápidas: cómo quiere que la llames y qué camino prefiere.
 
-### 2. Las preguntas
+### 2a. Camino con extractos
+
+1. **Pídele los archivos** y recíbelos como indica la skill `asesor-financiero:extractos` (qué pedir, cómo compartirlos, inventario). Si no los tiene a mano, ofrécele seguir con las preguntas y, si quiere, sumar los extractos después.
+2. **Analízalos** siguiendo esa skill: `movimientos.csv`, la calculadora y `resumen-extractos.md`. Mientras trabajas, avísale en una línea que te tomará un momento.
+3. **Muéstrale lo que encontraste** (paso 5 de esa skill) y confirma. En ese mismo mensaje confirma el país y la moneda que ves en los extractos, en vez de preguntarlos.
+4. **Guarda el borrador** con lo que ya sabes, `Camino: extractos` y la línea `Preguntas pendientes:` con los números de las que faltan.
+5. **Haz solo las preguntas pendientes**, una a la vez. La tabla "Si la persona compartió extractos", al principio de [references/preguntas.md](references/preguntas.md), dice qué responde cada extracto y qué falta preguntar. Pregunta siempre por lo que el extracto no puede ver: con quién vive, ingresos extra de meses que no están en los extractos, gastos del año, deudas y ahorros en otros lugares, metas y preferencias. Guarda el borrador después de cada dos o tres respuestas.
+6. Ofrece el bloque D de inversión, igual que en el otro camino, y sigue con el resumen.
+
+En el perfil, los gastos fijos y variables son los **promedios reales** de los extractos (sin los gastos del año o únicos, que van a la sección de gastos anuales), y "Fuente de los números" dice de qué meses salen.
+
+### 2b. Camino con preguntas
 
 Están en [references/preguntas.md](references/preguntas.md), en tres bloques más uno opcional de inversión. Léelas antes de empezar: cada una dice qué buscas, cómo preguntarla, qué ramas saltar y qué anotar.
 
-**Guarda el borrador al terminar cada bloque**: escribe `perfil-borrador.md` en la carpeta de datos con lo respondido hasta ahí y la línea `Pregunta siguiente: N`. Así, si la persona cierra la sesión, la próxima vez se retoma donde quedó. La primera vez que vayas a guardar, avísale en una línea que le pedirás permiso para escribir el archivo en su computador. Para guardar usa la herramienta de escribir archivos, que crea la carpeta si no existe, y no comandos de terminal: piden más permisos y asustan a quien no es técnico.
+**Guarda el borrador al terminar cada bloque**: escribe `perfil-borrador.md` en la carpeta de datos con lo respondido hasta ahí y la línea `Pregunta siguiente: N`. Así, si la persona cierra la sesión, la próxima vez se retoma donde quedó.
 
 Al terminar el bloque C, ofrece el bloque D de inversión (tres preguntas más). Si prefiere dejarlo para después, anota el perfil de inversión como `pendiente`.
+
+### Para guardar, en los dos caminos
+
+La primera vez que vayas a guardar, avísale en una línea que le pedirás permiso para escribir en su computador. Usa la herramienta de escribir archivos, que crea la carpeta si no existe, y no comandos de terminal: piden más permisos y asustan a quien no es técnico. La única excepción es la calculadora de la skill `extractos`.
 
 ### 3. Resumen y confirmación
 
@@ -74,7 +94,7 @@ En dos o tres líneas: qué quedó guardado y dónde, y cómo actualizarlo ("si 
 Cuando ya hay `perfil.md`:
 
 1. Muestra un resumen de cinco o seis líneas con lo que tienes guardado.
-2. Pregunta qué cambió. No repitas el cuestionario.
+2. Pregunta qué cambió. No repitas el cuestionario. Si quiere afinar sus gastos con extractos nuevos, usa la skill `asesor-financiero:extractos` y actualiza los promedios del perfil.
 3. Cambia solo esos campos, pon la fecha de hoy en "Última revisión" y agrega una línea en "Historial de cambios".
 4. Si cambió algo que afecta el dinero (ingreso, gastos, deudas, ahorros o metas), rehaz el presupuesto con la skill `asesor-financiero:presupuesto` y di en una línea qué cambió en él.
 

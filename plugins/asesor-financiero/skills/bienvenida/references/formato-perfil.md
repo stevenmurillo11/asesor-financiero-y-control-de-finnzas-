@@ -8,6 +8,7 @@ Reglas:
 - Un dato que no se sabe se escribe `desconocido`; uno que no aplica, `no aplica`. Nunca dejes un campo vacío: un campo vacío no dice si se olvidó o si no aplica.
 - Todo lo que fue estimado o supuesto va en la sección "Supuestos".
 - Fechas en formato AAAA-MM-DD.
+- "Fuente de los números" dice de dónde salen las cifras: `respuestas de la persona (estimados)`, o `extractos de AAAA-MM a AAAA-MM (cuentas y tarjetas, sin números) y respuestas de la persona` si compartió extractos. Con extractos, los gastos fijos y variables son promedios mensuales reales y los gastos del año o únicos que aparecieron van en "Gastos anuales o irregulares".
 
 ```markdown
 # Perfil financiero
@@ -16,6 +17,7 @@ Reglas:
 - Nombre: Ana
 - Creado: 2026-12-10
 - Última revisión: 2026-12-10
+- Fuente de los números: respuestas de la persona (estimados)
 
 ## Ubicación y moneda
 - País: Colombia
@@ -52,7 +54,7 @@ Reglas:
 | Streaming | $ 45.000 | gusto |
 | **Total fijos** | **$ 1.155.000** | |
 
-## Gastos variables mensuales (estimado)
+## Gastos variables mensuales
 | Concepto | Monto | Tipo |
 |---|---|---|
 | Mercado | $ 450.000 | necesidad |

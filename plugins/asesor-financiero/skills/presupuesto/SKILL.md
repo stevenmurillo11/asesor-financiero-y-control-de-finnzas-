@@ -11,6 +11,8 @@ El presupuesto convierte el perfil en tres respuestas que la persona puede usar 
 
 Lee `perfil.md` en la carpeta de datos (la indica el bloque `<asesor-financiero>` del inicio de sesión; si no lo tienes, usa `mis-finanzas/` dentro de la carpeta de trabajo). Si no existe, no inventes cifras: ofrece hacer primero el cuestionario con la skill `asesor-financiero:bienvenida`.
 
+Si el perfil dice que sus números salen de extractos, los gastos son promedios reales y no estimados. Aprovéchalo al explicar: "según tus extractos, hoy gastas $ X al mes en comida fuera; tu límite es $ Y". Cuando quieras ver el detalle por mes, está en `resumen-extractos.md`.
+
 Si al perfil le falta un dato que el cálculo necesita (por ejemplo, la tasa de una deuda), pregúntalo antes de calcular. Si la persona no lo sabe, usa el supuesto conservador que indica el método y anótalo.
 
 ## 2. Calcular

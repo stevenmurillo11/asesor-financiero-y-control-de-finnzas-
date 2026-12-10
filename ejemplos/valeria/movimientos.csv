@@ -1,0 +1,197 @@
+fecha;mes;descripcion;monto;tipo;categoria;cuenta
+2026-07-02;2026-07;Arriendo (transferencia a Jorge);1200000;gasto;Vivienda;Cuenta Banco Andino
+2026-07-05;2026-07;Cuota crédito libre inversión;350000;cuota;Crédito libre inversión;Cuenta Banco Andino
+2026-07-08;2026-07;Empresas Públicas (servicios);138000;gasto;Servicios;Cuenta Banco Andino
+2026-07-10;2026-07;Movil Plus;89900;gasto;Internet y celular;Cuenta Banco Andino
+2026-07-12;2026-07;Retiro cajero (bus y gastos pequeños);150000;gasto;Efectivo;Cuenta Banco Andino
+2026-07-15;2026-07;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-07-16;2026-07;Ahorro programado propio;200000;ahorro;Ahorro programado;Cuenta Banco Andino
+2026-07-25;2026-07;Pago tarjeta Cóndor;1600000;excluido;Pago de tarjeta;Cuenta Banco Andino
+2026-07-31;2026-07;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-07-31;2026-07;Cuota de manejo cuenta;12900;gasto;Intereses y comisiones;Cuenta Banco Andino
+2026-07-31;2026-07;Intereses ahorro;1308;ingreso;Otros ingresos;Cuenta Banco Andino
+2026-08-02;2026-08;Arriendo (transferencia a Jorge);1200000;gasto;Vivienda;Cuenta Banco Andino
+2026-08-05;2026-08;Cuota crédito libre inversión;350000;cuota;Crédito libre inversión;Cuenta Banco Andino
+2026-08-08;2026-08;Empresas Públicas (servicios);152500;gasto;Servicios;Cuenta Banco Andino
+2026-08-10;2026-08;Movil Plus;89900;gasto;Internet y celular;Cuenta Banco Andino
+2026-08-12;2026-08;Retiro cajero (bus y gastos pequeños);100000;gasto;Efectivo;Cuenta Banco Andino
+2026-08-15;2026-08;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-08-16;2026-08;Ahorro programado propio;200000;ahorro;Ahorro programado;Cuenta Banco Andino
+2026-08-25;2026-08;Pago tarjeta Cóndor;1600000;excluido;Pago de tarjeta;Cuenta Banco Andino
+2026-08-31;2026-08;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-08-31;2026-08;Cuota de manejo cuenta;12900;gasto;Intereses y comisiones;Cuenta Banco Andino
+2026-08-31;2026-08;Intereses ahorro;941;ingreso;Otros ingresos;Cuenta Banco Andino
+2026-09-02;2026-09;Arriendo (transferencia a Jorge);1200000;gasto;Vivienda;Cuenta Banco Andino
+2026-09-05;2026-09;Cuota crédito libre inversión;350000;cuota;Crédito libre inversión;Cuenta Banco Andino
+2026-09-08;2026-09;Empresas Públicas (servicios);147300;gasto;Servicios;Cuenta Banco Andino
+2026-09-10;2026-09;Movil Plus;89900;gasto;Internet y celular;Cuenta Banco Andino
+2026-09-12;2026-09;Retiro cajero (bus y gastos pequeños);200000;gasto;Efectivo;Cuenta Banco Andino
+2026-09-15;2026-09;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-09-16;2026-09;Ahorro programado propio;200000;ahorro;Ahorro programado;Cuenta Banco Andino
+2026-09-20;2026-09;Devolución de préstamo de su mamá (Marta);300000;excluido;Devolución de préstamo;Cuenta Banco Andino
+2026-09-25;2026-09;Pago tarjeta Cóndor;1600000;excluido;Pago de tarjeta;Cuenta Banco Andino
+2026-09-30;2026-09;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-09-30;2026-09;Cuota de manejo cuenta;12900;gasto;Intereses y comisiones;Cuenta Banco Andino
+2026-09-30;2026-09;Intereses ahorro;1583;ingreso;Otros ingresos;Cuenta Banco Andino
+2026-10-02;2026-10;Arriendo (transferencia a Jorge);1200000;gasto;Vivienda;Cuenta Banco Andino
+2026-10-05;2026-10;Cuota crédito libre inversión;350000;cuota;Crédito libre inversión;Cuenta Banco Andino
+2026-10-08;2026-10;Empresas Públicas (servicios);161200;gasto;Servicios;Cuenta Banco Andino
+2026-10-10;2026-10;Movil Plus;89900;gasto;Internet y celular;Cuenta Banco Andino
+2026-10-12;2026-10;Retiro cajero (bus y gastos pequeños);100000;gasto;Efectivo;Cuenta Banco Andino
+2026-10-15;2026-10;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-10-16;2026-10;Ahorro programado propio;200000;ahorro;Ahorro programado;Cuenta Banco Andino
+2026-10-25;2026-10;Pago tarjeta Cóndor;1600000;excluido;Pago de tarjeta;Cuenta Banco Andino
+2026-10-31;2026-10;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-10-31;2026-10;Cuota de manejo cuenta;12900;gasto;Intereses y comisiones;Cuenta Banco Andino
+2026-10-31;2026-10;Intereses ahorro;1377;ingreso;Otros ingresos;Cuenta Banco Andino
+2026-11-02;2026-11;Arriendo (transferencia a Jorge);1200000;gasto;Vivienda;Cuenta Banco Andino
+2026-11-05;2026-11;Cuota crédito libre inversión;350000;cuota;Crédito libre inversión;Cuenta Banco Andino
+2026-11-08;2026-11;Empresas Públicas (servicios);144900;gasto;Servicios;Cuenta Banco Andino
+2026-11-10;2026-11;Movil Plus;89900;gasto;Internet y celular;Cuenta Banco Andino
+2026-11-12;2026-11;Retiro cajero (bus y gastos pequeños);150000;gasto;Efectivo;Cuenta Banco Andino
+2026-11-15;2026-11;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-11-16;2026-11;Ahorro programado propio;200000;ahorro;Ahorro programado;Cuenta Banco Andino
+2026-11-25;2026-11;Pago tarjeta Cóndor;1600000;excluido;Pago de tarjeta;Cuenta Banco Andino
+2026-11-30;2026-11;Nómina Servicios Andinos;2150000;ingreso;Sueldo;Cuenta Banco Andino
+2026-11-30;2026-11;Cuota de manejo cuenta;12900;gasto;Intereses y comisiones;Cuenta Banco Andino
+2026-11-30;2026-11;Intereses ahorro;942;ingreso;Otros ingresos;Cuenta Banco Andino
+2026-06-17;2026-07;Uber;23200;gasto;Transporte;Tarjeta Cóndor
+2026-06-18;2026-07;Rappi;57400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-06-20;2026-07;Netflix;44900;gasto;Suscripciones;Tarjeta Cóndor
+2026-06-22;2026-07;Spotify;16900;gasto;Suscripciones;Tarjeta Cóndor
+2026-06-24;2026-07;Cine Colombia;106300;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-06-25;2026-07;Éxito Laureles;176300;gasto;Mercado;Tarjeta Cóndor
+2026-06-25;2026-07;Rappi;54800;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-06-25;2026-07;Pago recibido;1600000;excluido;Pago de tarjeta;Tarjeta Cóndor
+2026-06-29;2026-07;D1 Belén;142600;gasto;Mercado;Tarjeta Cóndor
+2026-07-01;2026-07;Carulla La 70;149400;gasto;Mercado;Tarjeta Cóndor
+2026-07-01;2026-07;Rappi;45500;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-01;2026-07;DiDi;10700;gasto;Transporte;Tarjeta Cóndor
+2026-07-01;2026-07;Bodytech mensualidad;129900;gasto;Suscripciones;Tarjeta Cóndor
+2026-07-02;2026-07;DiDi;13200;gasto;Transporte;Tarjeta Cóndor
+2026-07-04;2026-07;D1 Belén;132000;gasto;Mercado;Tarjeta Cóndor
+2026-07-04;2026-07;DiDi;17700;gasto;Transporte;Tarjeta Cóndor
+2026-07-05;2026-07;Uber;12000;gasto;Transporte;Tarjeta Cóndor
+2026-07-07;2026-07;Crepes y Waffles;41200;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-08;2026-07;Rappi;40400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-08;2026-07;DiDi;24200;gasto;Transporte;Tarjeta Cóndor
+2026-07-09;2026-07;Rappi;50900;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-10;2026-07;DiDi;12800;gasto;Transporte;Tarjeta Cóndor
+2026-07-15;2026-07;DiDi;19700;gasto;Transporte;Tarjeta Cóndor
+2026-07-15;2026-07;Intereses corrientes tarjeta;58340;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-07-15;2026-07;Cuota de manejo tarjeta;34900;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-07-16;2026-08;Bar El Altillo;77900;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-07-17;2026-08;Rappi;39100;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-18;2026-08;Uber;20400;gasto;Transporte;Tarjeta Cóndor
+2026-07-19;2026-08;Rappi;53200;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-20;2026-08;Rappi;40600;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-20;2026-08;Uber;13500;gasto;Transporte;Tarjeta Cóndor
+2026-07-20;2026-08;Uber;25800;gasto;Transporte;Tarjeta Cóndor
+2026-07-20;2026-08;Netflix;44900;gasto;Suscripciones;Tarjeta Cóndor
+2026-07-21;2026-08;Rappi;59200;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-22;2026-08;Spotify;16900;gasto;Suscripciones;Tarjeta Cóndor
+2026-07-23;2026-08;Uber;21400;gasto;Transporte;Tarjeta Cóndor
+2026-07-24;2026-08;DiDi;18100;gasto;Transporte;Tarjeta Cóndor
+2026-07-25;2026-08;Pago recibido;1600000;excluido;Pago de tarjeta;Tarjeta Cóndor
+2026-07-27;2026-08;Éxito Laureles;142200;gasto;Mercado;Tarjeta Cóndor
+2026-07-28;2026-08;Rappi;48000;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-07-28;2026-08;DiDi;12500;gasto;Transporte;Tarjeta Cóndor
+2026-07-28;2026-08;Zara Santafé;189900;gasto;Ropa y compras;Tarjeta Cóndor
+2026-08-01;2026-08;Bodytech mensualidad;129900;gasto;Suscripciones;Tarjeta Cóndor
+2026-08-02;2026-08;Hamburguesas El Corral;97400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-03;2026-08;Hamburguesas El Corral;47800;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-03;2026-08;Devolución Zara Santafé;-89900;gasto;Ropa y compras;Tarjeta Cóndor
+2026-08-05;2026-08;Carulla La 70;164700;gasto;Mercado;Tarjeta Cóndor
+2026-08-06;2026-08;DiDi;14900;gasto;Transporte;Tarjeta Cóndor
+2026-08-07;2026-08;D1 Belén;163400;gasto;Mercado;Tarjeta Cóndor
+2026-08-09;2026-08;Rappi;42700;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-11;2026-08;D1 Belén;124100;gasto;Mercado;Tarjeta Cóndor
+2026-08-11;2026-08;DiDi;23000;gasto;Transporte;Tarjeta Cóndor
+2026-08-11;2026-08;Uber;15700;gasto;Transporte;Tarjeta Cóndor
+2026-08-15;2026-08;Intereses corrientes tarjeta;62550;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-08-15;2026-08;Cuota de manejo tarjeta;34900;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-08-16;2026-09;Uber;22700;gasto;Transporte;Tarjeta Cóndor
+2026-08-16;2026-09;Uber;14300;gasto;Transporte;Tarjeta Cóndor
+2026-08-18;2026-09;Bar El Altillo;45400;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-08-19;2026-09;DiDi;24700;gasto;Transporte;Tarjeta Cóndor
+2026-08-19;2026-09;Uber;21400;gasto;Transporte;Tarjeta Cóndor
+2026-08-20;2026-09;Netflix;44900;gasto;Suscripciones;Tarjeta Cóndor
+2026-08-21;2026-09;Rappi;33600;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-22;2026-09;Rappi;31400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-22;2026-09;Rappi;50500;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-22;2026-09;Spotify;16900;gasto;Suscripciones;Tarjeta Cóndor
+2026-08-25;2026-09;Pago recibido;1600000;excluido;Pago de tarjeta;Tarjeta Cóndor
+2026-08-28;2026-09;Rappi;33300;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-28;2026-09;Rappi;31100;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-30;2026-09;Carulla La 70;176700;gasto;Mercado;Tarjeta Cóndor
+2026-08-30;2026-09;SOAT Seguros del Estado;320000;gasto;Gastos del año o únicos;Tarjeta Cóndor
+2026-08-31;2026-09;Rappi;60400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-08-31;2026-09;Cine Colombia;66900;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-09-01;2026-09;Bodytech mensualidad;129900;gasto;Suscripciones;Tarjeta Cóndor
+2026-09-02;2026-09;D1 Belén;135700;gasto;Mercado;Tarjeta Cóndor
+2026-09-04;2026-09;Uber;11600;gasto;Transporte;Tarjeta Cóndor
+2026-09-04;2026-09;DiDi;12800;gasto;Transporte;Tarjeta Cóndor
+2026-09-04;2026-09;DiDi;21100;gasto;Transporte;Tarjeta Cóndor
+2026-09-05;2026-09;DiDi;17800;gasto;Transporte;Tarjeta Cóndor
+2026-09-05;2026-09;Mercado Libre;145000;gasto;Ropa y compras;Tarjeta Cóndor
+2026-09-06;2026-09;Carulla La 70;100500;gasto;Mercado;Tarjeta Cóndor
+2026-09-08;2026-09;Hamburguesas El Corral;110800;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-09-15;2026-09;Carulla La 70;162000;gasto;Mercado;Tarjeta Cóndor
+2026-09-15;2026-09;Intereses corrientes tarjeta;57420;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-09-15;2026-09;Cuota de manejo tarjeta;34900;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-09-18;2026-10;Bar El Altillo;45400;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-09-18;2026-10;Avianca Bogotá-Cartagena (cuota 1 de 3);283300;gasto;Gastos del año o únicos;Tarjeta Cóndor
+2026-09-20;2026-10;Netflix;44900;gasto;Suscripciones;Tarjeta Cóndor
+2026-09-22;2026-10;DiDi;18100;gasto;Transporte;Tarjeta Cóndor
+2026-09-22;2026-10;Spotify;16900;gasto;Suscripciones;Tarjeta Cóndor
+2026-09-23;2026-10;Cine Colombia;55100;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-09-24;2026-10;Uber;24400;gasto;Transporte;Tarjeta Cóndor
+2026-09-25;2026-10;Rappi;60900;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-09-25;2026-10;Pago recibido;1600000;excluido;Pago de tarjeta;Tarjeta Cóndor
+2026-09-26;2026-10;Bar El Altillo;84400;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-09-27;2026-10;Rappi;39400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-09-27;2026-10;DiDi;17900;gasto;Transporte;Tarjeta Cóndor
+2026-09-27;2026-10;H&M Viva Envigado;119900;gasto;Ropa y compras;Tarjeta Cóndor
+2026-10-01;2026-10;Carulla La 70;111500;gasto;Mercado;Tarjeta Cóndor
+2026-10-01;2026-10;Bodytech mensualidad;129900;gasto;Suscripciones;Tarjeta Cóndor
+2026-10-02;2026-10;Éxito Laureles;116000;gasto;Mercado;Tarjeta Cóndor
+2026-10-02;2026-10;D1 Belén;110000;gasto;Mercado;Tarjeta Cóndor
+2026-10-02;2026-10;Rappi;46700;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-03;2026-10;Rappi;55700;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-06;2026-10;Uber;24600;gasto;Transporte;Tarjeta Cóndor
+2026-10-08;2026-10;Carulla La 70;97700;gasto;Mercado;Tarjeta Cóndor
+2026-10-08;2026-10;Rappi;41300;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-09;2026-10;Uber;9700;gasto;Transporte;Tarjeta Cóndor
+2026-10-11;2026-10;Uber;15100;gasto;Transporte;Tarjeta Cóndor
+2026-10-11;2026-10;DiDi;21000;gasto;Transporte;Tarjeta Cóndor
+2026-10-12;2026-10;DiDi;14800;gasto;Transporte;Tarjeta Cóndor
+2026-10-13;2026-10;Rappi;32600;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-15;2026-10;Rappi;36500;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-15;2026-10;Intereses corrientes tarjeta;64780;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-10-15;2026-10;Cuota de manejo tarjeta;34900;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-10-16;2026-11;D1 Belén;161800;gasto;Mercado;Tarjeta Cóndor
+2026-10-18;2026-11;Avianca Bogotá-Cartagena (cuota 2 de 3);283300;gasto;Gastos del año o únicos;Tarjeta Cóndor
+2026-10-20;2026-11;Uber;12800;gasto;Transporte;Tarjeta Cóndor
+2026-10-20;2026-11;DiDi;25800;gasto;Transporte;Tarjeta Cóndor
+2026-10-20;2026-11;Netflix;44900;gasto;Suscripciones;Tarjeta Cóndor
+2026-10-22;2026-11;Spotify;16900;gasto;Suscripciones;Tarjeta Cóndor
+2026-10-25;2026-11;Pago recibido;1600000;excluido;Pago de tarjeta;Tarjeta Cóndor
+2026-10-26;2026-11;Rappi;32400;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-27;2026-11;Carulla La 70;103600;gasto;Mercado;Tarjeta Cóndor
+2026-10-29;2026-11;Rappi;60500;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-30;2026-11;Rappi;48500;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-10-31;2026-11;Rappi;37100;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-11-01;2026-11;Bodytech mensualidad;129900;gasto;Suscripciones;Tarjeta Cóndor
+2026-11-02;2026-11;Uber;9500;gasto;Transporte;Tarjeta Cóndor
+2026-11-02;2026-11;Farmacia Pasteur;67800;gasto;Salud;Tarjeta Cóndor
+2026-11-03;2026-11;DiDi;25700;gasto;Transporte;Tarjeta Cóndor
+2026-11-08;2026-11;Uber;13300;gasto;Transporte;Tarjeta Cóndor
+2026-11-08;2026-11;Bar El Altillo;79400;gasto;Salidas y entretenimiento;Tarjeta Cóndor
+2026-11-10;2026-11;Rappi;38200;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-11-10;2026-11;Rappi;48200;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-11-10;2026-11;Crepes y Waffles;88900;gasto;Comida fuera y domicilios;Tarjeta Cóndor
+2026-11-11;2026-11;Carulla La 70;107200;gasto;Mercado;Tarjeta Cóndor
+2026-11-13;2026-11;Carulla La 70;181000;gasto;Mercado;Tarjeta Cóndor
+2026-11-14;2026-11;DiDi;12900;gasto;Transporte;Tarjeta Cóndor
+2026-11-15;2026-11;Intereses corrientes tarjeta;55980;gasto;Intereses y comisiones;Tarjeta Cóndor
+2026-11-15;2026-11;Cuota de manejo tarjeta;34900;gasto;Intereses y comisiones;Tarjeta Cóndor
