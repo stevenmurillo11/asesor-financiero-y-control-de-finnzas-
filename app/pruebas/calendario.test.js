@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const K = require('../logica/calendario.js');
+
+const quincena = {id: 's1', nombre: 'Sueldo', monto: 1500, frecuencia: 'cada-2-semanas', ancla: '2026-11-20'};
+
+test('fechasSueldo cada 2 semanas cruza el año', () => {
+  assert.deepEqual(K.fechasSueldo({frecuencia: 'cada-2-semanas', ancla: '2026-12-04'}, '2026-12-01', '2027-01-31'),
+    ['2026-12-04', '2026-12-18', '2027-01-01', '2027-01-15', '2027-01-29']);
+});
+
+test('fechasSueldo quincenal topa el día 30 en febrero', () => {
+  assert.deepEqual(K.fechasSueldo({frecuencia: 'quincenal', dias: [15, 30], ancla: '2026-01-15'}, '2027-02-01', '2027-02-28'), ['2027-02-15', '2027-02-28']);
+});
+
+test('fechasSueldo mensual el 31 cae el último día de febrero', () => {
+  assert.deepEqual(K.fechasSueldo({frecuencia: 'mensual', ancla: '2026-01-31'}, '2027-02-01', '2027-03-31'), ['2027-02-28', '2027-03-31']);
+});
+
+test('fechasSueldo semanal', () => {
+  assert.deepEqual(K.fechasSueldo({frecuencia: 'semanal', ancla: '2026-12-04'}, '2026-12-10', '2026-12-25'), ['2026-12-11', '2026-12-18', '2026-12-25']);
+});
+
+test('esPagoExtra es el tercer pago del mes cada 2 semanas', () => {
+  const s = {frecuencia: 'cada-2-semanas', ancla: '2027-01-01'};
+  assert.equal(K.esPagoExtra(s, '2027-01-29'), true);
+  assert.equal(K.esPagoExtra(s, '2027-01-15'), false);
+  assert.equal(K.esPagoExtra({frecuencia: 'semanal', ancla: '2027-01-01'}, '2027-01-29'), false);
+});
+
+test('sueldosPorConfirmar deja fuera el que ya se anotó', () => {
+  const r = K.sueldosPorConfirmar({ingresos: [quincena], hoy: '2026-12-11', inicio: '2026-11-01',
+    movimientos: [{tipo: 'ingreso', monto: 1500, sueldo: 's1', sueldoFecha: '2026-11-20', fecha: '2026-11-20'}]});
+  assert.equal(r.length, 1);
+  assert.deepEqual({fecha: r[0].fecha, monto: r[0].monto, extra: r[0].extra}, {fecha: '2026-12-04', monto: 1500, extra: false});
+  assert.equal(r[0].ingreso.id, 's1');
+});
+
+test('sueldosPorConfirmar no mira más de 31 días atrás', () => {
+  const r = K.sueldosPorConfirmar({ingresos: [{...quincena, ancla: '2026-09-04'}], hoy: '2026-12-11', inicio: '2026-01-01', movimientos: []});
+  assert.deepEqual(r.map(x => x.fecha), ['2026-11-13', '2026-11-27', '2026-12-11']);
+});
+
+test('proximos junta fijos y sueldos de los próximos 14 días', () => {
+  const cfg = {fijos: [{id: 'internet', nombre: 'Internet', monto: 60, dia: 31}, {id: 'luz', nombre: 'Luz', monto: 40, dia: 2}], ingresos: [quincena]};
+  const r = K.proximos({cfg, hoy: '2026-12-25'});
+  assert.deepEqual(r.map(x => x.fecha), ['2026-12-31', '2027-01-01', '2027-01-02']);
+  assert.deepEqual(r.map(x => x.tipo), ['fijo', 'sueldo', 'fijo']);
+  assert.equal(r[1].monto, 1500);
+});
+
+test('proximos pone el sueldo antes que un fijo el mismo día', () => {
+  const cfg = {fijos: [{id: 'net', nombre: 'Internet', monto: 60, dia: 1}], ingresos: [quincena]};
+  assert.deepEqual(K.proximos({cfg, hoy: '2026-12-28'}).map(x => x.tipo + ' ' + x.fecha), ['sueldo 2027-01-01', 'fijo 2027-01-01']);
+});
+
+test('semanas de diciembre empiezan en martes y terminan en jueves', () => {
+  const s = K.semanas('2026-12');
+  assert.deepEqual(s[0], [null, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(s[s.length - 1], [28, 29, 30, 31, null, null, null]);
+});
