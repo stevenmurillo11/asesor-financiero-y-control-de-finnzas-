@@ -2,10 +2,27 @@
 (function (root) {
   const centavos = n => Math.round(n * 100) / 100;
   const pad = n => String(n).padStart(2, '0');
+  const MES_OK = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const esMes = m => MES_OK.test(m || '');
 
-  // El mes al que cuenta un movimiento: el que trae, o el de su fecha.
+  // AAAA-MM-DD que existe en el calendario.
+  function fechaValida(f) {
+    if (typeof f !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+    const d = new Date(f + 'T12:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === f;
+  }
+
+  // n meses después (o antes, si n es negativo) de un AAAA-MM.
+  function sumarMes(mes, n) {
+    const [y, m] = mes.split('-').map(Number), t = y * 12 + (m - 1) + n;
+    return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`;
+  }
+
+  // El mes al que cuenta un movimiento: el que trae, o el de su fecha. '' si ninguno es un mes posible.
   function mesDe(g) {
-    return /^\d{4}-\d{2}$/.test(g?.mes || '') ? g.mes : String(g?.fecha || '').slice(0, 7);
+    if (esMes(g?.mes)) return g.mes;
+    const m = String(g?.fecha || '').slice(0, 7);
+    return esMes(m) ? m : '';
   }
 
   // Lo que entró, salió y fue al ahorro en un mes. Un tipo desconocido cuenta como gasto.
@@ -29,9 +46,10 @@
     return {mes, entro, salio, ahorro, resultado, tasa: entro > 0 ? resultado / entro : null, porCategoria, n};
   }
 
-  // Meses con movimientos más el actual, del más nuevo al más viejo.
-  function listaMeses(gastos, mesActual) {
-    const s = new Set(gastos.map(mesDe).filter(m => /^\d{4}-\d{2}$/.test(m)));
+  // Meses con movimientos, los meses guardados hasta hoy y el actual, del más nuevo al más viejo.
+  function listaMeses(gastos, mesActual, guardados = []) {
+    const s = new Set(gastos.map(mesDe).filter(esMes));
+    for (const m of guardados) if (esMes(m) && m <= mesActual) s.add(m);
     s.add(mesActual);
     return [...s].sort().reverse();
   }
@@ -43,11 +61,14 @@
     return t;
   }
 
-  // Pagos fijos del mes de hoy cuyo día ya llegó y que todavía no se anotaron.
+  // Pagos fijos de un mes que todavía no se anotaron: en el mes de hoy, los que ya llegaron a su día;
+  // en un mes ya pasado, todos los que tocaban.
   function fijosPendientes(fijos, mes, hoy, anotados) {
-    if (String(hoy).slice(0, 7) !== mes) return [];
+    const mesHoy = String(hoy).slice(0, 7);
+    if (!esMes(mes) || mes > mesHoy) return [];
     const [y, m] = mes.split('-').map(Number);
     const ultimo = new Date(y, m, 0).getDate();
+    if (mes < mesHoy) hoy = `${mes}-${pad(ultimo)}`;
     const ya = new Set(anotados || []);
     const out = [];
     for (const f of fijos || []) {
@@ -60,12 +81,25 @@
     return out;
   }
 
+  // Meses en los que hay que crear el mes o anotar pagos fijos: desde el último mes guardado
+  // (así se completa el que quedó a medias y los que la página no vio) hasta hoy, sin los
+  // confirmados y sin ir más de 12 meses atrás.
+  function mesesPorMantener(mesesDocs, mesActual) {
+    const guardados = Object.keys(mesesDocs || {}).filter(m => esMes(m) && m <= mesActual).sort();
+    let desde = guardados.length ? guardados[guardados.length - 1] : mesActual;
+    const tope = sumarMes(mesActual, -11);
+    if (desde < tope) desde = tope;
+    const out = [];
+    for (let m = desde; m <= mesActual; m = sumarMes(m, 1)) if (!mesesDocs?.[m]?.confirmado) out.push(m);
+    return out;
+  }
+
   function estadoMes(mes, mesActual, mesDoc) {
     if (mes === mesActual) return 'en-curso';
     return mesDoc?.confirmado ? 'confirmado' : 'sin-confirmar';
   }
 
-  const api = {mesDe, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, estadoMes};
+  const api = {mesDe, fechaValida, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, mesesPorMantener, estadoMes};
   root.Calculos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

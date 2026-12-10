@@ -117,14 +117,17 @@ button:disabled{opacity:.5;cursor:default}
 .periodo button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .viz{--s-in:#257de0;--s-out:#f47230}
 @media(prefers-color-scheme:dark){.viz{--s-in:#338ced;--s-out:#e76624}}
-.leyenda{display:flex;gap:18px;margin:0 0 8px;color:var(--mute);font-size:14px}
-.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .graf{position:relative}
 .graf svg{display:block;width:100%;height:auto;overflow:visible}
 .graf .mes{cursor:pointer}
 .graf .mes:hover .hit,.graf .mes:focus .hit{fill:var(--rule);fill-opacity:.5}
 .graf text{fill:var(--mute);font:13px Figtree,system-ui,sans-serif}
 .graf text.act{fill:var(--ink);font-weight:700}
+.graf text.rt{fill:var(--ink);font-size:11px;font-weight:600}
+.graf text.rt.neg{fill:var(--red)}
+.graf text.lbl{font-size:12px}
+.graf circle.rt{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.graf circle.rt.neg{fill:var(--red)}
 .tip{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%)}
 .meses{list-style:none;margin:0;padding:0}
 .meses button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:4px 12px;align-items:center;text-align:left;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--rule);border-radius:0;padding:12px 0;min-height:60px;font-weight:400}
@@ -234,8 +237,7 @@ button:disabled{opacity:.5;cursor:default}
     </section>
     <div class="cols">
       <section class="card viz">
-        <h2>Entró y salió, por mes</h2>
-        <div class="leyenda" aria-hidden="true"><span><i style="background:var(--s-in)"></i>Entró</span><span><i style="background:var(--s-out)"></i>Salió</span></div>
+        <h2>Entró, salió y quedó, por mes</h2>
         <div class="graf" id="hGraf"></div>
         <p class="hint" id="hNota" style="margin:10px 0 0"></p>
       </section>
@@ -385,28 +387,38 @@ function barra(x, y0, h, w, arriba){
   const r = Math.min(4, h, w / 2), l = (x - w / 2).toFixed(1), d = (x + w / 2).toFixed(1), s = arriba ? -1 : 1, f = n => n.toFixed(1);
   return `M${l},${f(y0)}V${f(y0 + s * (h - r))}Q${l},${f(y0 + s * h)} ${f(+l + r)},${f(y0 + s * h)}H${f(+d - r)}Q${d},${f(y0 + s * h)} ${d},${f(y0 + s * (h - r))}V${f(y0)}Z`;
 }
+// Resultado corto para la fila de la gráfica: −$4,834 o +$2.3k cuando no cabe.
+const corto = n => { const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '−' : ''; return s + (a >= 10000 ? '$' + (a / 1000).toFixed(0) + 'k' : money(Math.round(a))); };
 function grafica(rs, actual){
-  const W = 340, H = 200, top = 8, bot = 26, n = rs.length || 1;
+  // A la izquierda, "entró" y "salió" nombran las barras; debajo de cada mes, su resultado (cifra si cabe, punto si no).
+  const n = rs.length || 1, G = 40, W = 340, slot = (W - G) / n, cifras = slot >= 46;
+  const H = 222, top = 8, bot = 48;
   const maxIn = Math.max(1, ...rs.map(r => Math.max(0, r.entro))), maxOut = Math.max(1, ...rs.map(r => Math.max(0, r.salio)));
-  const k = (H - top - bot) / (maxIn + maxOut), y0 = top + maxIn * k, slot = W / n, bw = Math.max(6, Math.min(26, slot * .5));
+  const k = (H - top - bot) / (maxIn + maxOut), y0 = top + maxIn * k, bw = Math.max(6, Math.min(26, slot * .5));
+  const cada = Math.ceil(26 / slot); // si no caben todos los nombres, uno de cada tantos, contando desde el más nuevo
   const g = rs.map((r, i) => {
-    const x = slot * i + slot / 2, mes = MESES[+r.mes.slice(5) - 1].slice(0, 3);
-    return `<g class="mes" data-abrir="${esc(r.mes)}" tabindex="0" role="button" aria-label="${esc(mesLargo(r.mes))}: entró ${esc(money(r.entro))}, salió ${esc(money(r.salio))}">`
-      + `<rect class="hit" x="${(slot * i).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}" rx="6" fill="transparent"/>`
+    const x = G + slot * i + slot / 2, mes = MESES[+r.mes.slice(5) - 1].slice(0, 3), neg = r.resultado < 0 ? ' neg' : '';
+    const res = cifras ? `<text class="rt${neg}" x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(corto(r.resultado))}</text>`
+      : `<circle class="rt${neg}" cx="${x.toFixed(1)}" cy="${H - 10}" r="4"><title>${esc(conSigno(r.resultado))}</title></circle>`;
+    return `<g class="mes" data-abrir="${esc(r.mes)}" tabindex="0" role="button" aria-label="${esc(mesLargo(r.mes))}: entró ${esc(money(r.entro))}, salió ${esc(money(r.salio))}, ${r.resultado < 0 ? 'te faltó' : 'te sobró'} ${esc(money(Math.abs(r.resultado)))}">`
+      + `<rect class="hit" x="${(G + slot * i).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}" rx="6" fill="transparent"/>`
       + `<path d="${barra(x, y0 - 1, Math.max(0, r.entro) * k, bw, true)}" fill="var(--s-in)"/>`
       + `<path d="${barra(x, y0 + 1, Math.max(0, r.salio) * k, bw, false)}" fill="var(--s-out)"/>`
-      + `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle"${r.mes === actual ? ' class="act"' : ''}>${esc(mes)}</text></g>`;
+      + ((n - 1 - i) % cada ? '' : `<text x="${x.toFixed(1)}" y="${H - bot + 18}" text-anchor="middle"${r.mes === actual ? ' class="act"' : ''}>${esc(mes)}</text>`) + `${res}</g>`;
   }).join('');
-  $('hGraf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entró y salió, por mes">${g}<line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--mute)" stroke-width="1"/></svg><div class="tip" id="hTip" hidden></div>`;
+  const lbl = `<text class="lbl" x="0" y="${(y0 - 6).toFixed(1)}">entró</text><text class="lbl" x="0" y="${(y0 + 16).toFixed(1)}">salió</text><text class="lbl" x="0" y="${H - 6}">quedó</text>`;
+  $('hGraf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entró, salió y lo que quedó, por mes">${lbl}${g}<line x1="${G}" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--mute)" stroke-width="1"/></svg><div class="tip" id="hTip" hidden></div>`;
 }
 function pintarHistorial(){
   if (!listo.cfg || !listo.g) return;
-  const actual = mesHoy(), todos = C.listaMeses(gastos, actual);
+  const actual = mesHoy(), todos = C.listaMeses(gastos, actual, Object.keys(meses));
   const sel = periodo === 'todo' ? todos : todos.slice(0, +periodo);
-  const rs = sel.map(m => C.resumenMes(gastos, m)), t = C.resumenPeriodo(rs);
+  // El total cuenta los meses terminados: el mes en curso va a medias y lo deformaría. Si no hay otro, va él solo.
+  const rs = sel.map(m => C.resumenMes(gastos, m)), cerrados = rs.filter(r => r.mes !== actual), base = cerrados.length ? cerrados : rs, t = C.resumenPeriodo(base);
   $('hLbl').textContent = t.resultado < 0 ? 'Te faltó' : 'Te sobró';
   $('hNum').textContent = money(Math.abs(t.resultado)); $('hNum').classList.toggle('over', t.resultado < 0);
-  $('hSub').textContent = `Entró ${money(t.entro)} · Salió ${money(t.salio)} · ${sel.length === 1 ? '1 mes' : sel.length + ' meses'}`;
+  const enCurso = base.length < rs.length ? ` Sin contar ${MESES[+actual.slice(5) - 1]}, que va en curso.` : base.some(r => r.mes === actual) ? ' Va en curso.' : '';
+  $('hSub').textContent = `Entró ${money(t.entro)} · Salió ${money(t.salio)} · ${base.length === 1 ? '1 mes' : base.length + ' meses'}.${enCurso}`;
   $('hAhorro').textContent = `A tu ahorro: ${money(t.ahorro)}. No cuenta como gasto.`; $('hAhorro').hidden = !t.ahorro;
   grafica([...rs].reverse(), actual);
   let sinConf = 0;
@@ -459,7 +471,7 @@ $('vistaHist').addEventListener('keydown', e => { const b = e.target.closest('g[
 $('hGraf').addEventListener('pointerover', e => {
   const g = e.target.closest('g[data-abrir]'), tip = $('hTip'); if (!g || !tip) return;
   const r = C.resumenMes(gastos, g.dataset.abrir), box = g.getBoundingClientRect(), base = $('hGraf').getBoundingClientRect();
-  tip.textContent = `${mesLargo(r.mes)} · Entró ${money(r.entro)} · Salió ${money(r.salio)}`;
+  tip.textContent = `${mesLargo(r.mes)} · Entró ${money(r.entro)} · Salió ${money(r.salio)} · ${r.resultado < 0 ? 'Te faltó' : 'Te sobró'} ${money(Math.abs(r.resultado))}`;
   tip.hidden = false;
   const x = Math.min(Math.max(box.left + box.width / 2 - base.left, tip.offsetWidth / 2), base.width - tip.offsetWidth / 2);
   tip.style.left = x + 'px'; tip.style.top = '0px';
@@ -601,7 +613,7 @@ Lo que dijo la persona:
     const lista = Array.isArray(r?.movimientos) ? r.movimientos : Array.isArray(r) ? r : [];
     pend = lista.map(m => {
       const tipo = m?.tipo === 'ingreso' || m?.tipo === 'ahorro' ? m.tipo : 'gasto';
-      return {monto: parseMonto(m?.monto), tipo, categoria: tipo !== 'gasto' ? tipo : (ids.has(m?.categoria) ? m.categoria : (ids.has('otros') ? 'otros' : cats[0].id)), nota: String(m?.nota || '').slice(0, 60), fecha: /^\d{4}-\d{2}-\d{2}$/.test(m?.fecha || '') ? m.fecha : hoyStr()};
+      return {monto: parseMonto(m?.monto), tipo, categoria: tipo !== 'gasto' ? tipo : (ids.has(m?.categoria) ? m.categoria : (ids.has('otros') ? 'otros' : cats[0].id)), nota: String(m?.nota || '').slice(0, 60), fecha: C.fechaValida(m?.fecha) ? m.fecha : hoyStr()};
     }).filter(m => m.monto > 0);
     pintarRevision();
     $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="ok">funciona</span>.';
@@ -616,20 +628,33 @@ Lo que dijo la persona:
   } finally { btn.disabled = false; btn.textContent = 'Entender'; }
 });
 
-// Crea el mes en curso con sus límites y anota los pagos fijos que ya tocaron. Solo con datos que no vienen de caché.
+// Crea los meses que faltan (con los límites de ese momento) y anota los pagos fijos que ya tocaron, desde el
+// último mes guardado hasta hoy: así se completa el mes que quedó a medias y los que la página no vio.
+// Solo con datos que no vienen de caché. Si la llaman mientras trabaja, vuelve a pasar al terminar.
+let otraVez = false;
 async function mantener(){
-  if (!db || !cfg || !listo.g || !mesesFresco || trabajando) return;
-  const mes = mesHoy(); trabajando = true;
+  if (!db || !cfg || !listo.g || !mesesFresco) return;
+  if (trabajando){ otraVez = true; return; }
+  trabajando = true;
   try {
-    if (!meses[mes]){
-      await db.doc('meses/' + mes).set({limites: (cfg.categorias || []).map(c => ({id: c.id, nombre: c.nombre, limite: +c.limite || 0})), confirmado: false, fijosAnotados: []});
-      return;
-    }
-    const pend = C.fijosPendientes(cfg.fijos, mes, hoyStr(), meses[mes].fijosAnotados);
-    if (!pend.length) return;
-    const ids = new Set(gastos.map(g => g.id));
-    for (const f of pend) if (!ids.has(f.id)) await db.doc('gastos/' + f.id).set({...f, creado: new Date().toISOString()});
-    await db.doc('meses/' + mes).update({fijosAnotados: [...new Set([...(meses[mes].fijosAnotados || []), ...pend.map(f => f.fijo)])]});
+    do {
+      otraVez = false;
+      const hoy = hoyStr(), ids = new Set(gastos.map(g => g.id));
+      for (const mes of C.mesesPorMantener(meses, mesHoy())){
+        let doc = meses[mes];
+        if (!doc){
+          doc = {limites: (cfg.categorias || []).map(c => ({id: c.id, nombre: c.nombre, limite: +c.limite || 0})), confirmado: false, fijosAnotados: []};
+          await db.doc('meses/' + mes).set(doc);
+          meses[mes] = doc;
+        }
+        const pend = C.fijosPendientes(cfg.fijos, mes, hoy, doc.fijosAnotados);
+        if (!pend.length) continue;
+        for (const f of pend) if (!ids.has(f.id)) await db.doc('gastos/' + f.id).set({...f, creado: new Date().toISOString()});
+        const anotados = [...new Set([...(doc.fijosAnotados || []), ...pend.map(f => f.fijo)])];
+        await db.doc('meses/' + mes).update({fijosAnotados: anotados});
+        meses[mes] = {...doc, fijosAnotados: anotados};
+      }
+    } while (otraVez);
   } catch(err){ /* se reintenta con el próximo cambio de datos */ }
   finally { trabajando = false; }
 }

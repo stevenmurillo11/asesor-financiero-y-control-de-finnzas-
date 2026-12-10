@@ -65,8 +65,47 @@ test('fijosPendientes del día 31 cae el último día', () => {
   assert.equal(r[0].fecha, '2027-02-28');
 });
 
-test('fijosPendientes no anota un mes que no es el de hoy', () => {
-  assert.deepEqual(C.fijosPendientes([NET], '2026-11', '2026-12-20', []), []);
+test('fijosPendientes de un mes ya pasado anota todos los que tocaban', () => {
+  const r = C.fijosPendientes([NET, {...NET, id: 'tarde', nombre: 'Tarde', dia: 31}], '2026-11', '2026-12-02', []);
+  assert.deepEqual(r.map(f => [f.id, f.fecha, f.mes]), [['fijo-internet-2026-11', '2026-11-08', '2026-11'], ['fijo-tarde-2026-11', '2026-11-30', '2026-11']]);
+  assert.deepEqual(C.fijosPendientes([NET], '2026-11', '2026-12-02', ['internet']), []);
+  assert.deepEqual(C.fijosPendientes([{...NET, hasta: '2026-10'}], '2026-11', '2026-12-02', []), []);
+});
+
+test('fijosPendientes no anota un mes que todavía no llega', () => {
+  assert.deepEqual(C.fijosPendientes([NET], '2027-01', '2026-12-20', []), []);
+});
+
+test('mesesPorMantener va desde el último mes guardado hasta hoy, sin los confirmados', () => {
+  assert.deepEqual(C.mesesPorMantener({}, '2026-12'), ['2026-12']);
+  assert.deepEqual(C.mesesPorMantener({'2026-11': {confirmado: true}}, '2026-12'), ['2026-12']);
+  assert.deepEqual(C.mesesPorMantener({'2026-12': {confirmado: false}}, '2026-12'), ['2026-12']);
+  assert.deepEqual(C.mesesPorMantener({'2026-12': {}}, '2027-01'), ['2026-12', '2027-01']);
+  assert.deepEqual(C.mesesPorMantener({'2026-10': {}, '2026-12': {confirmado: false}}, '2027-02'), ['2026-12', '2027-01', '2027-02']);
+});
+
+test('mesesPorMantener no va más de 12 meses atrás ni mira meses raros o futuros', () => {
+  const r = C.mesesPorMantener({'2024-01': {}}, '2026-12');
+  assert.equal(r.length, 12);
+  assert.deepEqual([r[0], r[11]], ['2026-01', '2026-12']);
+  assert.deepEqual(C.mesesPorMantener({'2027-05': {}, '2026-13': {}}, '2026-12'), ['2026-12']);
+});
+
+test('mesDe y listaMeses ignoran meses imposibles', () => {
+  assert.equal(C.mesDe({fecha: '2026-13-01'}), '');
+  assert.equal(C.mesDe({mes: '2026-00', fecha: '2026-12-03'}), '2026-12');
+  const g = [{fecha: '2026-13-01', monto: 1}, {mes: '2026-00', fecha: 'x', monto: 1}, {fecha: '2026-09-03', monto: 1}];
+  assert.deepEqual(C.listaMeses(g, '2026-12'), ['2026-12', '2026-09']);
+});
+
+test('listaMeses incluye los meses guardados aunque no tengan movimientos', () => {
+  assert.deepEqual(C.listaMeses([{fecha: '2026-09-03', monto: 1}], '2026-12', ['2026-11', '2026-13', '2027-03']), ['2026-12', '2026-11', '2026-09']);
+});
+
+test('fechaValida', () => {
+  assert.equal(C.fechaValida('2026-12-10'), true);
+  assert.equal(C.fechaValida('2028-02-29'), true);
+  for (const f of ['2026-13-01', '2026-02-30', '2026-12-1', '', null, '2026-12-10T00:00']) assert.equal(C.fechaValida(f), false, String(f));
 });
 
 test('estadoMes', () => {

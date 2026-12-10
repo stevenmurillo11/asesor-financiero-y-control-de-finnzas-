@@ -5,7 +5,11 @@ const simulado = require('./claude-simulado.js');
 const semilla = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const out = process.argv[4];
 const hoy = new Date(), mes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
-semilla['config/presupuesto'] = {...semilla['config/presupuesto'], fijos: [{id: 'internet', nombre: 'Internet', monto: 30, categoria: 'otros', dia: 1}]};
+const ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), mesAnt = `${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, '0')}`;
+const ultimoAnt = `${mesAnt}-${new Date(hoy.getFullYear(), hoy.getMonth(), 0).getDate()}`;
+semilla['config/presupuesto'] = {...semilla['config/presupuesto'], fijos: [{id: 'internet', nombre: 'Internet', monto: 30, categoria: 'otros', dia: 1}, {id: 'luz', nombre: 'Luz', monto: 50, categoria: 'otros', dia: 31}]};
+// El mes pasado la página se abrió, pero no después del día de la luz.
+semilla[`meses/${mesAnt}`] = {limites: [], confirmado: false, fijosAnotados: ['internet']};
 let fallos = 0;
 const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt); if (!cond) fallos++; };
 (async () => {
@@ -22,6 +26,9 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   ok(!!s[`gastos/fijo-internet-${mes}`], 'el pago fijo de Internet se anotó solo');
   ok((s[`meses/${mes}`]?.fijosAnotados || []).includes('internet'), 'el mes guarda que Internet ya se anotó');
   ok(Array.isArray(s[`meses/${mes}`]?.limites) && s[`meses/${mes}`].limites.length === 7, 'el mes guarda los límites de ese momento');
+  ok(s[`gastos/fijo-luz-${mesAnt}`]?.fecha === ultimoAnt, 'el pago fijo que faltó el mes pasado se anotó en su último día');
+  ok(!s[`gastos/fijo-internet-${mesAnt}`], 'lo que el mes pasado ya estaba anotado no se repite');
+  ok((s[`meses/${mesAnt}`]?.fijosAnotados || []).includes('luz'), 'el mes pasado guarda que la luz ya se anotó');
   for (let i = 0; i < 2; i++) { await p.reload(); await p.waitForTimeout(500); }
   s = await p.evaluate(() => window.__store());
   ok(Object.values(s).filter(v => v && v.fijo === 'internet').length === 1, 'tras dos recargas sigue habiendo un solo Internet');
@@ -38,6 +45,13 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   ok(Object.values(s).some(v => v && v.tipo === 'ahorro' && v.monto === 100), 'se guardó con tipo ahorro');
   await p.fill('#vozTxt', '45 en el súper y 200 a Vanguard'); await p.click('#entender'); await p.waitForTimeout(300);
   ok(await p.$eval('#revLista', el => [...el.querySelectorAll('select')].some(s => s.value === 'ahorro')), 'la revisión de voz reconoce el ahorro');
+  await p.evaluate(() => { window.__respuesta = {movimientos: [{monto: 12, tipo: 'gasto', categoria: 'mercado', nota: 'fecha rara', fecha: '2026-02-30'}], dudas: ''}; });
+  await p.fill('#vozTxt', '12 en el súper el 30 de febrero'); await p.click('#entender'); await p.waitForTimeout(300);
+  const hoyStr = `${mes}-${String(hoy.getDate()).padStart(2, '0')}`;
+  await p.click('#guardarRev'); await p.waitForTimeout(300);
+  s = await p.evaluate(() => window.__store());
+  const rara = Object.values(s).filter(v => v && v.nota === 'fecha rara');
+  ok(rara.length === 1 && rara[0].fecha === hoyStr, 'una fecha imposible dictada se cambia por la de hoy (' + rara.map(v => v.fecha) + ')');
   await p.screenshot({path: `${out}/fijos-y-ahorro.png`, fullPage: true});
   ok(errs.length === 0, 'sin errores en la página' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

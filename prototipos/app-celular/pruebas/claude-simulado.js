@@ -25,7 +25,7 @@ module.exports = function simulado(semilla) {
   };
   window.__store = () => Object.fromEntries(store);
   const sample = async () => ({text: ''});
-  sample.json = async () => ({movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: 200, tipo: 'ahorro', categoria: 'ahorro', nota: 'a Vanguard', fecha: '2026-12-10'}], dudas: ''});
+  sample.json = async () => window.__respuesta || ({movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: 200, tipo: 'ahorro', categoria: 'ahorro', nota: 'a Vanguard', fecha: '2026-12-10'}], dudas: ''});
   window.claude = {use: async n => n === 'db' ? db : n === 'sample' ? sample : null};
 };
 

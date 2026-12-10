@@ -6,6 +6,10 @@ const simulado = require('./claude-simulado.js');
 const semilla = JSON.parse(fs.readFileSync(path.join(__dirname, 'datos-historial.json'), 'utf8'));
 const out = process.argv[3];
 const hoy = new Date(), mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// Un gasto del mes en curso (no debe entrar al total) y uno con una fecha imposible (no debe romper la pestaña).
+semilla['gastos/curso-1'] = {monto: 100, tipo: 'gasto', categoria: 'otros', nota: 'en curso', fecha: `${mesActual}-01`};
+semilla['gastos/malo'] = {monto: 5, tipo: 'gasto', categoria: 'otros', nota: 'fecha imposible', fecha: '2026-13-01'};
 let fallos = 0;
 const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt); if (!cond) fallos++; };
 (async () => {
@@ -24,6 +28,13 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
       ok((await p.textContent('#hLbl')).trim() === 'Te faltó', 'el total dice "Te faltó"');
       ok((await p.textContent('#hNum')).includes('$3,100'), 'el total es $3,100 (' + (await p.textContent('#hNum')) + ')');
       ok((await p.textContent('#hAhorro')).includes('$6,000'), 'muestra lo que fue al ahorro aparte');
+      const sub = await p.textContent('#hSub');
+      ok(sub.includes('Sin contar ' + MESES[hoy.getMonth()]) && sub.includes('5 meses'), 'el total deja fuera el mes en curso y lo dice (' + sub + ')');
+      ok(!(await p.$('.leyenda')), 'la gráfica no tiene leyenda aparte');
+      ok(await p.$$eval('#hGraf svg text', t => ['entró', 'salió'].every(w => t.some(x => x.textContent.trim() === w))), 'la gráfica nombra "entró" y "salió" junto a las barras');
+      ok(await p.$$eval('#hGraf .rt', x => x.length) === 6, 'la gráfica muestra el resultado de cada mes');
+      ok(await p.$eval('#hGraf [data-abrir="2026-10"] .rt', e => e.classList.contains('neg') && e.textContent.includes('−')), 'el resultado negativo de octubre va en rojo y con signo');
+      ok(await p.$eval('#hGraf [data-abrir="2026-11"] .rt', e => !e.classList.contains('neg') && e.textContent.includes('+')), 'el resultado positivo de noviembre no va en rojo');
       ok(await p.$$eval('#hGraf .mes', x => x.length) === 6, 'la gráfica tiene 6 meses');
       ok(await p.$$eval('#hLista [data-mes]', x => x.length) === 6, 'la lista tiene 6 meses');
       ok((await p.textContent('#hLista [data-mes="2026-10"]')).includes('sin confirmar'), 'octubre dice "sin confirmar"');

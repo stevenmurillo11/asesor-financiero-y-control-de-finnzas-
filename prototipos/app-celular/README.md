@@ -12,15 +12,15 @@ Es una página de Claude (un *artifact*) pensada para el celular. Tiene dos pest
 - **Barras por categoría**, en verde, ámbar (80 %) y rojo cuando te pasas, con un aviso rojo arriba.
 - **"Cuéntame qué gastaste"**: escribes o dictas con el micrófono del teclado ("45 en el súper y 12 de gasolina"), Claude lo convierte en movimientos, los revisas y los guardas.
 - **Anotar a mano**: monto, fecha, categoría y nota. Entre las categorías están también **Ingreso** y **A mi ahorro**.
-- **Pagos fijos automáticos**: la cuota del carro, el celular o las suscripciones se configuran una vez y se anotan solos cada mes, el día que tocan. Si un mes cambian, se corrigen como cualquier otro movimiento.
+- **Pagos fijos automáticos**: la cuota del carro, el celular o las suscripciones se configuran una vez y se anotan solos cada mes, el día que tocan. Si la página no se abrió ese mes, o no después de ese día, se anotan la próxima vez que se abra. Si un mes cambian, se corrigen como cualquier otro movimiento.
 - **Últimos movimientos**: para borrar uno, la página pide confirmación y después deja **Deshacer** unos segundos.
 
 ### Historial
 
-- **El resultado del período** en grande: "Te sobró" o "Te faltó", cuánto entró y cuánto salió. Se cambia entre 6 meses, 12 meses y todo.
-- **Una gráfica por mes**: lo que entró hacia arriba y lo que salió hacia abajo, desde cero; los meses en contra van en rojo.
+- **El resultado del período** en grande: "Te sobró" o "Te faltó", cuánto entró y cuánto salió. Se cambia entre 6 meses, 12 meses y todo. Cuenta solo los meses terminados y lo dice: el mes en curso va a medias y lo deformaría.
+- **Una gráfica por mes**: lo que entró hacia arriba y lo que salió hacia abajo, desde cero, y debajo de cada mes con cuánto quedaste, en rojo si te faltó (con muchos meses, un punto rojo o negro).
 - **La lista de meses** con el resultado de cada uno y el % que ahorraste. Al tocar un mes se abre su detalle por categoría, comparado con los límites que tenías **ese** mes.
-- **Lo que pasas a tu ahorro no cuenta como gasto**: se muestra aparte ("te sobraron $X, y de eso $Y fueron a ahorro").
+- **Lo que pasas a tu ahorro no cuenta como gasto** ni cambia el resultado: se muestra aparte, en su propia línea ("A tu ahorro: $Y").
 - **Meses sin confirmar**: un mes con días sin anotar parece un mes de ahorro. Por eso cada mes pasado sale "sin confirmar" hasta que la persona lo confirma en su detalle. El mes actual sale "en curso". Los meses cargados de extractos dicen "Cargado de tus extractos" y muestran su nota, por ejemplo qué días faltan.
 
 ## Cómo funciona por dentro
