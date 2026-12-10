@@ -31,11 +31,11 @@ Después abre Claude Code en esa carpeta y escribe "hola". Más opciones, inclui
 | `ejemplos/luis/` | El perfil y el presupuesto que el plugin generó para Luis, una persona ficticia de prueba |
 | `ejemplos/valeria/` | Extractos ficticios de 5 meses (de un banco inventado) y lo que el plugin generó con ellos: movimientos clasificados, resumen, perfil y presupuesto. Sirven para probar el camino de los extractos sin usar datos reales |
 | `demo/` | La demo interactiva: la conversación de Luis paso a paso |
-| `app/` | La app para el celular: tablero del mes, gastos por voz o a mano, y confirmación antes de borrar |
+| [`app/`](app/README.md) | La app para el celular: cuánto puedes gastar hoy, días por anotar, gastos por voz o a mano, historial mes a mes, avisos y ajustes |
 
 ## Tus datos
 
-Tu perfil, tu presupuesto y tu registro se guardan en tu computador, en la carpeta `mis-finanzas/`, en archivos que puedes abrir o borrar. Lo que compartes en la conversación, extractos incluidos, Claude lo procesa en la nube como cualquier mensaje, y la app guarda una copia de la conversación: por eso conviene tapar los números de cuenta antes de compartir, y borrar los extractos originales al terminar. El asesor nunca pide contraseñas ni claves, no copia números de cuenta o tarjeta a sus archivos aunque aparezcan en los extractos o en los correos, y nunca hace pagos ni transferencias. Del correo solo lee las alertas del banco.
+Tu perfil, tu presupuesto y tu registro se guardan en tu computador, en la carpeta `mis-finanzas/`, en archivos que puedes abrir o borrar. Lo que anotas en la app del celular se guarda aparte, en tu espacio privado dentro de tu cuenta de Claude: ni quien publicó la app puede verlo. Lo que compartes en la conversación, extractos incluidos, Claude lo procesa en la nube como cualquier mensaje, y la app guarda una copia de la conversación: por eso conviene tapar los números de cuenta antes de compartir, y borrar los extractos originales al terminar. El asesor nunca pide contraseñas ni claves, no copia números de cuenta o tarjeta a sus archivos aunque aparezcan en los extractos o en los correos, y nunca hace pagos ni transferencias. Del correo solo lee las alertas del banco.
 
 No conviene usar una carpeta que se sincronice con iCloud, OneDrive, Dropbox o Google Drive (tus finanzas quedarían también en esa nube). Si la carpeta de trabajo es un repositorio git, `mis-finanzas/` lleva su propio `.gitignore` para que nunca se suba.
 
