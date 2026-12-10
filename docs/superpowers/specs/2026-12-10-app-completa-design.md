@@ -39,7 +39,7 @@ Y debe servir **a cualquier persona en cualquier país**, no solo a quien la cre
 - El simulador "¿y si...?".
 - Gastos compartidos con otra persona.
 - Lectura automática de correos del banco o conexión directa al banco.
-- Notificaciones push al teléfono (una página no puede mandarlas). El recordatorio de las 9 p. m. sigue a cargo del asesor del chat.
+- Notificaciones push al teléfono (una página no puede mandarlas). El recordatorio de las 9 p. m. sigue a cargo del asesor del chat; por ahora solo invita a cerrar el día en la app (ver 8.16).
 - Presupuesto en varias monedas para una misma persona.
 - Sincronizar los archivos del plugin (`mis-finanzas/`) con la app.
 
@@ -55,7 +55,7 @@ Y debe servir **a cualquier persona en cualquier país**, no solo a quien la cre
 ## 4. Restricciones
 
 - **Sin servidores ni costos para el creador.** Todo vive en una página de Claude (artifact) con su base de datos.
-- **Plataforma:** contrato de ejecución 0.2.109. Capacidades disponibles: `db`, `user`, `sample` (con imágenes cuando `sample.limits()` lo permite), `dictation` y `ui`. Notificaciones solo en la app de escritorio; en el celular, los avisos salen al abrir la app.
+- **Plataforma:** contrato de ejecución 0.2.109. Capacidades disponibles: `db`, `user`, `sample` (con imágenes cuando `sample.limits()` lo permite), `dictation`, `downloads` (para descargar los datos) y `ui`. Notificaciones solo en la app de escritorio; en el celular, los avisos salen al abrir la app.
 - **Repositorio público:** el código, las pruebas, la documentación y los mensajes de los cambios no llevan datos personales de nadie. Los ejemplos usan personas y montos ficticios (por ejemplo, el caso de Ana en `metodo.md`).
 - **Idioma:** español neutro, tuteo ("¿vives por tu cuenta?").
 - **Seguridad del contenido:** todo texto que venga de la persona, de Claude o de la base de datos se pinta con `textContent` o escapado.
@@ -70,10 +70,13 @@ Y debe servir **a cualquier persona en cualquier país**, no solo a quien la cre
 | B. Una página nueva desde cero | Empieza limpia | Cambia el enlace y obliga a mudar los datos; cada página guarda los suyos aparte | Descartado |
 | C. Una página por función (presupuesto, patrimonio, etc.) | Piezas pequeñas | Una página no ve los datos de otra | Descartado |
 
-**Cómo le llega a otras personas (decisión del constructor):**
-- **Elegido: un solo enlace compartido.** La plataforma guarda los datos de cada persona en `data/users/<id>/`, un espacio privado que ni el dueño puede leer. Quien abre el enlace con su sesión tiene sus propios datos, y cada mejora publicada le llega a todos.
-- **Descartado: que el plugin le cree una copia de la app a cada persona.** Habría que republicar en cada cuenta para cada mejora.
-- **Compartir el enlace** lo hace el dueño desde claude.ai: estas herramientas no pueden cambiar con quién se comparte.
+**Cómo le llega a otras personas (decisión del constructor).** Los datos de cada persona van siempre en `data/users/<id>/`, un espacio privado que ni el dueño de la página puede leer desde la página. La plataforma solo da ese `id` a quien reconoce: el dueño, su organización y los invitados por nombre. Quien abre un enlace público sin estar invitado no tiene `id` y no podría guardar nada. Por eso hay dos caminos, y los dos usan el mismo almacenamiento:
+
+- **Invitados por nombre:** el dueño comparte el enlace con personas concretas desde claude.ai (estas herramientas no pueden cambiar con quién se comparte). Cada invitado tiene sus datos privados. Sirve para un grupo pequeño: familia, amigos, una prueba.
+- **Cualquier persona:** instala el plugin, y una skill nueva, "Instala tu app", publica una copia de la app en su propia cuenta de Claude con los archivos del repositorio. La persona es dueña de su copia, la abre en su celular y, cuando haya versión nueva, le pide al plugin que la actualice.
+- **Versiones:** quien ve una página compartida se queda en la versión que se compartió hasta que el dueño la avanza en claude.ai. Cada entrega lleva ese paso en su lista.
+
+Comprobado el 2026-12-10: las herramientas de la base de datos que usa Claude en el chat sí leen y escriben el espacio privado del dueño. El asesor del chat sigue pudiendo leer la app de esa persona.
 
 ## 6. Pantallas
 
@@ -148,7 +151,7 @@ Un selector arriba: **Meses | Revisión**.
 ├──────────────────────────────────────┤
 │ Apartados                 [+ Nuevo]   │
 │ Seguro del carro  $300 de $600  ▓▓░░  │
-│   Aparta $100 al mes hasta mar        │
+│   Aparta $50 al mes · vence en mar     │
 │ Viaje             $450 de $2,000 ▓░░░ │
 ├──────────────────────────────────────┤
 │ Patrimonio neto   $14,200             │
@@ -190,18 +193,25 @@ Todo vive en el espacio privado de cada persona: `data/users/<id>/`, donde `<id>
 
 | Qué | Forma | Notas |
 |---|---|---|
-| **Configuración** (un documento) | `{version, pais, moneda, locale, inicio, insistencia, categorias:[{id, nombre, limite, clase}], fijos:[…], ingresos:[…], etapa, perfilInversion, fondoObjetivoMeses}` | `clase`: `'dia'` (día a día) o `'fijo'`. `inicio`: la fecha desde la que se cuentan los días por anotar. `insistencia`: `'suave'`, `'normal'` o `'muy'`. |
-| **Movimientos** (uno por documento) | Los de hoy, más `apartado?` (id) en los gastos pagados con un apartado | `tipo`: `'gasto'`, `'ingreso'`, `'ahorro'` o `'apartado'`. `origen`: `'manual'`, `'voz'`, `'foto'`, `'fijo'`, `'sueldo'` o `'extracto'`. |
+| **Configuración** (un documento) | `{version, pais, moneda, locale, unidad, inicio, insistencia, categorias:[{id, nombre, limite, clase}], fijos:[…], ingresos:[…], necesidadesMes, ingresoBase, etapa, perfilInversion, fondoObjetivoMeses}` | `clase`: `'dia'` (día a día) o `'fijo'`. `inicio`: la fecha desde la que se cuentan los días por anotar. `insistencia`: `'suave'`, `'normal'` o `'muy'`. `unidad`: la unidad de redondeo de la moneda (8.13). `necesidadesMes` (N del método) e `ingresoBase` (I) se guardan al calcular el presupuesto, para recalcular la etapa al cerrar cada mes. |
+| **Movimientos** (uno por documento) | Los de hoy, más `apartado?` (id) en los gastos pagados con un apartado y `cuenta?` (id) cuando se sabe de qué cuenta salió | `tipo`: `'gasto'`, `'ingreso'`, `'ahorro'` o `'apartado'`. `origen`: `'manual'`, `'voz'`, `'foto'`, `'fijo'`, `'sueldo'` o `'extracto'`. |
 | **Meses** (uno por mes) | Los de hoy, más `resumen` al cerrar: `{entro, salio, ahorro, apartados, resultado, porCategoria}` y `cerradoEn` | Un mes cerrado se lee de su resumen, sin recorrer sus movimientos. |
 | **Días** (un documento por mes) | `{ "AAAA-MM-DD": "listo" \| "sin-recuerdo" }` | Ver 8.4. |
-| **Apartados** | `{id, nombre, meta, fecha ('AAAA-MM' o null), repite ('anual' o null), aporte (si no hay fecha), guardado}` | |
-| **Cuentas** | `{id, apodo, clase ('efectivo', 'banco', 'ahorro', 'inversion', 'retiro' o 'deuda'), saldo, actualizado, tasa?, cuota?, paraEmergencias}` | Solo apodos, nunca números de cuenta. |
+| **Apartados** | `{id, nombre, clase ('anual' o 'meta'), meta, fecha ('AAAA-MM' o null), aporte, guardado}` | Ver 8.6. |
+| **Cuentas** | `{id, apodo, clase ('efectivo', 'banco', 'ahorro', 'tarjeta', 'inversion', 'retiro' o 'deuda'), tipoDeuda? ('consumo', 'informal', 'vehiculo', 'hipoteca', 'estudios' u 'otra'), saldo, actualizado, tasa?, cuota?, paraEmergencias}` | Solo apodos, nunca números de cuenta. Una `tarjeta` es una cuenta con extracto; su saldo pendiente cuenta como deuda en el patrimonio. |
 | **Patrimonio** (uno por mes) | `{activos, deudas, neto, porCuenta}` | Se guarda al cerrar el mes y al actualizar saldos. |
 | **Revisión** | `{clave, decision ('la-uso', 'cancelar', 'no-es', 'esta-bien'), fecha}` | Lo que la persona decidió sobre una suscripción o un cobro raro. |
 
 **Escala:** la app lee en vivo solo los movimientos de los meses que no están cerrados, como máximo 13 meses. Los meses cerrados se leen de su resumen.
 
-**Datos que ya existen:** hoy la app guarda en `config/`, `gastos/` y `meses/`, con reglas de solo el dueño. Esos datos se pasan al espacio privado del dueño una sola vez, se verifican (mismo número de documentos y mismos totales por mes) y solo después se borran las rutas viejas. Si algo no cuadra, no se borra nada y se avisa. Las reglas de solo el dueño para esas rutas se mantienen aunque estén vacías, para que nada quede a la vista de otras personas. Cómo se hace (desde la página o con las herramientas de la base de datos) lo decide el constructor.
+**Datos que ya existen:** hoy la app guarda en `config/`, `gastos/` y `meses/`, con reglas de solo el dueño. Esos datos se pasan al espacio privado del dueño una sola vez, se verifican (mismo número de documentos y mismos totales por mes) y solo después se borran las rutas viejas. Si algo no cuadra, no se borra nada y se avisa. Las reglas de solo el dueño para esas rutas se mantienen aunque estén vacías, para que nada quede a la vista de otras personas. Cómo se hace (desde la página o con las herramientas de la base de datos, que sí llegan al espacio del dueño) lo decide el constructor.
+
+Lo que la configuración vieja no tiene se llena así al pasarla:
+- **`clase` de cada categoría:** `'fijo'` si algún pago fijo cae en ella; si no, `'dia'`. La persona lo cambia en Más.
+- **`inicio`:** el día siguiente al último día cubierto por extractos, o el día del paso si no hubo extractos. Así los días pendientes cuentan desde donde terminan los datos, no desde el primer mes cargado.
+- **`insistencia`:** `'normal'`, salvo que la persona ya haya dicho otra cosa.
+- **`pais`, `locale` y `unidad`:** salen de la moneda guardada.
+- **`ingresos`:** vacío. La tarjeta de sueldo no aparece hasta que la persona lo configura en Más.
 
 ## 8. Reglas de cada función
 
@@ -213,6 +223,8 @@ Todo vive en el espacio privado de cada persona: `data/users/<id>/`, donde `<id>
 - `baseHoy` = (`margenMes` − `gastadoAntes`) ÷ `diasQuedan`.
 - **Puedes gastar hoy** = `baseHoy` − lo gastado hoy en esas categorías. Así el número no cambia durante el día por la mera hora y baja con cada gasto.
 - Si queda negativo: **"Hoy vas $X por encima del ritmo"**.
+- **Primer mes de alguien que empieza a mitad de mes:** `margenMes` se multiplica por los días que quedan ÷ los días del mes, y se dice: "Este mes cuenta desde el día N".
+- **Los apartados no mueven este número:** el método ya reserva su aporte (A) fuera de las categorías del día a día.
 - Si `margenMes` − (todo lo gastado del mes en el día a día) < 0: **"Te pasaste $X este mes"**, y se activa el aviso de 8.2.
 - Debajo, en pequeño: lo que queda del mes y los días, y la racha.
 
@@ -239,12 +251,12 @@ La pantalla completa dice cuánto se pasó, en qué, y una acción concreta, por
 - **Un día está listo cuando:**
   - la persona anotó al menos un movimiento propio ese día (no cuentan los fijos automáticos ni los sueldos confirmados);
   - o lo cerró en "Mi día";
-  - o subió un extracto que cubre ese día **en todas sus cuentas**.
+  - o ese día está cubierto por extractos o capturas de **todas sus cuentas con extracto** (clases `banco`, `ahorro` y `tarjeta`) y, si tiene cuenta de `efectivo`, la persona dio el total de efectivo de esa semana (puede ser cero).
 - **"No me acuerdo"** marca el día `sin-recuerdo`: **sigue contando** como pendiente y la app pide el extracto cuando salga.
 - **Días pendientes** = los días desde `inicio` hasta ayer que no están listos. Hoy no cuenta hasta que termina. La tarjeta muestra **el número exacto y las fechas** (resumidas en rangos) y nunca desaparece mientras haya alguno.
 - **Con 7 o más pendientes** la tarjeta propone el camino corto: capturas o extracto del banco, más un total de efectivo por semana. El conteo no baja hasta que lleguen los datos.
 - **Racha** = los días listos seguidos que terminan ayer, o hoy si hoy ya está listo.
-- **Cuentas de la persona:** las saca de sus cuentas en "Cuentas y deudas". Si no tiene ninguna, un extracto basta.
+- **Cuentas de la persona:** las saca de sus cuentas en "Cuentas y deudas". Si no tiene ninguna con extracto, un extracto basta.
 
 ### 8.5 Sueldos previstos
 
@@ -254,21 +266,26 @@ La pantalla completa dice cuánto se pasó, en qué, y una acción concreta, por
 
 ### 8.6 Apartados
 
-- **Aporte del mes:**
-  - con fecha: (`meta` − `guardado`) ÷ los meses que faltan hasta la fecha, contando el actual, redondeado hacia arriba a la unidad de la moneda;
-  - sin fecha: el `aporte` fijo que eligió la persona.
-- **Cuenta como comprometido:** el aporte pendiente del mes se descuenta del presupuesto, igual que en el método (el apartado anual A).
+Hay dos clases, porque el método los paga de lugares distintos:
+
+| Clase | Ejemplos | De dónde sale el aporte | Aporte del mes |
+|---|---|---|---|
+| **Gasto del año** (`'anual'`) | Seguros, registro del carro, regalos de fin de año, cuotas anuales | Del apartado anual A del método, que ya está fuera del día a día | `meta` ÷ 12, siempre igual. La suma de todos es A |
+| **Meta** (`'meta'`) | Un viaje, una compra grande con fecha | Del bloque de ahorro S (etapa 3 del método: metas cortas hasta el 30% de S) | (`meta` − `guardado`) ÷ los meses que faltan hasta `fecha`, contando el actual |
+
+- **Primer año de un gasto del año:** si la fecha llega antes de juntar la meta con aportes iguales, la app lo dice al crearlo: "Este año te van a faltar $X cuando llegue [mes]". Cuando se paga, esa diferencia sale del día a día de ese mes (regla de pagar más que lo guardado, abajo). Así el aporte no se dispara en los primeros meses.
+- **Metas que no caben:** si los aportes de todas las metas pasan del 30% de S, la app lo avisa y propone mover la fecha.
 - **"Aparté $X"** anota un movimiento de tipo `'apartado'` y suma a `guardado`. No es gasto; en el historial sale aparte: "A tus apartados: $Y".
 - **Pagar con un apartado:** el gasto lleva `apartado: id`.
   - Resta de `guardado`.
   - **Sí cuenta** en "salió" en el historial, porque el dinero salió de verdad.
   - **No cuenta** contra el margen del día a día ni contra los avisos.
-- **Apartados que se repiten cada año:** al pasar la fecha, la meta se mueve 12 meses y el sobrante sigue guardado.
+- **Gastos del año, al pasar la fecha:** la fecha se mueve 12 meses y el sobrante sigue guardado.
 - **Pagar más que lo guardado:** la diferencia sí cuenta contra el día a día del mes y la app lo dice.
 - **De dónde salen:**
   - los crea la persona;
   - o salen solos de los gastos del año que dio en el cuestionario o que se ven en sus extractos (seguros, registro del carro, viajes, regalos, cuotas anuales). La fecha que falte, la app la pide.
-- **Dónde está el dinero:** la app lleva la cuenta de forma virtual. El texto lo aclara: "Este dinero puede quedarse en tu cuenta de ahorro; aquí solo llevamos la cuenta".
+- **Dónde está el dinero:** la app lleva la cuenta de forma virtual. El texto lo aclara: "Este dinero puede quedarse en tu cuenta de ahorro; aquí solo llevamos la cuenta". Por eso, lo guardado en apartados **se resta** de las cuentas `paraEmergencias` al medir el colchón (8.11) y la etapa, para no contarlo dos veces.
 
 ### 8.7 Cierre de mes guiado
 
@@ -315,14 +332,18 @@ Está disponible desde el día 1 del mes siguiente hasta completarlo. La tarjeta
 | Parte | Puntos | Cómo se calcula |
 |---|---|---|
 | Ahorro | 25 | Tasa de ahorro de los últimos 3 meses cerrados, contando lo que fue a ahorro y a apartados: 20% o más da 25; de 0% a 20% sube en línea recta; negativa da 0 |
-| Colchón | 25 | Meses de necesidades que cubren las cuentas marcadas `paraEmergencias`, contra el objetivo (3 o 6 meses, según el método): proporcional, con tope en 25 |
-| Deudas | 20 | Cuotas de deuda ÷ ingreso: 10% o menos da 20; 40% o más da 0; en medio, línea recta. Si hay deuda cara (tasa de 20% anual o más, según el método), máximo 10 |
+| Colchón | 25 | Meses de necesidades (`necesidadesMes`) que cubren las cuentas marcadas `paraEmergencias`, menos lo guardado en apartados, contra el objetivo (3 o 6 meses, según el método): proporcional, con tope en 25 |
+| Deudas | 20 | Cuotas de deuda ÷ ingreso: 10% o menos da 20; 40% o más da 0; en medio, línea recta. Si hay deuda cara (abajo), máximo 10 |
 | Presupuesto | 20 | De los últimos 3 meses cerrados: (meses con resultado ≥ 0 y el día a día dentro del límite) ÷ 3 × 20 |
 | Gastos grandes | 10 | Apartados con el aporte del mes al día ÷ apartados activos × 10. Sin apartados y sin gastos del año: 10 |
 
 - **Datos incompletos:** si falta una parte (sin cuentas, menos de 3 meses cerrados…), se muestra "sin datos" y el puntaje se calcula sobre las partes que sí hay, llevado a 100 y marcado **"parcial"**.
 - **"Ver por qué":** explica cada parte en una línea y qué la subiría.
-- **Etapa:** debajo del puntaje va la etapa de ahorro del método, de 0 a 4, con su siguiente paso.
+- **Deuda cara**, como la define el método:
+  - siempre cara: el saldo pendiente de una `tarjeta` que no se paga completa cada mes, y las deudas de tipo `consumo` o `informal`;
+  - las demás (vehículo, hipoteca, estudios, otra): cara si su tasa es de 15% anual o más. Es una aproximación a "la tasa de un depósito a plazo más unos 5 puntos", porque la app no tiene las tasas de cada país. El texto lo dice;
+  - tasa desconocida: la etapa queda marcada "provisional" y la app pide la tasa.
+- **Etapa:** debajo del puntaje va la etapa de ahorro del método, de 0 a 4, con su siguiente paso. Se recalcula al cerrar cada mes con los saldos nuevos y `necesidadesMes`.
 
 ### 8.12 Foto de recibo
 
@@ -354,6 +375,12 @@ Está disponible desde el día 1 del mes siguiente hasta completarlo. La tarjeta
   - S = 639.000, límite = 2.561.000, margen = 1.085.000;
   - etapa 1.
 - **Resultado:** la configuración completa. Las categorías con su clase, los fijos, los sueldos y los apartados a partir de los gastos del año; las cuentas a partir de ahorros y deudas; la etapa y el perfil.
+- **Redondeo:** el método dice "a los miles en COP, a la unidad en USD". La regla general es:
+  - `unidad` por moneda (por ejemplo, 1.000 en COP, CLP, ARS y PYG; 10 en MXN, DOP y UYU; 1 en USD, EUR, PEN, GTQ y CRC… la tabla de países la fija);
+  - totales de bloque, A y cuotas: a la `unidad` más cercana;
+  - límites por categoría: al múltiplo de 5 × `unidad` más cercano, y la diferencia que deje el redondeo va a la categoría más grande del mismo bloque para que la suma no cambie;
+  - lo que sobre de todo el redondeo va al ahorro S, como en el ejemplo.
+  - Con esto, el ejemplo de Ana da 260.000 y 175.000 a partir de 261.000 y 174.000.
 - **Rehacerlo** desde Más reemplaza solo la configuración. Los movimientos y los meses no se tocan.
 
 ### 8.14 Extractos
@@ -369,6 +396,11 @@ Está disponible desde el día 1 del mes siguiente hasta completarlo. La tarjeta
   - el dinero que no era de la persona se pregunta y se excluye;
   - los gastos de un viaje o los únicos se separan del mes normal.
 - **Revisión:** "Esto no lo conté", con un interruptor por grupo, antes de guardar.
+- **Días que ya tenían movimientos:**
+  - un movimiento del extracto se empareja con uno que ya existía si tienen el mismo monto, la misma dirección (gasto o ingreso) y fechas a 3 días o menos; esto incluye los fijos automáticos y los sueldos confirmados;
+  - una pareja queda **una sola vez**: con la fecha y la cuenta del extracto, y la categoría y la nota que la persona ya había puesto;
+  - lo anotado a mano que no tiene pareja se queda (suele ser efectivo) y se muestra en la revisión: "Esto no aparece en el extracto: ¿lo dejo?";
+  - un mes ya cerrado se reabre solo si la persona lo confirma ("Noviembre ya estaba cerrado; al agregar el extracto se vuelve a abrir") y hay que cerrarlo de nuevo.
 - **Resultado:**
   - los movimientos se guardan con origen `'extracto'`;
   - los meses completos quedan cerrados con su resumen y una nota de qué falta;
@@ -382,6 +414,12 @@ Está disponible desde el día 1 del mes siguiente hasta completarlo. La tarjeta
 - **Tabla:** sale de `plugins/asesor-financiero/skills/bienvenida/references/paises.md`. Para cada país: código, moneda, `locale`, frecuencia de pago típica, ingresos extra típicos con su mes, notas e instrumentos de inversión descritos de forma educativa.
 - **Formato:** todo número de dinero se escribe con `Intl.NumberFormat(locale, {style:'currency', currency})`. Desaparece el formato fijo en dólares de hoy.
 - **País que no está en la tabla:** la persona elige la moneda de una lista y la app usa un formato genérico.
+
+### 8.16 El asesor del chat y la app
+
+- El asesor del chat (el plugin) sigue con sus propios archivos. Juntar los dos registros queda para después.
+- Mientras tanto, para quien usa la app, el recordatorio de las 9 p. m. del chat solo invita a cerrar el día en la app, para que no haya dos conteos de días pendientes. Ese cambio en la skill del chequeo diario va en la entrega 1.
+- Como el chat puede leer el espacio privado de su dueño, el asesor puede consultar la app cuando la persona se lo pida.
 
 ## 9. Privacidad
 
@@ -414,7 +452,10 @@ Cada entrega se publica en el mismo enlace al terminar, con sus pruebas pasando,
    - país y moneda;
    - pantalla de privacidad;
    - descargar y borrar datos;
-   - lista de pasos para compartir el enlace.
+   - skill "Instala tu app" en el plugin, para que cualquier persona publique su propia copia;
+   - prueba con una segunda cuenta invitada y lista de pasos para compartir el enlace.
+
+En cada entrega, además: publicar, avanzar la versión compartida en claude.ai (lo hace el dueño) y subir a GitHub.
 
 ## 11. Pruebas
 
@@ -426,7 +467,7 @@ Cada entrega se publica en el mismo enlace al terminar, con sus pruebas pasando,
 ## 12. Decisiones del constructor (para revisar)
 
 1. Hacer crecer la página actual, con el mismo enlace y el código en varios archivos.
-2. Un solo enlace compartido, con datos privados por persona en `data/users/<id>/`. Los datos que ya existen se pasan ahí con verificación antes de borrar nada.
+2. Datos privados por persona en `data/users/<id>/`. Llegan a otras personas por invitación al mismo enlace o con su propia copia creada por el plugin. Los datos que ya existen se pasan ahí con verificación antes de borrar nada.
 3. "Puedes gastar hoy" se calcula con el margen del día a día, repartido en los días que quedan y fijo durante el día.
 4. Insistencia en tres niveles. "Normal" es el nivel por defecto; cada persona elige el suyo.
 5. Los sueldos no se anotan solos: se confirman con un toque. Los pagos fijos sí siguen anotándose solos.
@@ -435,6 +476,14 @@ Cada entrega se publica en el mismo enlace al terminar, con sus pruebas pasando,
 8. Los umbrales de detección (±10%, 5%, 1,5 veces, 1% del ingreso, 4 compras) y los pesos del puntaje (25, 25, 20, 20 y 10).
 9. Las fotos y los extractos no se guardan.
 10. Historial › Revisión reúne suscripciones, gastos hormiga y cobros raros, y la pestaña Plan reúne puntaje, apartados, patrimonio y cierres. Así la barra se queda en 4 pestañas.
+11. Dos clases de apartados: gastos del año, con aporte igual cada mes salido de A, y metas con fecha, salidas del ahorro S. Lo guardado en apartados no cuenta como fondo de emergencia.
+12. Un extracto se empareja con lo ya anotado para no duplicar; lo anotado sin pareja se queda; un mes cerrado solo se reabre si la persona lo confirma.
+13. Un día queda cubierto por extractos cuando llegan los de todas las cuentas con extracto, más el total de efectivo de la semana si la persona usa efectivo.
+14. Deuda cara: tarjetas con saldo pendiente, consumo e informales siempre; las demás desde 15% anual.
+15. Redondeo: totales a la unidad de la moneda y límites a 5 unidades.
+16. Al pasar los datos existentes: categorías con fijos son de clase fijo, e `inicio` es el día siguiente al último cubierto por extractos.
+17. El primer mes de alguien nuevo cuenta desde el día en que empieza.
+18. El recordatorio de las 9 p. m. del chat, para quien usa la app, solo invita a cerrar el día en ella.
 
 ## 13. Lo que queda al constructor
 
@@ -446,6 +495,7 @@ Cada entrega se publica en el mismo enlace al terminar, con sus pruebas pasando,
 
 ## 14. Por confirmar durante la construcción
 
-- **Personas que no son el dueño:** que la base de datos, `sample` y el dictado funcionan para quien abre el enlace compartido, y que `sample` gasta de su propio plan. Se prueba en la entrega 4 con una segunda cuenta. Si no funciona, el plan B es que el plugin le cree a cada persona su propia copia.
+- **Invitados:** que la base de datos, `sample` y el dictado funcionan para un invitado por nombre, y que `sample` gasta de su propio plan. Se prueba en la entrega 4 con una segunda cuenta.
+- **Copia propia:** que la skill "Instala tu app" puede publicar la app con sus capacidades desde la cuenta de otra persona.
 - **Imágenes en el teléfono:** que `sample` acepta imágenes desde la app de Claude del celular.
 - **PDF en el teléfono:** que pdf.js carga y extrae texto con un tamaño razonable.
