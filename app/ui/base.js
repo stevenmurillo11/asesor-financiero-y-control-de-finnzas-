@@ -15,15 +15,9 @@ const EJEMPLO = {moneda:'USD', categorias:[
 
 const E = App.estado = {uid: null, cfg: null, movs: [], meses: {}, dias: {}, mesesFresco: false, listo: {cfg: false, movs: false, meses: false, dias: false}};
 let toastT = 0;
-let money = n => '$' + n.toFixed(2);
+let money = n => Dinero.formato(n, 'USD');
 
-function setMoney(cur){
-  let f0, f2;
-  try { f0 = new Intl.NumberFormat('es-US',{style:'currency',currency:cur,maximumFractionDigits:0}); f2 = new Intl.NumberFormat('es-US',{style:'currency',currency:cur,minimumFractionDigits:2,maximumFractionDigits:2}); }
-  catch(e){ f0 = f2 = {format: n => '$' + n.toFixed(2)}; }
-  money = n => (Math.abs(n - Math.round(n)) < .005 ? f0 : f2).format(n);
-}
-setMoney('USD');
+function setMoney(cur){ money = n => Dinero.formato(n, cur || 'USD'); }
 
 function parseMonto(s){
   s = String(s).replace(/[^\d.,]/g, '');
