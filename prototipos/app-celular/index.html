@@ -91,6 +91,7 @@ button:disabled{opacity:.5;cursor:default}
 .list .n small{display:block;color:var(--mute);font-size:13px}
 .list .m{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .list .in{color:var(--green)}
+.list .ah{color:var(--blue)}
 .tag{font-size:13px;color:var(--mute);border:1px solid var(--rule);border-radius:6px;padding:0 5px;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
 .toast button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
@@ -201,8 +202,10 @@ button:disabled{opacity:.5;cursor:default}
 </dialog>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
 
+<script src="calculos.js"></script>
 <script>
 {
+const C = window.Calculos;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -215,7 +218,7 @@ const EJEMPLO = {moneda:'USD', categorias:[
   {id:'salidas',nombre:'Salidas',limite:120},{id:'cuidado',nombre:'Cuidado personal',limite:80},
   {id:'otros',nombre:'Otros',limite:100}]};
 
-let db = null, cfg = null, gastos = [], listo = {cfg:false, g:false}, catSel = null, pend = [], borrado = null, toastT = 0;
+let db = null, cfg = null, gastos = [], meses = {}, mesesFresco = false, trabajando = false, listo = {cfg:false, g:false}, catSel = null, pend = [], borrado = null, toastT = 0;
 let money = n => '$' + n.toFixed(2);
 
 function setMoney(cur){
@@ -232,7 +235,9 @@ function parseMonto(s){
   const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 }
 function fechaCorta(f){ const [, m, d] = (f || '').split('-'); return m ? `${+d} ${MESES[+m-1].slice(0,3)}` : ''; }
-function catNombre(id){ return id === 'ingreso' ? 'Ingreso' : (cfg?.categorias.find(c => c.id === id)?.nombre || 'Otros'); }
+function catNombre(id){ return id === 'ingreso' ? 'Ingreso' : id === 'ahorro' ? 'A mi ahorro' : (cfg?.categorias.find(c => c.id === id)?.nombre || 'Otros'); }
+const tipoDe = cat => cat === 'ingreso' ? 'ingreso' : cat === 'ahorro' ? 'ahorro' : 'gasto';
+const mesHoy = () => hoyStr().slice(0, 7);
 
 function render(){
   if (!listo.cfg || !listo.g) return;
@@ -245,10 +250,8 @@ function render(){
   }
   $('vacio').hidden = true;
   const cats = cfg.categorias || [];
-  const delMes = gastos.filter(g => (g.fecha || '').startsWith(mes));
-  const gs = delMes.filter(g => g.tipo !== 'ingreso'), ins = delMes.filter(g => g.tipo === 'ingreso');
-  const suma = a => a.reduce((t, g) => t + (+g.monto || 0), 0);
-  const limite = cats.reduce((t, c) => t + (+c.limite || 0), 0), gastado = suma(gs), queda = limite - gastado, entro = suma(ins);
+  const delMes = gastos.filter(g => C.mesDe(g) === mes), rm = C.resumenMes(gastos, mes);
+  const limite = cats.reduce((t, c) => t + (+c.limite || 0), 0), gastado = rm.salio, queda = limite - gastado, entro = rm.entro;
   const resto = dias - dia + 1, esperado = limite * dia / dias, pct = limite ? gastado / limite * 100 : 0;
   $('sub').textContent = `Límite para gastos del mes: ${money(limite)}`;
   $('heroLbl').textContent = queda >= 0 ? 'Te quedan' : 'Te pasaste por';
@@ -273,10 +276,10 @@ function render(){
   $('limiteLbl').textContent = `Límite: ${money(limite)}`;
   $('entroLbl').textContent = entro ? `Entró este mes: ${money(entro)}` : '';
 
-  const porCat = {}; gs.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + (+g.monto || 0); });
+  const porCat = rm.porCategoria;
   const pasadas = [];
   $('cats').innerHTML = cats.map(c => {
-    const v = porCat[c.id] || 0, p = c.limite ? v / c.limite * 100 : 0, cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
+    const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
     if (p > 100) pasadas.push(`<p>Te pasaste en <b>${esc(c.nombre)}</b> por <b>${esc(money(v - c.limite))}</b>. No gastes más ahí este mes.</p>`);
     return `<div class="cat ${cls}"><b>${esc(c.nombre)}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
   }).join('');
@@ -284,14 +287,14 @@ function render(){
   $('alert').innerHTML = pasadas.join(''); $('alert').hidden = !pasadas.length;
 
   const orden = [...delMes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || '').localeCompare(a.creado || ''));
-  $('lista').innerHTML = orden.slice(0, 15).map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}${g.ejemplo ? '<span class="tag">ejemplo</span>' : ''}<small>${esc(catNombre(g.categoria))}${g.origen === 'voz' ? ' · por voz' : ''}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span><button class="x" data-del="${esc(g.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li><span></span><span class="n">Nada anotado este mes todavía.</span></li>';
+  $('lista').innerHTML = orden.slice(0, 15).map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}${g.ejemplo ? '<span class="tag">ejemplo</span>' : g.origen === 'fijo' ? '<span class="tag">fijo</span>' : g.origen === 'extracto' ? '<span class="tag">extracto</span>' : ''}<small>${g.tipo === 'ahorro' ? '→ ahorro' : esc(catNombre(g.categoria))}${g.origen === 'voz' ? ' · por voz' : ''}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : g.tipo === 'ahorro' ? 'ah' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span><button class="x" data-del="${esc(g.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li><span></span><span class="n">Nada anotado este mes todavía.</span></li>';
   $('borrarEj').hidden = !gastos.some(g => g.ejemplo);
   pintarPills();
 }
 
 function pintarPills(){
   const cats = cfg?.categorias || [];
-  $('pills').innerHTML = cats.map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
+  $('pills').innerHTML = [...cats, {id:'ingreso', nombre:'Ingreso'}, {id:'ahorro', nombre:'A mi ahorro'}].map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
 }
 
 function aviso(el, t, mala){ const m = $(el); m.textContent = t; m.classList.toggle('bad', !!mala); }
@@ -331,7 +334,7 @@ $('rapido').addEventListener('submit', async e => {
   if (!(m > 0)) return aviso('rapMsg', 'Escribe el monto.', true);
   if (!catSel) return aviso('rapMsg', 'Elige una categoría.', true);
   try {
-    await guardar([{monto: m, tipo: 'gasto', categoria: catSel, nota: $('nota').value.trim().slice(0, 60), fecha: $('fecha').value || hoyStr(), origen: 'manual'}]);
+    await guardar([{monto: m, tipo: tipoDe(catSel), categoria: catSel, nota: $('nota').value.trim().slice(0, 60), fecha: $('fecha').value || hoyStr(), origen: 'manual'}]);
     $('monto').value = ''; $('nota').value = ''; catSel = null; pintarPills();
     aviso('rapMsg', `Guardado: ${money(m)}.`);
   } catch(err){ aviso('rapMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
@@ -342,7 +345,7 @@ $('lista').addEventListener('click', async e => {
   const g = gastos.find(x => x.id === b.dataset.del); if (!g) return;
   const que = g.nota || catNombre(g.categoria);
   const ok = await confirmar({
-    titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : '¿Borrar este gasto?',
+    titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : g.tipo === 'ahorro' ? '¿Borrar este movimiento al ahorro?' : '¿Borrar este gasto?',
     texto: 'Se quita de tu mes y de tus totales.',
     detalle: `${esc(que)} · <b>${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</b> · ${esc(fechaCorta(g.fecha))}`
   });
@@ -370,14 +373,14 @@ $('usarEj').addEventListener('click', async () => {
 
 function pintarRevision(){
   const cats = cfg?.categorias || [];
-  const opts = sel => cats.map(c => `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('') + `<option value="ingreso"${sel === 'ingreso' ? ' selected' : ''}>Ingreso</option>`;
-  $('revLista').innerHTML = pend.map((p, i) => `<li><input aria-label="Monto" inputmode="decimal" data-i="${i}" data-k="monto" value="${esc(p.monto)}"><select aria-label="Categoría" data-i="${i}" data-k="categoria">${opts(p.tipo === 'ingreso' ? 'ingreso' : p.categoria)}</select><button class="x" type="button" data-quitar="${i}" aria-label="Quitar">×</button><span class="full">${esc(p.nota || '')}${p.nota ? ' · ' : ''}${esc(fechaCorta(p.fecha))}</span></li>`).join('');
+  const opts = sel => cats.map(c => `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('') + `<option value="ingreso"${sel === 'ingreso' ? ' selected' : ''}>Ingreso</option><option value="ahorro"${sel === 'ahorro' ? ' selected' : ''}>A mi ahorro</option>`;
+  $('revLista').innerHTML = pend.map((p, i) => `<li><input aria-label="Monto" inputmode="decimal" data-i="${i}" data-k="monto" value="${esc(p.monto)}"><select aria-label="Categoría" data-i="${i}" data-k="categoria">${opts(p.tipo === 'gasto' ? p.categoria : p.tipo)}</select><button class="x" type="button" data-quitar="${i}" aria-label="Quitar">×</button><span class="full">${esc(p.nota || '')}${p.nota ? ' · ' : ''}${esc(fechaCorta(p.fecha))}</span></li>`).join('');
   $('revision').hidden = !pend.length;
 }
 $('revLista').addEventListener('input', e => {
   const el = e.target, i = +el.dataset.i; if (!pend[i]) return;
   if (el.dataset.k === 'monto') pend[i].monto = parseMonto(el.value);
-  if (el.dataset.k === 'categoria'){ pend[i].tipo = el.value === 'ingreso' ? 'ingreso' : 'gasto'; pend[i].categoria = el.value; }
+  if (el.dataset.k === 'categoria'){ pend[i].tipo = tipoDe(el.value); pend[i].categoria = el.value; }
 });
 $('revLista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (!b) return; pend.splice(+b.dataset.quitar, 1); pintarRevision(); });
 $('cancelarRev').addEventListener('click', () => { pend = []; pintarRevision(); aviso('vozMsg', ''); });
@@ -403,7 +406,7 @@ $('entender').addEventListener('click', async () => {
 Categorías de gasto (usa el id exacto): ${cats.map(c => `${c.id} = ${c.nombre}`).join('; ')}.
 Reglas:
 - Un movimiento por cada monto. "monto" es un número positivo en ${cfg.moneda || 'USD'}, sin símbolos.
-- "tipo" es "gasto" o "ingreso". Es ingreso si le pagaron, le entró, le devolvieron o le transfirieron dinero; entonces "categoria" es "ingreso".
+- "tipo" es "gasto", "ingreso" o "ahorro". Es ingreso si le pagaron, le entró, le devolvieron o le transfirieron dinero; entonces "categoria" es "ingreso". Es ahorro si pasó dinero a su ahorro o a su inversión; entonces "categoria" es "ahorro".
 - "fecha" en formato AAAA-MM-DD. Interpreta "ayer", "el lunes", etc. respecto a hoy; si no lo dice, es hoy.
 - "nota": 1 a 4 palabras en español con qué fue o dónde.
 - No inventes montos. Si algo no se entiende, explícalo en "dudas" en una frase corta; si no hay dudas, deja "".
@@ -415,8 +418,8 @@ Lo que dijo la persona:
     const ids = new Set(cats.map(c => c.id));
     const lista = Array.isArray(r?.movimientos) ? r.movimientos : Array.isArray(r) ? r : [];
     pend = lista.map(m => {
-      const tipo = m?.tipo === 'ingreso' ? 'ingreso' : 'gasto';
-      return {monto: parseMonto(m?.monto), tipo, categoria: tipo === 'ingreso' ? 'ingreso' : (ids.has(m?.categoria) ? m.categoria : (ids.has('otros') ? 'otros' : cats[0].id)), nota: String(m?.nota || '').slice(0, 60), fecha: /^\d{4}-\d{2}-\d{2}$/.test(m?.fecha || '') ? m.fecha : hoyStr()};
+      const tipo = m?.tipo === 'ingreso' || m?.tipo === 'ahorro' ? m.tipo : 'gasto';
+      return {monto: parseMonto(m?.monto), tipo, categoria: tipo !== 'gasto' ? tipo : (ids.has(m?.categoria) ? m.categoria : (ids.has('otros') ? 'otros' : cats[0].id)), nota: String(m?.nota || '').slice(0, 60), fecha: /^\d{4}-\d{2}-\d{2}$/.test(m?.fecha || '') ? m.fecha : hoyStr()};
     }).filter(m => m.monto > 0);
     pintarRevision();
     $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="ok">funciona</span>.';
@@ -430,6 +433,24 @@ Lo que dijo la persona:
     $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="no">falló (' + esc(err?.code || 'error') + ')</span>.';
   } finally { btn.disabled = false; btn.textContent = 'Entender'; }
 });
+
+// Crea el mes en curso con sus límites y anota los pagos fijos que ya tocaron. Solo con datos que no vienen de caché.
+async function mantener(){
+  if (!db || !cfg || !listo.g || !mesesFresco || trabajando) return;
+  const mes = mesHoy(); trabajando = true;
+  try {
+    if (!meses[mes]){
+      await db.doc('meses/' + mes).set({limites: (cfg.categorias || []).map(c => ({id: c.id, nombre: c.nombre, limite: +c.limite || 0})), confirmado: false, fijosAnotados: []});
+      return;
+    }
+    const pend = C.fijosPendientes(cfg.fijos, mes, hoyStr(), meses[mes].fijosAnotados);
+    if (!pend.length) return;
+    const ids = new Set(gastos.map(g => g.id));
+    for (const f of pend) if (!ids.has(f.id)) await db.doc('gastos/' + f.id).set({...f, creado: new Date().toISOString()});
+    await db.doc('meses/' + mes).update({fijosAnotados: [...new Set([...(meses[mes].fijosAnotados || []), ...pend.map(f => f.fijo)])]});
+  } catch(err){ /* se reintenta con el próximo cambio de datos */ }
+  finally { trabajando = false; }
+}
 
 function sinDatos(motivo){
   $('sub').textContent = motivo; $('heroLbl').textContent = 'Sin conexión con tus datos'; $('heroNum').textContent = '—';
@@ -445,12 +466,16 @@ function sinDatos(motivo){
   const err = () => { clearTimeout(t); sinDatos('No tengo permiso para leer estos datos.'); };
   db.doc('config/presupuesto').onSnapshot(s => {
     cfg = s.exists ? s.data() : null; if (cfg?.moneda) setMoney(cfg.moneda);
-    listo.cfg = true; if (listo.g){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render();
+    listo.cfg = true; if (listo.g){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render(); mantener();
   }, err);
   db.collection('gastos').onSnapshot(q => {
     gastos = q.docs.map(d => { const v = d.data(); return {...v, id: v.id || d.id}; });
-    listo.g = true; if (listo.cfg){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render();
+    listo.g = true; if (listo.cfg){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render(); mantener();
   }, err);
+  db.collection('meses').onSnapshot(q => {
+    meses = {}; q.docs.forEach(d => { meses[d.id] = d.data(); });
+    mesesFresco = !q.metadata?.fromCache; render(); mantener();
+  }, () => {});
 })();
 
 (async () => {

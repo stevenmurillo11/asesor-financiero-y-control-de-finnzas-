@@ -1,0 +1,46 @@
+// Uso: node fijos-y-ahorro.js <semilla.json> <ruta absoluta de index.html> <carpeta de capturas>
+const { chromium } = require('playwright');
+const fs = require('fs');
+const simulado = require('./claude-simulado.js');
+const semilla = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const url = 'file://' + process.argv[3];
+const out = process.argv[4];
+const hoy = new Date(), mes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+semilla['config/presupuesto'] = {...semilla['config/presupuesto'], fijos: [{id: 'internet', nombre: 'Internet', monto: 30, categoria: 'otros', dia: 1}]};
+let fallos = 0;
+const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt); if (!cond) fallos++; };
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({viewport: {width: 390, height: 900}});
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.addInitScript(simulado, semilla);
+  await p.goto(url); await p.waitForTimeout(600);
+  let s = await p.evaluate(() => window.__store());
+  ok(!!s[`gastos/fijo-internet-${mes}`], 'el pago fijo de Internet se anotó solo');
+  ok((s[`meses/${mes}`]?.fijosAnotados || []).includes('internet'), 'el mes guarda que Internet ya se anotó');
+  ok(Array.isArray(s[`meses/${mes}`]?.limites) && s[`meses/${mes}`].limites.length === 7, 'el mes guarda los límites de ese momento');
+  for (let i = 0; i < 2; i++) { await p.reload(); await p.waitForTimeout(500); }
+  s = await p.evaluate(() => window.__store());
+  ok(Object.values(s).filter(v => v && v.fijo === 'internet').length === 1, 'tras dos recargas sigue habiendo un solo Internet');
+  await p.click(`[data-del="fijo-internet-${mes}"]`); await p.waitForTimeout(100);
+  await p.click('#confSi'); await p.waitForTimeout(200);
+  await p.reload(); await p.waitForTimeout(500);
+  s = await p.evaluate(() => window.__store());
+  ok(!s[`gastos/fijo-internet-${mes}`], 'si lo borro, no vuelve a aparecer');
+  const antes = await p.textContent('#gastadoLbl');
+  await p.fill('#monto', '100'); await p.click('[data-cat="ahorro"]'); await p.click('#rapido button[type=submit]'); await p.waitForTimeout(300);
+  ok(await p.textContent('#gastadoLbl') === antes, `el ahorro no cambia lo gastado (${antes})`);
+  ok((await p.textContent('#lista')).includes('→ ahorro'), 'la lista lo muestra como ahorro');
+  s = await p.evaluate(() => window.__store());
+  ok(Object.values(s).some(v => v && v.tipo === 'ahorro' && v.monto === 100), 'se guardó con tipo ahorro');
+  await p.fill('#vozTxt', '45 en el súper y 200 a Vanguard'); await p.click('#entender'); await p.waitForTimeout(300);
+  ok(await p.$eval('#revLista', el => [...el.querySelectorAll('select')].some(s => s.value === 'ahorro')), 'la revisión de voz reconoce el ahorro');
+  await p.screenshot({path: `${out}/fijos-y-ahorro.png`, fullPage: true});
+  ok(errs.length === 0, 'sin errores en la página' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+  console.log(fallos ? `FALLARON ${fallos}` : 'todo bien');
+  process.exit(fallos ? 1 : 0);
+})();
