@@ -421,7 +421,8 @@ function pintarHistorial(){
 function pintarDetalle(){
   const m = mesDet, r = C.resumenMes(gastos, m), doc = meses[m], est = C.estadoMes(m, mesHoy(), doc);
   $('dTit').textContent = mesLargo(m);
-  $('dEstado').textContent = est === 'en-curso' ? 'Mes en curso.' : est === 'sin-confirmar' ? 'Sin confirmar: puede faltar algo por anotar.' : 'Confirmado: anotaste todo.';
+  const estado = est === 'en-curso' ? 'Mes en curso.' : est === 'sin-confirmar' ? 'Sin confirmar: puede faltar algo por anotar.' : doc?.fuente === 'extractos' ? 'Cargado de tus extractos.' : 'Confirmado: anotaste todo.';
+  $('dEstado').textContent = estado + (typeof doc?.nota === 'string' && doc.nota ? ' ' + doc.nota : '');
   $('dNums').innerHTML = `<div><span>Entró</span><b>${esc(money(r.entro))}</b></div><div><span>Salió</span><b>${esc(money(r.salio))}</b></div>`
     + `<div><span>${r.resultado < 0 ? 'Te faltó' : 'Te sobró'}</span><b class="${r.resultado < 0 ? 'neg' : ''}">${esc(money(Math.abs(r.resultado)))}</b></div>`
     + (r.ahorro ? `<div><span>A tu ahorro</span><b>${esc(money(r.ahorro))}</b></div>` : '');
