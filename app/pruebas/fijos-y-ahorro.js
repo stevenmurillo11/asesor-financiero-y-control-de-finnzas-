@@ -22,6 +22,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.addInitScript(simulado, simulado.privada(semilla));
+    await p.addInitScript(simulado.avisoVisto);
   await p.goto(url); await p.waitForTimeout(600);
   let s = await p.evaluate(() => window.__store());
   ok(!!s[R(`gastos/fijo-internet-${mes}`)], 'el pago fijo de Internet se anotó solo');

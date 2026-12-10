@@ -57,3 +57,9 @@ module.exports.servir = async function servir(ctx, rutaIndex) {
   await ctx.route('http://app.prueba/**', r => r.fulfill({path: path.join(carpeta, decodeURIComponent(new URL(r.request().url()).pathname))}));
   return 'http://app.prueba/' + path.basename(rutaIndex);
 };
+
+// Para pruebas que no son de avisos: la pantalla roja de hoy ya se vio (si no, tapa la página).
+module.exports.avisoVisto = function avisoVisto() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  try { localStorage.setItem('avisoVisto', `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); } catch (e) {}
+};
