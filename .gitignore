@@ -2,3 +2,4 @@ mis-finanzas/
 .DS_Store
 *.zip
 *.plugin
+__pycache__/
