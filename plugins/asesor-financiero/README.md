@@ -48,11 +48,11 @@ claude --plugin-dir ruta/a/asesor-financiero.zip    # o el .zip (Claude Code no 
 Para instalarlo de forma permanente desde GitHub, abre una terminal en tu carpeta de finanzas y escribe:
 
 ```bash
-claude plugin marketplace add imWonder11/asesor-financiero
+claude plugin marketplace add stevenmurillo11/asesor-financiero-y-control-de-finnzas-
 claude plugin install asesor-financiero@asesor-financiero --scope project
 ```
 
-`--scope project` lo instala **solo en esa carpeta**. Si lo instalas para todas las carpetas, el cuestionario aparecería en cualquier proyecto que abras. Dentro de Claude Code también funciona `/plugin marketplace add imWonder11/asesor-financiero` y luego `/plugin install asesor-financiero@asesor-financiero`: cuando pregunte dónde instalarlo, elige el proyecto, no tu usuario.
+`--scope project` lo instala **solo en esa carpeta**. Si lo instalas para todas las carpetas, el cuestionario aparecería en cualquier proyecto que abras. Dentro de Claude Code también funciona `/plugin marketplace add stevenmurillo11/asesor-financiero-y-control-de-finnzas-` y luego `/plugin install asesor-financiero@asesor-financiero`: cuando pregunte dónde instalarlo, elige el proyecto, no tu usuario.
 
 **App de Claude (Cowork):** sube el archivo `asesor-financiero.plugin` desde la configuración de plugins de la app. Ese archivo no está en el repositorio: se descarga de la sección *Releases* de GitHub, o se arma así: comprime en un `.zip` **el contenido** de la carpeta `plugins/asesor-financiero` (que `.claude-plugin`, `hooks` y `skills` queden en la raíz del zip, no dentro de otra carpeta) y cámbiale la extensión a `.plugin`.
 

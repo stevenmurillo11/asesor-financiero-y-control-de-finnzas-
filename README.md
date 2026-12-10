@@ -17,7 +17,7 @@ Las recomendaciones de inversión son **orientación educativa** y no reemplazan
 En una terminal, desde la carpeta donde quieras guardar tus finanzas:
 
 ```bash
-claude plugin marketplace add imWonder11/asesor-financiero
+claude plugin marketplace add stevenmurillo11/asesor-financiero-y-control-de-finnzas-
 claude plugin install asesor-financiero@asesor-financiero --scope project
 ```
 

@@ -3,11 +3,11 @@
   "version": "0.4.0",
   "description": "Asesor financiero personal en español. En la primera sesión hace un cuestionario corto para conocer tu situación, guarda tu perfil en tu computador y te entrega un presupuesto mensual: cuánto puedes gastar, cuánto ahorrar y cuánto invertir cada mes. Después lleva tus gastos del día a día, te pregunta cada noche qué gastaste y te avisa cuando te acercas al límite o te pasas.",
   "author": {
-    "name": "imWonder11",
-    "url": "https://github.com/imWonder11"
+    "name": "stevenmurillo11",
+    "url": "https://github.com/stevenmurillo11"
   },
-  "homepage": "https://github.com/imWonder11/asesor-financiero",
-  "repository": "https://github.com/imWonder11/asesor-financiero",
+  "homepage": "https://github.com/stevenmurillo11/asesor-financiero-y-control-de-finnzas-",
+  "repository": "https://github.com/stevenmurillo11/asesor-financiero-y-control-de-finnzas-",
   "keywords": [
     "finanzas personales",
     "presupuesto",
