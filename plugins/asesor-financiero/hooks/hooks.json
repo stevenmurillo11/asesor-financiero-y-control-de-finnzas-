@@ -1,0 +1,19 @@
+{
+  "description": "Al iniciar cada sesión revisa si la persona ya tiene perfil financiero: si no lo tiene, pide arrancar el cuestionario de bienvenida; si lo tiene, carga su perfil y su presupuesto.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+            "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+            "shell": "bash",
+            "async": false
+          }
+        ]
+      }
+    ]
+  }
+}

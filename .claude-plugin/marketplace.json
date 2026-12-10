@@ -1,0 +1,19 @@
+{
+  "name": "asesor-financiero",
+  "owner": {
+    "name": "imWonder11"
+  },
+  "metadata": {
+    "description": "Asesor financiero personal en español para Claude."
+  },
+  "plugins": [
+    {
+      "name": "asesor-financiero",
+      "source": "./plugins/asesor-financiero",
+      "description": "Cuestionario de bienvenida, presupuesto mensual por porcentajes y cuánto ahorrar o invertir cada mes. En español, para cualquier país.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["finanzas personales", "presupuesto", "ahorro", "inversion"]
+    }
+  ]
+}
