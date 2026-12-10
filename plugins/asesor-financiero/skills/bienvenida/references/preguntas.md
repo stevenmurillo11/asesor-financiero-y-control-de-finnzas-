@@ -141,6 +141,7 @@ Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierr
 - **Buscas:** cómo van a llegar sus gastos al registro diario y cómo quiere los avisos. Lo usará la parte de seguimiento.
 - **Pregunta:** "Dos últimas cosas prácticas. ¿Tu banco te manda un correo o una notificación por cada compra? ¿O prefieres anotar tus gastos tú, o subir el extracto del mes? Y cuando te estés pasando del presupuesto, ¿qué tan insistente quieres que sea: un aviso suave, o que no te deje en paz?"
 - **Anota:** método de registro (y banco, si son correos), nivel de insistencia de los avisos y canal preferido.
+- **Al responder, no prometas lo que aún no existe:** esta versión todavía no lee correos ni notificaciones del banco, y tampoco manda avisos por su cuenta. Di que la preferencia quedó guardada para cuando el seguimiento diario esté listo, y que mientras tanto puede anotar sus gastos en el chat o subir el extracto del mes. Si la persona cree que ya está funcionando, se va a confiar y no va a revisar sus gastos.
 
 **→ Guarda el borrador (Pregunta siguiente: D o resumen).**
 
