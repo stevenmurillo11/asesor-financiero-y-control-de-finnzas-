@@ -18,7 +18,7 @@ La **carpeta de datos** te la indica el bloque `<asesor-financiero>` del inicio 
 - Adjuntarlos aquí en el chat, o arrastrarlos a esta ventana.
 - O guardarlos en la carpeta `extractos` dentro de la carpeta de datos y avisar. Revisa esa carpeta aunque no lo diga.
 
-**Formatos:** PDF, Excel, CSV, fotos o capturas de pantalla. Si un Excel no se deja leer, pídele que lo descargue del banco como PDF o CSV. Si un PDF tiene contraseña, **no se la pidas**: dile que lo descargue sin clave o que lo imprima como PDF nuevo.
+**Formatos:** PDF, Excel, CSV, fotos o capturas de pantalla. Si su banco deja descargar los movimientos en CSV o Excel, sugiérelo: se leen mucho más rápido que un PDF. Si un Excel no se deja leer, pídele que lo descargue del banco como PDF o CSV. Si un PDF tiene contraseña, **no se la pidas**: dile que lo descargue sin clave o que lo imprima como PDF nuevo.
 
 **Antes de analizar, haz inventario** en una línea: qué cuentas y tarjetas recibiste y qué meses cubre cada una. Busca huecos:
 - Meses que faltan.
@@ -26,6 +26,8 @@ La **carpeta de datos** te la indica el bloque `<asesor-financiero>` del inicio 
 - Transferencias frecuentes a otra cuenta suya de la que no hay extracto, si desde esa cuenta también paga cosas.
 
 Si hay huecos, pide lo que falta **una sola vez**. Si no lo tiene, sigue con lo que hay y anótalo como limitación.
+
+Antes de empezar, dile cuánto puede tardar: unos minutos con pocos extractos, y hasta 20 o 30 minutos con más de diez PDF largos. Así no cree que algo se trabó.
 
 ## 2. Anotar cada movimiento en `movimientos.csv`
 
@@ -39,6 +41,8 @@ fecha;mes;descripcion;monto;tipo;categoria;cuenta
 2026-07-21;2026-07;Devolución Zara;-89900;gasto;Ropa y compras;Tarjeta Cóndor
 2026-07-28;2026-07;Pago tarjeta Cóndor;900000;excluido;Pago de tarjeta;Cuenta de ahorros Banco Andino
 ```
+
+Con muchos extractos, puedes pasar cada uno a un archivo de trabajo en `_trabajo/`, dentro de la carpeta de datos, y después unirlos. Esos archivos siguen las mismas reglas que `movimientos.csv`. Al terminar, dile a la persona que puede borrar esa carpeta.
 
 Este archivo sirve para dos cosas: la calculadora lo suma, y la persona puede abrirlo en Excel para ver en qué se le fue el dinero. Por eso va limpio y legible.
 
