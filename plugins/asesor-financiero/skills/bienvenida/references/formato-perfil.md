@@ -9,6 +9,7 @@ Reglas:
 - Todo lo que fue estimado o supuesto va en la sección "Supuestos".
 - Fechas en formato AAAA-MM-DD.
 - "Insistencia de los avisos" es una de estas cuatro palabras: `suave`, `normal`, `alta` o `muy alta`. El aviso antes de cada mensaje la lee tal cual.
+- "App del celular" es `sí` si la persona usa la app del asesor en su celular para anotar y cerrar sus días; si no, `no`. Con `sí`, el chequeo diario del chat no lleva su propia cuenta de días pendientes: la lleva la app.
 - "Fuente de los números" dice de dónde salen las cifras: `respuestas de la persona (estimados)`, o `extractos de AAAA-MM a AAAA-MM (cuentas y tarjetas, sin números) y respuestas de la persona` si compartió extractos. Con extractos, los gastos fijos y variables son promedios mensuales reales y los gastos del año o únicos que aparecieron van en "Gastos anuales o irregulares".
 
 ```markdown
@@ -105,6 +106,7 @@ Reglas:
 - Canal preferido: aviso en la sesión
 - Aviso por correo a su propia dirección: no
 - Chequeo diario: 21:00 (America/Bogota), todos los días
+- App del celular: no
 
 ## Supuestos
 - Comida fuera y salidas estimados a partir de una semana típica (× 4,3).

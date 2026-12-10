@@ -66,6 +66,14 @@ Cuando la persona lo pide, o cuando lo acepta al final del cuestionario (skill `
 
 ## 3. Hacer el chequeo
 
+**Si su perfil dice `App del celular: sí`.** La persona cierra sus días en la app del celular, y es la app la que lleva la cuenta de los días que faltan. Aquí no preguntes día por día ni lleves otra cuenta de días pendientes: serían dos cuentas que no coinciden. El chequeo es solo una invitación, en una o dos líneas:
+
+> Es hora de cerrar tu día: abre tu app y toca «Mi día». Si prefieres contármelo aquí, también lo anoto.
+
+Si te lo cuenta en el chat, anótalo como siempre en sus archivos (pasos 3 a 5) y dile cómo va. Lo que sigue en esta sección y la sección 4 son para quien no usa la app.
+
+Si te dice que empezó a usar la app, o que la dejó, cambia esa línea de su perfil (`App del celular: sí` o `no`) y anótalo en su historial de cambios.
+
 **¿De qué días?** De todos los que faltan, según el inicio de sesión o el bloque `<asesor-financiero-chequeo>`. Si te llega el mensaje programado o la persona lo pide, de hoy en su zona, más los que falten. Si contesta horas después en la misma conversación (incluso a la mañana siguiente), los gastos son del día por el que preguntaste, no del día en que contestó.
 
 Si falta solo un día, sigue los pasos de abajo. Si faltan más, la sección 4 dice cómo pedirlos sin abrumarla. Si `registro/chequeos.md` ya cubre un día, no lo repitas; si la persona igual cuenta algo de ese día, anótalo.

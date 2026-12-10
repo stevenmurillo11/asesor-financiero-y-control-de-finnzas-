@@ -9,7 +9,7 @@
 # olvida. Hoy cuenta solo si ya pasó la hora. Imprime dos líneas:
 #   1. Datos, para los hooks:
 #      configurado=no
-#      configurado=si estado=activo|pausado pendiente=si|no faltan=N hoy_falta=si|no
+#      configurado=si app=si|no estado=activo|pausado pendiente=si|no faltan=N hoy_falta=si|no
 #        ayer_falta=si|no esperan_datos=K dias=AAAA-MM-DD..AAAA-MM-DD,AAAA-MM-DD
 #        hoy=AAAA-MM-DD ayer=AAAA-MM-DD hora=HH:MM zona=Zona/IANA zona_ok=si|no
 #        ahora=AAAA-MM-DDTHH:MM dia=lunes
@@ -36,13 +36,17 @@ CHEQUEOS="$DATA/registro/chequeos.md"
 
 # --- La línea del perfil -------------------------------------------------------
 linea=""
+APP=no
 if [ -r "$PERFIL" ]; then
   while IFS= read -r l || [ -n "$l" ]; do
     t="${l//\*/}"                       # sin negritas de Markdown
     t="${t#"${t%%[![:space:]]*}"}"      # sin espacios al inicio
     case "$t" in
       "- Chequeo diario:"*|"- chequeo diario:"*|"- Chequeo Diario:"*)
-        linea="${t#*:}"; break ;;
+        [ -z "$linea" ] && linea="${t#*:}" ;;
+      "- App del celular:"*|"- app del celular:"*|"- App del Celular:"*)
+        v="${t#*:}"; v="${v#"${v%%[![:space:]]*}"}"
+        case "$v" in s[ií]*|S[IÍií]*) APP=si ;; esac ;;
     esac
   done < "$PERFIL"
 fi
@@ -233,15 +237,22 @@ if [ "$ESTADO" = activo ] && [ -n "$DESDE" ] && a_num "$DESDE"; then
   done
   cerrar_rango
 fi
+# Con la app del celular, los días se cierran en la app («Mi día») y la app lleva
+# la cuenta: aquí no se cuenta ninguno, para no llevar dos cuentas distintas.
+if [ "$APP" = si ]; then
+  FALTAN=0; HOY_FALTA=no; AYER_FALTA=no; ESPERAN=0; DIAS_TXT=""
+fi
 PEND=no; [ "$FALTAN" -gt 0 ] && PEND=si
 
-echo "configurado=si estado=$ESTADO pendiente=$PEND faltan=$FALTAN hoy_falta=$HOY_FALTA ayer_falta=$AYER_FALTA esperan_datos=$ESPERAN dias=${DIAS_TXT:-ninguno} hoy=$HOY ayer=$AYER hora=$HORA zona=${ZONA:-local} zona_ok=$ZONA_OK ahora=$AHORA_ISO dia=$DIA"
+echo "configurado=si app=$APP estado=$ESTADO pendiente=$PEND faltan=$FALTAN hoy_falta=$HOY_FALTA ayer_falta=$AYER_FALTA esperan_datos=$ESPERAN dias=${DIAS_TXT:-ninguno} hoy=$HOY ayer=$AYER hora=$HORA zona=${ZONA:-local} zona_ok=$ZONA_OK ahora=$AHORA_ISO dia=$DIA"
 
 lugar="hora de ${ZONA:-este computador}"
 [ "$ZONA_OK" = no ] && [ -n "$ZONA" ] && lugar="hora de este computador (no encontré la zona $ZONA)"
 inicio="Son las ${AHORA_ISO#*T} del $DIA $HOY ($lugar)"
 if [ "$ESTADO" = pausado ]; then
   if [ -n "$PAUSA_HASTA" ]; then echo "El chequeo diario está pausado hasta el $PAUSA_HASTA."; else echo "El chequeo diario está pausado."; fi
+elif [ "$APP" = si ]; then
+  echo "$inicio. Cierra sus días en su app del celular («Mi día»), que lleva la cuenta de días pendientes; el chat no la lleva (el chequeo es a las $HORA)."
 elif [ -z "$DESDE" ]; then
   echo "$inicio. El chequeo es a las $HORA; todavía no hay registro de chequeos (falta registro/chequeos.md con su línea \"# desde=\")."
 elif [ "$FALTAN" -eq 0 ]; then
