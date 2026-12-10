@@ -2,6 +2,7 @@
 // Se pasa a page.addInitScript(simulado, semilla).
 // Las claves de la semilla que empiezan con "__" son opciones de la prueba, no datos:
 // __sinUsuario: la página no recibe usuario (como alguien que abre un enlace público sin cuenta).
+// __retrasoMovimientos: milisegundos que tarda en llegar la lista de movimientos.
 module.exports = function simulado(semilla) {
   const KEY = '__store';
   const opciones = Object.fromEntries(Object.entries(semilla).filter(([k]) => k.startsWith('__')));
@@ -25,6 +26,9 @@ module.exports = function simulado(semilla) {
     collection: c => ({ onSnapshot: cb => {
       const n = c.split('/').length + 1;
       const f = () => cb({docs: [...store.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === n).map(snap), metadata: {fromCache: false}});
+      // __retrasoMovimientos: los movimientos llegan tarde (como con mala señal); hasta entonces nada los avisa.
+      const retraso = c.endsWith('/lists/movimientos') ? +opciones.__retrasoMovimientos || 0 : 0;
+      if (retraso) { setTimeout(() => { subs.push(f); f(); }, retraso); return () => {}; }
       subs.push(f); setTimeout(f, 20); return () => {};
     } })
   };

@@ -179,3 +179,12 @@ button:disabled{opacity:.5;cursor:default}
 .cal-dia h4{margin:0 0 4px;font-size:16px}
 #sueldoMsg:empty{display:none}
 .list li.nada{display:block;color:var(--mute)}
+.pasado-aviso{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:600}
+.pantalla{border:0;margin:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--red);color:#fff}
+.pantalla::backdrop{background:var(--red)}
+.pantalla form{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px 24px calc(32px + env(safe-area-inset-bottom))}
+.pantalla-ico{margin:0;width:56px;height:56px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px}
+.pantalla h2{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.1;letter-spacing:-.02em}
+.pantalla p{margin:0;font-size:19px;font-weight:600}
+.pantalla .primary{background:#fff;color:#7a0f0b;min-height:52px;margin-top:8px}
+.pantalla .primary:focus-visible{outline-color:#fff}

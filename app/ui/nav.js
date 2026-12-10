@@ -11,6 +11,7 @@ App.nav = (() => {
       if (k === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
     $('titulo').textContent = VISTAS[v][1];
+    App.avisos?.pintarFranja();
     window.scrollTo(0, 0);
   }
   document.querySelector('.barra').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (b) ver(b.dataset.vista); });

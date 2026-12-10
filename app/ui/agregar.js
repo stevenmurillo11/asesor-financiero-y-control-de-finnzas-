@@ -1,8 +1,17 @@
 // Agregar: anotar a mano y por voz. En la próxima tarea esto pasa a la hoja "+".
 let catSel = null, pend = [];
+// Con "Muy insistente", al elegir una categoría ya pasada se recuerda cuánto va por encima.
+function pintarPasado(){
+  const el = $('pasadoAviso');
+  const a = catSel && E.cfg?.insistencia === 'muy' && E.listo.movs
+    ? Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy()}).find(x => x.id === catSel && x.nivel === 'pasado') : null;
+  el.hidden = !a;
+  if (a) el.textContent = `Ya vas ${money(a.gastado - a.limite)} por encima en ${a.nombre}. ¿De verdad lo necesitas?`;
+}
 function pintarPills(){
   const cats = E.cfg?.categorias || [];
   $('pills').innerHTML = [...cats, {id:'ingreso', nombre:'Ingreso'}, {id:'ahorro', nombre:'A mi ahorro'}].map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
+  pintarPasado();
 }
 $('fecha').value = hoyStr();
 
