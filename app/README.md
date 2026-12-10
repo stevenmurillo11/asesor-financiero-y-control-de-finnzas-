@@ -29,7 +29,7 @@ Es una página de Claude (un *artifact*) pensada para el celular. Tiene dos pest
   - `config/presupuesto`: moneda, límites por categoría y pagos fijos.
   - `gastos/<id>`: monto, tipo (`gasto`, `ingreso` o `ahorro`), categoría, nota, fecha y de dónde vino (voz, a mano, fijo o extracto).
   - `meses/<AAAA-MM>`: los límites que tenía ese mes, si está confirmado y qué pagos fijos ya se anotaron.
-- Las cuentas (resultado del mes, del período, estado de cada mes y pagos fijos pendientes) viven en `calculos.js`, que la página carga junto a `index.html`.
+- Las cuentas (resultado del mes, del período, estado de cada mes y pagos fijos pendientes) viven en `logica/calculos.js`, que la página carga junto a `index.html`.
 - Para entender lo dictado usa Claude con el plan de la propia persona; no hay servidor ni llave de API.
 - El botón **Dictar** de la página solo aparece en Chrome de Android y en la app de escritorio; en iPhone se usa el micrófono del teclado.
 
@@ -51,7 +51,13 @@ python3 herramientas/csv-a-app.py mis-finanzas/movimientos.csv presupuesto.json 
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página completa |
-| `calculos.js` | Las cuentas del mes y del historial |
+| `logica/calculos.js` | Las cuentas del mes y del historial |
+| `estilos.css` | Los estilos de la página |
+| `ui/base.js` | Ayudas comunes y el estado de la app (`App.estado`) |
+| `ui/datos.js` | Todo lo que lee o escribe en la base de datos (`App.datos`) |
+| `ui/historial.js` | La pestaña Historial |
+| `ui/mes.js` | La pestaña del mes: resumen, movimientos, anotar a mano y por voz |
+| `ui/app.js` | Arranque y pestañas |
 | `datos-ejemplo.json` | Presupuesto y 12 movimientos de ejemplo (ficticios) |
 | `herramientas/csv-a-app.py` | Pasa los movimientos del plugin a datos de la página |
 | `pruebas/calculos.test.js` | Pruebas de las cuentas |
@@ -64,10 +70,6 @@ python3 herramientas/csv-a-app.py mis-finanzas/movimientos.csv presupuesto.json 
 Para correr las pruebas (necesitan Node, Playwright y Python 3), desde esta carpeta:
 
 ```bash
-node --test pruebas/calculos.test.js
-node pruebas/fijos-y-ahorro.js datos-ejemplo.json "$PWD/index.html" /tmp
-node pruebas/historial.js "$PWD/index.html" /tmp
-node pruebas/vistazo.js datos-ejemplo.json "$PWD/index.html" /tmp
-node pruebas/confirmar-borrado.js datos-ejemplo.json "$PWD/index.html" /tmp
-python3 -m unittest discover -s pruebas -p 'test_*.py'
+bash pruebas/todas.sh          # todas; termina con «TODAS OK»
+node --test pruebas/*.test.js  # solo las de lógica
 ```

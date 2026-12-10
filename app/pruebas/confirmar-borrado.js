@@ -1,9 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const seed = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const page_url = 'file://' + process.argv[3];
+const simulado = require('./claude-simulado.js');
 const out = process.argv[4];
-const mock = fs.readFileSync(__dirname + '/vistazo.js', 'utf8').match(/const mock = (\(seed\) => \{[\s\S]*?\n\});/)[1];
 (async () => {
   const b = await chromium.launch();
   const errs = [];
@@ -13,8 +12,9 @@ const mock = fs.readFileSync(__dirname + '/vistazo.js', 'utf8').match(/const moc
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
     p.on('dialog', d => { errs.push(name + ': salió un cuadro nativo ' + d.type()); d.dismiss(); });
-    await p.addInitScript(`(${mock})(${JSON.stringify(seed)})`);
-    await p.goto(page_url);
+    const url = await simulado.servir(ctx, process.argv[3]);
+    await p.addInitScript(simulado, seed);
+    await p.goto(url);
     await p.waitForTimeout(400);
     const filas = () => p.$$eval('#lista [data-del]', x => x.length);
     const n0 = await filas();

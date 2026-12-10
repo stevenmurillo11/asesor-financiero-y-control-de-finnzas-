@@ -43,7 +43,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   ok((await p.textContent('#lista')).includes('→ ahorro'), 'la lista lo muestra como ahorro');
   s = await p.evaluate(() => window.__store());
   ok(Object.values(s).some(v => v && v.tipo === 'ahorro' && v.monto === 100), 'se guardó con tipo ahorro');
-  await p.fill('#vozTxt', '45 en el súper y 200 a Vanguard'); await p.click('#entender'); await p.waitForTimeout(300);
+  await p.fill('#vozTxt', '45 en el súper y 200 a mi ahorro'); await p.click('#entender'); await p.waitForTimeout(300);
   ok(await p.$eval('#revLista', el => [...el.querySelectorAll('select')].some(s => s.value === 'ahorro')), 'la revisión de voz reconoce el ahorro');
   await p.evaluate(() => { window.__respuesta = {movimientos: [{monto: 12, tipo: 'gasto', categoria: 'mercado', nota: 'fecha rara', fecha: '2026-02-30'}], dudas: ''}; });
   await p.fill('#vozTxt', '12 en el súper el 30 de febrero'); await p.click('#entender'); await p.waitForTimeout(300);

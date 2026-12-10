@@ -1,21 +1,9 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const seed = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const page_url = 'file://' + process.argv[3];
 const out = process.argv[4];
-const mock = (seed) => {
-  const store = new Map(Object.entries(seed)); const subs = [];
-  const snap = p => { const v = store.get(p); return {exists: v !== undefined, id: p.split('/').pop(), data: () => v}; };
-  const notify = () => subs.forEach(f => f());
-  const db = {
-    doc: p => ({ get: async () => snap(p), set: async v => { store.set(p, JSON.parse(JSON.stringify(v))); notify(); }, delete: async () => { store.delete(p); notify(); },
-      onSnapshot: (cb) => { const f = () => cb(snap(p)); subs.push(f); setTimeout(f, 20); return () => {}; } }),
-    collection: c => ({ onSnapshot: (cb) => { const f = () => cb({docs: [...store.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === 2).map(snap)}); subs.push(f); setTimeout(f, 20); return () => {}; } })
-  };
-  const sample = async () => ({text: ''});
-  sample.json = async (prompt) => { window.__prompt = prompt; return {movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: '12,50', tipo: 'gasto', categoria: 'gasolina', nota: 'gasolina', fecha: '2026-12-10'}, {monto: 2400, tipo: 'ingreso', categoria: 'x', nota: 'sueldo', fecha: '2026-12-09'}], dudas: ''}; };
-  window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : null };
-};
+const simulado = require('./claude-simulado.js');
+const respuesta = {movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: '12,50', tipo: 'gasto', categoria: 'gasolina', nota: 'gasolina', fecha: '2026-12-10'}, {monto: 2400, tipo: 'ingreso', categoria: 'x', nota: 'sueldo', fecha: '2026-12-09'}], dudas: ''};
 (async () => {
   const b = await chromium.launch();
   const errs = [];
@@ -24,8 +12,10 @@ const mock = (seed) => {
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
-    await p.addInitScript(mock, seed);
-    await p.goto(page_url);
+    const url = await simulado.servir(ctx, process.argv[3]);
+    await p.addInitScript(simulado, seed);
+    await p.addInitScript(r => { window.__respuesta = r; }, respuesta);
+    await p.goto(url);
     await p.waitForTimeout(400);
     if (name === 'phone-light') {
       await p.fill('#vozTxt', '45 en el súper, 12,50 de gasolina y ayer me pagaron 2400');

@@ -1,6 +1,6 @@
 """Pruebas de herramientas/csv-a-app.py con datos ficticios.
 
-Correr: python3 -m unittest discover -s prototipos/app-celular/pruebas -p 'test_*.py'
+Correr: python3 -m unittest discover -s app/pruebas -p 'test_*.py'
 """
 import importlib.util
 import json

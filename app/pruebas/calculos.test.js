@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../calculos.js');
+const C = require('../logica/calculos.js');
 
 test('mesDe usa mes si viene y si no la fecha', () => {
   assert.equal(C.mesDe({mes: '2026-07', fecha: '2026-06-26'}), '2026-07');

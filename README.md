@@ -31,7 +31,7 @@ Después abre Claude Code en esa carpeta y escribe "hola". Más opciones, inclui
 | `ejemplos/luis/` | El perfil y el presupuesto que el plugin generó para Luis, una persona ficticia de prueba |
 | `ejemplos/valeria/` | Extractos ficticios de 5 meses (de un banco inventado) y lo que el plugin generó con ellos: movimientos clasificados, resumen, perfil y presupuesto. Sirven para probar el camino de los extractos sin usar datos reales |
 | `demo/` | La demo interactiva: la conversación de Luis paso a paso |
-| `prototipos/app-celular/` | Prueba desechable de la app para el celular: tablero del mes, gastos por voz o a mano, y confirmación antes de borrar |
+| `app/` | La app para el celular: tablero del mes, gastos por voz o a mano, y confirmación antes de borrar |
 
 ## Tus datos
 

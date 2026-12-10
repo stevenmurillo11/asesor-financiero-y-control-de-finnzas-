@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi mes de gastos</title>
+<meta name="claude:search" content="Prueba de una app de presupuesto mensual pensada para el celular. Muestra cuánto queda del mes, deja anotar gastos con botones o dictándolos, y Claude entiende lo dicho y lo guarda. Se ve como una línea de metro que avanza con el mes, con barras por categoría y un aviso rojo al pasarse. Parecida a un control de gastos o una app de presupuesto personal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="mes">Este mes</h1>
+    <p class="sub" id="sub">Cargando tu presupuesto…</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Vistas">
+    <button type="button" role="tab" id="tabMes" aria-selected="true" aria-controls="vistaMes">Este mes</button>
+    <button type="button" role="tab" id="tabHist" aria-selected="false" aria-controls="vistaHist">Historial</button>
+  </div>
+
+  <div id="vistaMes" role="tabpanel" aria-labelledby="tabMes">
+
+  <section class="hero" aria-live="polite">
+    <p class="lbl" id="heroLbl">Te quedan</p>
+    <p class="big" id="heroNum">…</p>
+    <p class="pace" id="pace"></p>
+    <div class="metro" id="metro" aria-hidden="true">
+      <div class="rail"></div><div class="fill" id="fill" style="width:0"></div>
+      <div id="stops"></div>
+      <div class="ends"><span id="ini"></span><span id="fin"></span></div>
+    </div>
+    <div class="nums"><span id="gastadoLbl"></span><span id="limiteLbl"></span><span id="entroLbl"></span></div>
+    <div class="btns" id="vacio" hidden><button class="primary" id="usarEj">Usar un presupuesto de ejemplo</button></div>
+  </section>
+
+  <div class="alert" id="alert" role="alert" hidden></div>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <h2>Cuéntame qué gastaste</h2>
+        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
+        <label for="vozTxt">Lo que gastaste</label>
+        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
+        <div class="btns">
+          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
+          <button class="primary" id="entender" type="button">Entender</button>
+        </div>
+        <div id="revision" hidden>
+          <ul class="rev" id="revLista"></ul>
+          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
+        </div>
+        <p class="msg" id="vozMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Anotar a mano</h2>
+        <form id="rapido" novalidate>
+          <div class="two">
+            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+          </div>
+          <label id="catLbl">Categoría</label>
+          <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
+          <label for="nota">Nota (opcional)</label>
+          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
+          <div class="btns"><button class="primary" type="submit">Guardar gasto</button></div>
+          <p class="msg" id="rapMsg"></p>
+        </form>
+      </section>
+    </div>
+
+    <div>
+      <section>
+        <h2>Por categoría</h2>
+        <div id="cats"></div>
+      </section>
+      <section style="margin-top:24px">
+        <h2>Últimos movimientos</h2>
+        <ul class="list" id="lista"></ul>
+        <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+      </section>
+    </div>
+  </div>
+  </div>
+
+  <div id="vistaHist" role="tabpanel" aria-labelledby="tabHist" hidden>
+    <div class="periodo" role="group" aria-label="Período">
+      <button type="button" data-periodo="6" aria-pressed="true">6 meses</button>
+      <button type="button" data-periodo="12" aria-pressed="false">12 meses</button>
+      <button type="button" data-periodo="todo" aria-pressed="false">Todo</button>
+    </div>
+    <section class="hero" aria-live="polite">
+      <p class="lbl" id="hLbl">…</p>
+      <p class="big" id="hNum">…</p>
+      <p class="pace" id="hSub"></p>
+      <p class="pace" id="hAhorro" hidden></p>
+    </section>
+    <div class="cols">
+      <section class="card viz">
+        <h2>Entró, salió y quedó, por mes</h2>
+        <div class="graf" id="hGraf"></div>
+        <p class="hint" id="hNota" style="margin:10px 0 0"></p>
+      </section>
+      <section>
+        <h2>Mes a mes</h2>
+        <ul class="meses" id="hLista"></ul>
+      </section>
+    </div>
+  </div>
+
+  <footer class="estado" id="estado">
+    <p>Prueba desechable de la app. Lo marcado «ejemplo» es de muestra.</p>
+    <p id="eDb">Datos guardados: conectando…</p>
+    <p id="eClaude">Claude entiende lo que dices: aún sin probar.</p>
+    <p id="eDict">Dictado propio de la página: buscando…</p>
+  </footer>
+</div>
+<dialog class="conf" id="conf" aria-labelledby="confTit">
+  <form method="dialog">
+    <h3 id="confTit"></h3>
+    <p id="confTxt"></p>
+    <div class="det" id="confDet"></div>
+    <div class="btns">
+      <button class="ghost" value="no" id="confNo" autofocus>Cancelar</button>
+      <button class="peligro" value="si" id="confSi">Sí, borrar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="conf hoja" id="detalle" aria-labelledby="dTit">
+  <form method="dialog">
+    <h3 id="dTit"></h3>
+    <p id="dEstado"></p>
+    <div class="dnums" id="dNums"></div>
+    <p class="hint" id="dSinPres" hidden>Ese mes aún no tenías presupuesto: ves solo lo que gastaste.</p>
+    <div id="dCats"></div>
+    <div class="btns">
+      <button class="primary" type="button" id="dConfirmar" hidden>Ya anoté todo este mes</button>
+      <button class="ghost" value="cerrar" id="dCerrar">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
+
+<script src="logica/calculos.js"></script>
+<script src="ui/base.js"></script>
+<script src="ui/datos.js"></script>
+<script src="ui/historial.js"></script>
+<script src="ui/mes.js"></script>
+<script src="ui/app.js"></script>
+</body>
+</html>
