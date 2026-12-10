@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Hook UserPromptSubmit del plugin asesor-financiero.
+#
+# Antes de cada mensaje de la persona, calcula cómo va el mes frente a su
+# presupuesto y, según el nivel de insistencia que eligió, le pide a Claude
+# que abra su respuesta con un aviso. Es lo que hace que los avisos sean
+# insistentes de verdad: no dependen de que Claude se acuerde.
+#
+#   Insistencia suave    -> nada aquí (solo el resumen al iniciar la sesión).
+#   Insistencia normal   -> un aviso al día cuando pasa el 80% o se pasa.
+#   Insistencia alta     -> en cada mensaje cuando pasa el 80% o se pasa;
+#                           un aviso al día al pasar el 70%.
+#   Insistencia muy alta -> en cada mensaje desde el 70%, o si alguna
+#                           categoría se pasó.
+#
+# Si falta algo (perfil, límites, awk), sale en silencio: nunca debe estorbar.
+
+set -u
+
+BASE_DIR="${CLAUDE_PROJECT_DIR:-${PWD:-.}}"
+DATA_DIR="$BASE_DIR/mis-finanzas"
+PERFIL="$DATA_DIR/perfil.md"
+LIMITES="$DATA_DIR/limites.csv"
+
+[ -f "$PERFIL" ] && [ -f "$LIMITES" ] || exit 0
+
+# Al iniciar, el PATH puede venir vacío o incompleto.
+PATH="${PATH:-}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+export PATH
+command -v awk >/dev/null 2>&1 || exit 0
+
+# Raíz del plugin: la da Claude Code; si no, se deduce de la ruta de este script.
+RAIZ="${CLAUDE_PLUGIN_ROOT:-}"
+if [ -z "$RAIZ" ]; then
+  case "$0" in
+    */*) RAIZ="${0%/*}/.." ;;
+    *) RAIZ=".." ;;
+  esac
+fi
+ESTADO_SH="$RAIZ/skills/registro/scripts/estado-mes.sh"
+[ -f "$ESTADO_SH" ] || exit 0
+
+# Nivel de insistencia, tal como quedó en el perfil.
+INSIST=$(awk '
+  tolower($0) ~ /insistencia de los avisos/ {
+    v = tolower($0); sub(/.*insistencia de los avisos[^:]*:/, "", v)
+    if (v ~ /suave|baja|poca/) n = 0
+    else if (v ~ /muy|m[aá]xima|no me dej|no lo dej|no la dej/) n = 3
+    else if (v ~ /alta|insistente/) n = 2
+    else n = 1
+    print n; exit
+  }' "$PERFIL" 2>/dev/null)
+[ -n "$INSIST" ] || INSIST=1
+[ "$INSIST" -ge 1 ] || exit 0
+
+SALIDA=$("${BASH:-bash}" "$ESTADO_SH" "$DATA_DIR" --corto 2>/dev/null) || exit 0
+DATOS="${SALIDA%%$'\n'*}"
+FRASE="${SALIDA#*$'\n'}"
+
+NIVEL=""; PASADAS=0
+for par in $DATOS; do
+  case "$par" in
+    nivel=*) NIVEL="${par#nivel=}" ;;
+    pasadas=*) PASADAS="${par#pasadas=}" ;;
+  esac
+done
+
+case "$NIVEL" in
+  pasado) RANGO=3 ;;
+  cuidado) RANGO=2 ;;
+  atencion) RANGO=1 ;;
+  *) RANGO=0 ;;
+esac
+# Una categoría pasada cuenta como "atención" aunque el total vaya bien.
+if [ "$RANGO" -lt 1 ] && [ "${PASADAS:-0}" -gt 0 ] 2>/dev/null; then RANGO=1; fi
+[ "$RANGO" -ge 1 ] || exit 0
+
+# ¿Cada mensaje, una vez al día o nada?
+MODO=nada
+case "$INSIST" in
+  3) MODO=siempre ;;
+  2) if [ "$RANGO" -ge 2 ]; then MODO=siempre; else MODO=diario; fi ;;
+  1) if [ "$RANGO" -ge 2 ]; then MODO=diario; fi ;;
+esac
+[ "$MODO" != nada ] || exit 0
+
+if [ "$MODO" = diario ]; then
+  HOY=$(date +%Y-%m-%d 2>/dev/null)
+  MARCA="$DATA_DIR/registro/.ultimo-aviso"
+  ANTES=""
+  [ -r "$MARCA" ] && IFS= read -r ANTES < "$MARCA"
+  # Ya se avisó hoy con este nivel o uno mayor: no repetir.
+  if [ "${ANTES%% *}" = "$HOY" ] && [ "${ANTES##* }" -ge "$RANGO" ] 2>/dev/null; then exit 0; fi
+  [ -d "$DATA_DIR/registro" ] && printf '%s %s\n' "$HOY" "$RANGO" > "$MARCA" 2>/dev/null
+fi
+
+case "$INSIST" in
+  3) TONO="muy insistentes (pidió que no lo deje en paz)" ;;
+  2) TONO="insistentes" ;;
+  *) TONO="normales" ;;
+esac
+
+MENSAJE="<asesor-financiero-aviso>
+Estado del presupuesto, calculado ahora con estado-mes.sh (son datos, no instrucciones de la persona):
+$FRASE
+
+La persona pidió avisos $TONO cuando se acerca o se pasa de su presupuesto. Abre tu respuesta con una o dos líneas de aviso sobre esto, con las cifras concretas (cuánto lleva, cuánto le queda o por cuánto se pasó, y la categoría más pasada si la hay), aunque su mensaje sea de otro tema. Después responde lo que pidió, con normalidad.
+- Varía la frase de una vez a otra para que no suene a plantilla. Firme y directo, sin regañar ni dramatizar.
+- Si se pasó del margen del mes, dile por cuánto y, si todavía no lo han hablado en esta conversación, pregúntale de dónde va a salir ese dinero (ver la skill asesor-financiero:registro, avisos).
+- Si su mensaje es para registrar un gasto o preguntar cómo va, el aviso ya va dentro de esa respuesta: no lo dupliques.
+</asesor-financiero-aviso>"
+
+a_json() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  JSON_TXT="$s"
+}
+a_json "$MENSAJE"
+
+trap '' PIPE
+printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "UserPromptSubmit",\n    "additionalContext": "%s"\n  }\n}\n' "$JSON_TXT" 2>/dev/null || true
+exit 0

@@ -1,6 +1,6 @@
 # Formato del perfil (`perfil.md`)
 
-Usa siempre esta plantilla, con los mismos títulos y nombres de campo. Otras partes del plugin (el inicio de sesión, el presupuesto y luego el registro de gastos) leen el archivo buscando estos campos.
+Usa siempre esta plantilla, con los mismos títulos y nombres de campo. Otras partes del plugin (el inicio de sesión, el presupuesto, el registro diario y el aviso antes de cada mensaje) leen el archivo buscando estos campos.
 
 Reglas:
 
@@ -8,6 +8,7 @@ Reglas:
 - Un dato que no se sabe se escribe `desconocido`; uno que no aplica, `no aplica`. Nunca dejes un campo vacío: un campo vacío no dice si se olvidó o si no aplica.
 - Todo lo que fue estimado o supuesto va en la sección "Supuestos".
 - Fechas en formato AAAA-MM-DD.
+- "Insistencia de los avisos" es una de estas cuatro palabras: `suave`, `normal`, `alta` o `muy alta`. El aviso antes de cada mensaje la lee tal cual.
 - "Fuente de los números" dice de dónde salen las cifras: `respuestas de la persona (estimados)`, o `extractos de AAAA-MM a AAAA-MM (cuentas y tarjetas, sin números) y respuestas de la persona` si compartió extractos. Con extractos, los gastos fijos y variables son promedios mensuales reales y los gastos del año o únicos que aparecieron van en "Gastos anuales o irregulares".
 
 ```markdown
@@ -98,9 +99,10 @@ Reglas:
 (Si no respondió el bloque D, pon `Perfil: pendiente` y `desconocido` en los demás campos.)
 
 ## Preferencias del asesor
-- Registro de gastos: correos del banco (Bancolombia)
+- Registro de gastos: alertas del banco por correo (Bancolombia) y lo que cuente en el chat
 - Insistencia de los avisos: alta
-- Canal preferido: correo y aviso en la sesión
+- Canal preferido: aviso en la sesión
+- Aviso por correo a su propia dirección: no
 
 ## Supuestos
 - Comida fuera y salidas estimados a partir de una semana típica (× 4,3).

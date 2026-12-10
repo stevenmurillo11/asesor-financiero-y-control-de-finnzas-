@@ -1,5 +1,5 @@
 {
-  "description": "Al iniciar cada sesión revisa si la persona ya tiene perfil financiero: si no lo tiene, pide arrancar el cuestionario de bienvenida; si lo tiene, carga su perfil y su presupuesto.",
+  "description": "Al iniciar cada sesión revisa si la persona ya tiene perfil financiero (si no, arranca el cuestionario; si sí, carga su perfil, su presupuesto y cómo va el mes). Antes de cada mensaje, si va cerca o por encima de su presupuesto, recuerda avisarle según la insistencia que eligió.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,19 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
             "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+            "shell": "bash",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" recordatorio",
+            "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" recordatorio",
             "shell": "bash",
             "async": false
           }

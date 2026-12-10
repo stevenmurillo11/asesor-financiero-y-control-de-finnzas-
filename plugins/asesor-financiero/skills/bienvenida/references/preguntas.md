@@ -139,9 +139,10 @@ Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierr
 ### 11. Cómo quieres usar el asesor
 
 - **Buscas:** cómo van a llegar sus gastos al registro diario y cómo quiere los avisos. Lo usará la parte de seguimiento.
-- **Pregunta:** "Dos últimas cosas prácticas. ¿Tu banco te manda un correo o una notificación por cada compra? ¿O prefieres anotar tus gastos tú, o subir el extracto del mes? Y cuando te estés pasando del presupuesto, ¿qué tan insistente quieres que sea: un aviso suave, o que no te deje en paz?"
-- **Anota:** método de registro (y banco, si son correos), nivel de insistencia de los avisos y canal preferido.
-- **Al responder, no prometas lo que aún no existe:** esta versión todavía no lee correos ni notificaciones del banco, y tampoco manda avisos por su cuenta. Di que la preferencia quedó guardada para cuando el seguimiento diario esté listo, y que mientras tanto puede anotar sus gastos en el chat o subir el extracto del mes. Si la persona cree que ya está funcionando, se va a confiar y no va a revisar sus gastos.
+- **Pregunta:** "Dos últimas cosas prácticas. ¿Cómo quieres llevar tus gastos del día a día: que lea las alertas que tu banco te manda al correo por cada compra, contármelos tú en el chat, o subir el extracto cada mes? Y cuando te estés pasando del presupuesto, ¿qué tan insistente quieres que sea: un aviso suave, normal, insistente, o que no te deje en paz?"
+- **Ramas:** si elige el correo, pregúntale a qué correo le llegan las alertas y de qué bancos o tarjetas. Si solo le llegan como notificaciones del celular, explícale que puede compartir capturas de esas notificaciones o contar los gastos en el chat.
+- **Anota:** método de registro (y bancos, si son correos), insistencia de los avisos (suave, normal, alta o muy alta) y canal preferido.
+- **Al responder, sé exacto sobre lo que hace:** el asesor lee las alertas cuando abre una sesión, cuando se lo pide o en la revisión diaria programada; no vigila la cuenta todo el tiempo. La configuración se hace al final, después del presupuesto (paso 6 de la skill).
 
 **→ Guarda el borrador (Pregunta siguiente: D o resumen).**
 

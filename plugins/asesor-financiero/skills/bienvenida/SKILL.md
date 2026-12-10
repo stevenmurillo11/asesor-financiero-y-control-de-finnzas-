@@ -86,9 +86,21 @@ Escribe `perfil.md` en la carpeta de datos usando exactamente el formato de [ref
 
 Sigue la skill `asesor-financiero:presupuesto` para armar el presupuesto con el perfil recién guardado. Es la recompensa por haber contestado todo, así que va en la misma sesión, sin pedir permiso para hacerlo.
 
-### 6. Cierre
+### 6. Activar el seguimiento diario
 
-En dos o tres líneas: qué quedó guardado y dónde, y cómo actualizarlo ("si cambia tu sueldo o tus gastos, dime 'actualiza mi perfil'"). Cuéntale también lo que viene: el registro de gastos día a día con avisos cuando se acerque al límite.
+Con el presupuesto guardado (y su `limites.csv`), activa el registro diario con la skill `asesor-financiero:registro`, según el método que eligió en la pregunta 11:
+
+- **Alertas del banco por correo:** haz la configuración de la skill (encontrar sus alertas, confirmar qué cuentas cubren y hacer la primera sincronización del mes). Si no tiene conector de correo o no aparecen alertas, dile por qué en una línea y que mientras tanto puede contar sus gastos en el chat o compartir capturas.
+- **Contarlos en el chat:** dale un ejemplo de cómo hacerlo ("gasté 45.000 en mercado") y dile que después de cada gasto le vas a decir cuánto le queda.
+- **Subir el extracto cada mes:** dile que al cierre de cada mes le pedirás el extracto, y que entre tanto puede contar en el chat los gastos grandes para no perder el control.
+
+Ofrece también, una sola vez, la revisión diaria programada (sección 5 de la skill `registro`). Si eligió avisos insistentes y el método es por correo, pregúntale si quiere recibir los avisos también en su propio correo, y anota la respuesta en el perfil ("Aviso por correo a su propia dirección: sí/no").
+
+Sé honesto sobre el tiempo real: el asesor revisa cuando abre una sesión, cuando cuenta un gasto o cuando corre la revisión programada. No vigila la cuenta todo el tiempo.
+
+### 7. Cierre
+
+En dos o tres líneas: qué quedó guardado y dónde, cómo actualizarlo ("si cambia tu sueldo o tus gastos, dime 'actualiza mi perfil'") y cómo preguntar en cualquier momento ("¿cómo voy?").
 
 ## Actualizar un perfil existente
 

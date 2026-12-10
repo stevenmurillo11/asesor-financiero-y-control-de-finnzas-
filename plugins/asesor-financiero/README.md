@@ -13,18 +13,24 @@ Con eso guarda un perfil y le entrega su presupuesto del mes:
 - cuánto puede gastar en el mes, cuánto le queda para el día a día y el límite de cada categoría;
 - cuánto ahorrar o invertir cada mes y en qué orden: fondo de emergencia, deudas caras, metas y fondos indexados.
 
-En las sesiones siguientes no repite el cuestionario: carga el perfil y el presupuesto y, si el perfil tiene más de 90 días, ofrece actualizarlo.
+Después lleva el **seguimiento diario**: registra lo que gasta (leyendo las alertas que el banco manda al correo, con lo que la persona cuente en el chat o con capturas de las notificaciones) y le dice en cualquier momento cuánto lleva gastado en el mes y cuánto le queda, por semana y por categoría. Cuando se acerca al límite o se pasa, le avisa con la insistencia que ella eligió, desde un aviso suave hasta "no me dejes en paz".
 
-## Qué incluye (versión 0.2)
+En las sesiones siguientes no repite el cuestionario: carga el perfil, el presupuesto y cómo va el mes. Si el perfil tiene más de 90 días, ofrece actualizarlo.
+
+## Qué incluye (versión 0.3)
 
 | Pieza | Qué hace |
 |---|---|
-| Aviso de inicio de sesión | Revisa si la persona es nueva, si dejó el cuestionario a medias o si ya tiene perfil, y se lo dice a Claude para que actúe en consecuencia. |
+| Aviso de inicio de sesión | Revisa si la persona es nueva, si dejó el cuestionario a medias o si ya tiene perfil, y se lo dice a Claude para que actúe en consecuencia. Si ya tiene perfil, le pasa también cómo va el mes. |
+| Aviso antes de cada mensaje | Si la persona va cerca o por encima de su presupuesto, le pide a Claude que abra su respuesta con un aviso, tantas veces como indique la insistencia que eligió. |
 | Skill `bienvenida` | Ofrece los dos caminos, conduce las preguntas una a la vez, adapta los términos al país, guarda el avance y escribe el perfil. También sirve para actualizarlo. |
 | Skill `extractos` | Lee los extractos, anota cada movimiento en `movimientos.csv`, los suma con una calculadora incluida (un script de `bash` y `awk`) y guarda el resumen por mes y por categoría. También sirve después, con extractos nuevos. |
 | Skill `presupuesto` | Calcula el reparto, los límites y el plan de ahorro e inversión, y los guarda. |
+| Skill `registro` | El seguimiento diario: anota gastos e ingresos (alertas del banco por correo, chat o capturas), calcula cuánto lleva y cuánto le queda con una calculadora incluida, da los avisos, ofrece una revisión diaria programada y cierra cada mes, cuadrándolo con el extracto. |
 
-Por venir: registro de gastos del día a día (con los correos del banco o anotándolos a mano), avisos insistentes al pasarse del presupuesto y seguimiento de la inversión.
+**Sobre el "tiempo real":** el asesor no vigila la cuenta todo el tiempo. Actualiza el registro cuando la persona abre una sesión, cuando cuenta un gasto o comparte una captura, y en la revisión diaria si la programa. Para leer las alertas del banco hace falta que el banco las mande al correo y que ese correo esté conectado a Claude (Gmail, Outlook u otro conector).
+
+Por venir: seguimiento de la inversión.
 
 ## Instalación
 
@@ -46,7 +52,7 @@ claude plugin install asesor-financiero@asesor-financiero --scope project
 
 **App de Claude (Cowork):** sube el archivo `asesor-financiero.plugin` desde la configuración de plugins de la app.
 
-**Requisitos:** el aviso de inicio de sesión usa `bash`, que ya viene en macOS y Linux. En Windows lo da Git for Windows, que Claude Code ya necesita. Sin `bash`, las skills siguen funcionando: la persona solo tiene que escribir "empecemos el cuestionario".
+**Requisitos:** los avisos y las calculadoras usan `bash` y `awk`, que ya vienen en macOS y Linux. En Windows los da Git for Windows, que Claude Code ya necesita. Sin ellos, las skills siguen funcionando: la persona solo tiene que escribir "empecemos el cuestionario" o "¿cómo voy?", y las cuentas se hacen sin la calculadora. Para leer las alertas del banco, un conector de correo.
 
 ## Dónde quedan los datos
 
@@ -58,12 +64,14 @@ Todo se guarda **en el computador de la persona**, en la carpeta `mis-finanzas/`
 - `extractos/`: los extractos que comparta, si los guarda ahí. Puede borrarlos después del análisis.
 - `movimientos.csv`: cada movimiento de los extractos, clasificado. Se abre con Excel.
 - `resumen-extractos.md`: cuánto entró y salió cada mes, por categoría.
+- `limites.csv`: los límites del presupuesto, para el seguimiento diario.
+- `registro/`: un archivo por mes con lo que gastó y recibió (se abre con Excel), cuándo se leyeron las alertas del banco por última vez y el cierre de cada mes.
 
 Lo ideal es tener una carpeta dedicada (por ejemplo, "Mis finanzas") y abrir siempre ahí las sesiones del asesor. Para empezar de cero basta con borrar la carpeta `mis-finanzas/`.
 
 ¿Por qué ahí y no en la carpeta interna de datos del plugin? Porque Claude Code trata todo lo que está dentro de `~/.claude` como sensible y pediría permiso con una advertencia cada vez que se guarda el perfil.
 
-El plugin nunca pide contraseñas ni claves, y no guarda números de cuenta o tarjeta, documentos ni direcciones aunque aparezcan en los extractos.
+El plugin nunca pide contraseñas ni claves, y no guarda números de cuenta o tarjeta, documentos ni direcciones aunque aparezcan en los extractos o en los correos. Del correo solo lee las alertas del banco y guarda una fila por movimiento, no el texto del mensaje. Nunca hace pagos ni transferencias.
 
 ## Aviso
 

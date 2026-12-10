@@ -77,8 +77,8 @@ Escríbelo en la carpeta de datos con este formato. El inicio de sesión lo carg
 - Próximo: prima de junio, $ 1.600.000 → $ 800.000 / $ 320.000 / $ 480.000.
 
 ## Avisos
-- Aviso suave al llegar al 80% de una categoría o del margen del mes.
-- Alerta al pasar el 100%.
+- Insistencia: normal (la que eligió en el cuestionario).
+- Aviso al pasar el 70% y el 80% del margen del mes, alerta al pasar el 100%, y aviso cuando una categoría se pase de su límite. Cuándo y cuántas veces, según la insistencia: skill registro.
 
 ## Plan de ajuste
 (Solo si la situación es apretada o hay déficit. Si no, escribe "No hace falta".)
@@ -90,6 +90,34 @@ Escríbelo en la carpeta de datos con este formato. El inicio de sesión lo carg
 ```
 
 Si ya existía un `presupuesto.md`, sobrescríbelo. Si el ingreso base, la situación o la etapa cambiaron, dilo en una línea al presentar el nuevo.
+
+### Guardar `limites.csv`
+
+Con los mismos números, escribe también `limites.csv` en la carpeta de datos. Es lo que lee el registro diario para decir cuánto le queda y cuándo avisar, así que cada categoría de la tabla "Límites por categoría" va en una fila, con el mismo nombre (sin aclaraciones entre paréntesis):
+
+```
+# asesor-financiero: limites v1
+# simbolo=$
+# miles=.
+# inicio=1
+# ingreso=3200000
+categoria;bloque;tipo;limite
+Arriendo;necesidad;fijo;900000
+Servicios;necesidad;fijo;120000
+Internet y celular;necesidad;fijo;90000
+Tarjeta de crédito;necesidad;cuota;250000
+Mercado;necesidad;variable;450000
+Transporte;necesidad;variable;200000
+Streaming;gusto;fijo;45000
+Comida fuera y domicilios;gusto;variable;260000
+Salidas y entretenimiento;gusto;variable;175000
+Gastos del año o únicos;apartado;anual;71000
+```
+
+- **tipo:** `fijo` para los gastos fijos (de necesidad o de gusto), `cuota` para las cuotas de deudas, `anual` para el apartado de gastos del año y `variable` para todo lo que se controla día a día.
+- **limite:** solo dígitos, sin separador de miles, con punto decimal si hace falta.
+- **Ajustes:** `simbolo` y `miles` según el país (en Colombia, `$` y `.`; en México y EE. UU., `$` y `,`; en España, `€` y `.`), `inicio` es el día en que empieza su mes financiero, e `ingreso` es el ingreso base.
+- **Comprueba:** las filas `variable` suman exactamente el margen para el día a día, y las `fijo`, `cuota` y `anual` suman lo ya comprometido.
 
 ## 4. Presentarlo en la conversación
 

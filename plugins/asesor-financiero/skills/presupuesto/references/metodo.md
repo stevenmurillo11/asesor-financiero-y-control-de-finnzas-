@@ -89,7 +89,7 @@ Las tres cifras que más va a mirar la persona:
 - **Ya comprometido** = gastos fijos + cuotas de deudas + A.
 - **Margen para el día a día** = límite del mes − ya comprometido. Es lo que controla día a día. Divide entre 4,3 para dar la cifra por semana.
 
-**Avisos** (los usará el registro de gastos): aviso suave al llegar al 80% del límite de una categoría o del margen del mes; alerta al pasar el 100%.
+**Avisos** (los da el registro diario, skill `registro`): aviso al pasar el 70% y el 80% del margen del mes, alerta al pasar el 100%, y aviso cuando una categoría se pasa de su límite. Cuántas veces se repiten depende de la insistencia que eligió la persona.
 
 ## 5. Ingresos extra y meses buenos
 
