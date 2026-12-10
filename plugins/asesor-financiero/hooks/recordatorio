@@ -50,6 +50,7 @@ a_json() {
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/\\r}"
   s="${s//$'\t'/\\t}"
+  s="${s//[[:cntrl:]]/}"      # otros caracteres de control romperían el JSON
   JSON_TXT="$s"
 }
 

@@ -44,6 +44,7 @@ Reglas:
 ## Hogar
 - Vive: comparte arriendo con su pareja, mitad y mitad
 - Dependientes: ninguno
+- Otros ingresos en el hogar: sí (la pareja trabaja)
 - Otros aportes al hogar: la pareja paga la mitad de arriendo y servicios
 
 ## Gastos fijos mensuales (su parte)

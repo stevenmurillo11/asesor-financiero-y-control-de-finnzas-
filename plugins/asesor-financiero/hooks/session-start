@@ -40,13 +40,49 @@ ESTADO_SH="$RAIZ/skills/registro/scripts/estado-mes.sh"
 CHEQUEO_SH="$RAIZ/skills/chequeo-diario/scripts/chequeo-pendiente.sh"
 
 # --- Utilidades ----------------------------------------------------------------
-# leer RUTA -> deja el contenido (máximo 20.000 caracteres) en CONTENIDO
+# leer RUTA -> deja el contenido (máximo 60.000 caracteres) en CONTENIDO
 leer() {
   CONTENIDO=""
   if [ -r "$1" ]; then
     IFS= read -r -d '' CONTENIDO < "$1" || true
   fi
-  CONTENIDO="${CONTENIDO:0:20000}"
+  CONTENIDO="${CONTENIDO:0:60000}"
+  # Que el archivo no pueda cerrar antes de tiempo las etiquetas <perfil>, <borrador>...
+  CONTENIDO="${CONTENIDO//<\//< /}"
+}
+
+# quitar_secciones TEXTO TITULO... -> deja en RECORTADO el texto sin las secciones
+# "## TITULO..." indicadas (hasta el siguiente "## "), en QUITADO esas secciones
+# y en OMITIDAS sus títulos.
+quitar_secciones() {
+  local texto="$1" linea titulo t fuera=no
+  shift
+  RECORTADO=""; QUITADO=""; OMITIDAS=""
+  while IFS= read -r linea || [ -n "$linea" ]; do
+    case "$linea" in
+      "## "*)
+        fuera=no; titulo="${linea#"## "}"
+        for t in "$@"; do
+          case "$titulo" in
+            "$t"*) fuera=si; OMITIDAS="$OMITIDAS${OMITIDAS:+, }$titulo"; break ;;
+          esac
+        done ;;
+    esac
+    if [ "$fuera" = si ]; then QUITADO="$QUITADO$linea$NL"; else RECORTADO="$RECORTADO$linea$NL"; fi
+  done <<< "$texto"
+}
+
+# cortar TEXTO MAX RUTA -> deja en CORTADO el texto con a lo sumo MAX caracteres,
+# cortado al final de una línea y con una nota de dónde está el resto.
+cortar() {
+  local nota max="$2"
+  CORTADO="$1"
+  [ "${#CORTADO}" -gt "$max" ] || return 0
+  nota="
+[… Recortado aquí para no pasarse del tamaño del inicio de sesión. El archivo completo está en $3: léelo con la herramienta de leer archivos antes de citar cifras que no estén arriba.]"
+  max=$(( max - ${#nota} )); [ "$max" -ge 1000 ] || max=1000
+  CORTADO="${CORTADO:0:$max}"
+  CORTADO="${CORTADO%$'\n'*}$nota"
 }
 
 # a_json TEXTO -> deja el texto escapado para JSON en JSON_TXT
@@ -57,18 +93,60 @@ a_json() {
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/\\r}"
   s="${s//$'\t'/\\t}"
+  s="${s//[[:cntrl:]]/}"      # otros caracteres de control romperían el JSON
   JSON_TXT="$s"
 }
 
 NL=$'\n'
+# Claude Code recorta lo que un hook le pasa si pasa de unos 10.000 caracteres.
+LIMITE_CTX=9200
+
+# --- Que sus finanzas nunca se suban a git por accidente ----------------------
+# Si la carpeta de trabajo es (o llega a ser) un repositorio, mis-finanzas/ queda
+# ignorada. Solo se crea si la carpeta ya existe y no tiene .gitignore.
+if [ -d "$DATA_DIR" ] && [ ! -e "$DATA_DIR/.gitignore" ]; then
+  printf '%s\n' '# Creado por el asesor financiero: que estos archivos nunca se suban a git.' '*' \
+    > "$DATA_DIR/.gitignore" 2>/dev/null || true
+fi
+
+# --- ¿La carpeta de trabajo se sincroniza con una nube? -----------------------
+nube=""
+case "$BASE_DIR" in
+  *"Mobile Documents"*|*iCloud*) nube="iCloud" ;;
+  *OneDrive*) nube="OneDrive" ;;
+  *Dropbox*) nube="Dropbox" ;;
+  *"Google Drive"*|*GoogleDrive*|*"My Drive"*|*"Mi unidad"*) nube="Google Drive" ;;
+  */CloudStorage/*) nube="una nube" ;;
+esac
+aviso_nube=""
+if [ -n "$nube" ]; then
+  aviso_nube="
+La carpeta de trabajo parece sincronizarse con $nube. En la bienvenida, dile en una línea que sus finanzas también quedarían en esa nube y que, si prefiere que no, abra las sesiones del asesor en una carpeta que no se sincronice. Dilo una sola vez."
+fi
 
 # --- Mensaje según el caso ----------------------------------------------------
 if [ -f "$PERFIL" ]; then
+  # Al inicio van completos lo que se usa a diario; lo demás queda en los
+  # archivos, que las skills leen cuando hace falta.
+  # Las preferencias (insistencia, cómo registra, chequeo) suben al principio,
+  # para que un recorte nunca se las lleve.
   leer "$PERFIL"
-  perfil_txt="$CONTENIDO"
+  quitar_secciones "$CONTENIDO" "Preferencias del asesor"
+  preferencias="$QUITADO"
+  quitar_secciones "$RECORTADO" "Supuestos" "Historial de cambios" "Perfil de inversión"
+  cabeza="${RECORTADO%%"$NL## "*}"
+  cuerpo="${RECORTADO#"$cabeza"}"
+  perfil_txt="$cabeza$NL"
+  [ -z "$OMITIDAS" ] || perfil_txt="$perfil_txt(Secciones que no van aquí y están en perfil.md: $OMITIDAS.)$NL"
+  perfil_txt="$perfil_txt$NL$preferencias$cuerpo"
   if [ -f "$PRESUPUESTO" ]; then
     leer "$PRESUPUESTO"
-    presupuesto_txt="$CONTENIDO"
+    quitar_secciones "$CONTENIDO" "Inversión" "Ingresos extra" "Avisos" "Por qué este reparto"
+    cabeza="${RECORTADO%%"$NL## "*}"
+    cuerpo="${RECORTADO#"$cabeza"}"
+    presupuesto_txt="$cabeza$NL"
+    [ -z "$OMITIDAS" ] || presupuesto_txt="$presupuesto_txt(Secciones que no van aquí y están en presupuesto.md: $OMITIDAS.)$NL"
+    presupuesto_txt="$presupuesto_txt$cuerpo"
   else
     presupuesto_txt="(Todavía no hay presupuesto guardado.)"
   fi
@@ -147,6 +225,7 @@ $como
     fi
   fi
 
+  for intento in 1 2; do
   mensaje="<asesor-financiero>
 El plugin asesor-financiero está instalado y esta persona YA completó el cuestionario de bienvenida. No lo repitas.
 
@@ -174,10 +253,26 @@ Cómo actuar en esta sesión:
 - Si no hay presupuesto guardado, ofrece armarlo (skill asesor-financiero:presupuesto).
 - Si la persona viene a otra cosa, atiéndela con normalidad y no fuerces el tema financiero.
 </asesor-financiero>"
+    # Si se pasa del tamaño, se recorta primero el presupuesto y después el
+    # perfil (cada uno conserva al menos 1.500 caracteres) y se arma de nuevo.
+    exceso=$(( ${#mensaje} - LIMITE_CTX ))
+    [ "$intento" = 1 ] && [ "$exceso" -gt 0 ] || break
+    quita=$(( ${#presupuesto_txt} - 1500 )); [ "$quita" -gt 0 ] || quita=0
+    [ "$quita" -le "$exceso" ] || quita=$exceso
+    if [ "$quita" -gt 0 ]; then
+      cortar "$presupuesto_txt" $(( ${#presupuesto_txt} - quita )) "$PRESUPUESTO"; presupuesto_txt="$CORTADO"
+      exceso=$(( ${#mensaje} - LIMITE_CTX - quita ))
+    fi
+    if [ "$exceso" -gt 0 ]; then
+      n=$(( ${#perfil_txt} - exceso )); [ "$n" -ge 1500 ] || n=1500
+      cortar "$perfil_txt" "$n" "$PERFIL"; perfil_txt="$CORTADO"
+    fi
+  done
 
 elif [ -f "$BORRADOR" ]; then
   leer "$BORRADOR"
-  borrador_txt="$CONTENIDO"
+  cortar "$CONTENIDO" 6000 "$BORRADOR"
+  borrador_txt="$CORTADO"
 
   mensaje="<asesor-financiero>
 El plugin asesor-financiero está instalado. Esta persona empezó el cuestionario de bienvenida y lo dejó a medias.
@@ -200,7 +295,7 @@ El plugin asesor-financiero está instalado y esta persona todavía no tiene per
 Antes que cualquier otra cosa, aunque su primer mensaje sea solo \"hola\": dale la bienvenida y arranca el cuestionario de bienvenida con la skill asesor-financiero:bienvenida.
 Si pide expresamente otra cosa, atiéndela primero y luego ofrece el cuestionario. Si dice que ahora no, respétalo y dile que puede empezar cuando quiera escribiendo \"empecemos el cuestionario\".
 
-Carpeta de datos (aquí se guardan el perfil y el presupuesto): $DATA_DIR
+Carpeta de datos (aquí se guardan el perfil y el presupuesto): $DATA_DIR$aviso_nube
 </asesor-financiero>"
 fi
 

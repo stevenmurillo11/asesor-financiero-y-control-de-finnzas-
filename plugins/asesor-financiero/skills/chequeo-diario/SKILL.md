@@ -1,7 +1,9 @@
 ---
 name: chequeo-diario
 description: El chequeo diario del asesor financiero. Una vez al día, a la hora que la persona eligió (por ejemplo, a las 9 de la noche de su ciudad), le pregunta qué gastó ese día y si le entró dinero, lo anota en su registro y le dice cómo va con su presupuesto. Lleva la cuenta de todos los días que faltan por registrar y se los sigue pidiendo hasta completarlos. También lo configura, lo programa, le cambia la hora o lo pausa. Úsala cuando llegue el mensaje programado "Chequeo diario del asesor financiero", cuando el inicio de sesión o un bloque <asesor-financiero-chequeo> diga que faltan días por registrar, cuando la persona pida que le preguntes cada día o cada noche por sus gastos o sus ingresos ("pregúntame todas las noches qué gasté", "recuérdame a las 9 anotar mis gastos", "hagamos el chequeo", "¿qué gasté hoy?"), o quiera cambiar la hora o los días, pausar o quitar ese recordatorio.
-allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/chequeo-pendiente.sh *)
+allowed-tools:
+  - Bash(bash "${CLAUDE_SKILL_DIR}/scripts/chequeo-pendiente.sh" *)
+  - Bash(bash ${CLAUDE_SKILL_DIR}/scripts/chequeo-pendiente.sh *)
 ---
 
 # Chequeo diario: ¿qué gastaste hoy y te entró dinero?
@@ -35,7 +37,7 @@ Anotar y decir cómo va es trabajo de la skill `asesor-financiero:registro`: el 
 - 2026-12-09: 2 gastos ($30.00), sin ingresos.
 - 2026-12-10: nada que anotar.
 - 2026-12-11: sueldo $2,639.53 y 1 gasto ($12.50).
-- 2026-12-12 a 2026-12-18: cubierto con capturas de Chase y Amex, y $60 de efectivo en la semana.
+- 2026-12-12 a 2026-12-18: cubierto con capturas de Banco Andino y la tarjeta Cóndor, y $150.000 de efectivo en la semana.
 - 2026-12-19: pendiente: no lo recordaba; falta la captura de la tarjeta.
 ```
 
@@ -45,16 +47,16 @@ Anotar y decir cómo va es trabajo de la skill `asesor-financiero:registro`: el 
 **¿Cuántos faltan?** El inicio de sesión ya te lo dice en la línea "Chequeo diario": la fecha y la hora de la persona, cuántos días faltan y cuáles. Si no tienes esa línea, corre:
 
 ```
-bash ${CLAUDE_SKILL_DIR}/scripts/chequeo-pendiente.sh CARPETA_DE_DATOS
+bash "${CLAUDE_SKILL_DIR}/scripts/chequeo-pendiente.sh" "CARPETA_DE_DATOS"
 ```
 
-Solo lee archivos. Imprime los datos en una línea (`faltan=` con el número de días, `dias=` con las fechas o rangos, `hoy_falta=`, `esperan_datos=` con los marcados `pendiente:`, `hoy=`, `hora=`, `zona=`) y una frase en español. Hoy cuenta solo si ya pasó la hora del chequeo. Para leer y escribir los archivos usa las herramientas de archivos, no comandos de terminal.
+Solo lee archivos. Imprime los datos en una línea (`faltan=` con el número de días, `dias=` con las fechas o rangos, `hoy_falta=`, `esperan_datos=` con los marcados `pendiente:`, `hoy=`, `hora=`, `zona=`) y una frase en español. Hoy cuenta solo si ya pasó la hora del chequeo. El plugin la aprueba sola si la escribes tal cual, con las rutas entre comillas y sin nada antes ni después. Para leer y escribir los archivos usa las herramientas de archivos, no comandos de terminal.
 
 ## 2. Configurarlo
 
 Cuando la persona lo pide, o cuando lo acepta al final del cuestionario (skill `bienvenida`, paso 6).
 
-1. **Confirma en un solo mensaje** lo que falte: la hora (si no la dijo, propón las 9 de la noche), la ciudad (dedúcela del perfil y confírmala: "a las 9 de la noche, hora de Las Vegas") y los días (todos, salvo que diga otra cosa). Si ya lo dijo todo, no preguntes nada: confírmalo al final.
+1. **Confirma en un solo mensaje** lo que falte: la hora (si no la dijo, propón las 9 de la noche), la ciudad (dedúcela del perfil y confírmala: "a las 9 de la noche, hora de Bogotá") y los días (todos, salvo que diga otra cosa). Si ya lo dijo todo, no preguntes nada: confírmalo al final.
 2. **Guarda la línea** en el perfil (y una línea en su "Historial de cambios"). Crea `registro/chequeos.md` con el encabezado y `desde=` con la fecha de hoy en su zona. Si ya existe, conserva sus líneas.
 3. **Prográmalo**, según lo que tenga tu entorno:
    - **Una herramienta de tareas programadas que siguen corriendo aunque se cierre la conversación** (como las tareas programadas de la app de escritorio): crea una diaria a esa hora, en esta misma carpeta, con este texto: "Chequeo diario del asesor financiero: pregúntame qué gasté hoy y si me entró dinero, anótalo y dime cómo voy." Esas tareas suelen usar la hora del computador: si está en otra zona, convierte la hora y díselo.
@@ -110,7 +112,7 @@ Siempre con el número exacto y las fechas: "Te faltan 4 días por registrar: de
 2. **Un total aproximado de efectivo** por semana ("¿cuánto sacaste o gastaste en efectivo esas dos semanas, más o menos?"), que se anota como un gasto por semana en la categoría de efectivo o en la que diga.
 3. **Ingresos:** confirma los días de pago que cayeron en ese rango; si la sincronización o las capturas ya los muestran, no preguntes.
 
-Anota lo que llegue con las reglas de `registro` (sin duplicar lo que ya estaba) y cubre los días con una línea de rango: `- 2026-12-12 a 2026-12-18: cubierto con capturas de Chase y Amex, y $60 de efectivo en la semana.` Si llega solo una parte (las capturas de una tarjeta y no de la otra), anótala, pero **no** cubras esos días todavía: dile qué falta y cuántos días siguen abiertos.
+Anota lo que llegue con las reglas de `registro` (sin duplicar lo que ya estaba) y cubre los días con una línea de rango: `- 2026-12-12 a 2026-12-18: cubierto con capturas de Banco Andino y la tarjeta Cóndor, y $150.000 de efectivo en la semana.` Si llega solo una parte (las capturas de una tarjeta y no de la otra), anótala, pero **no** cubras esos días todavía: dile qué falta y cuántos días siguen abiertos.
 
 **Si no se acuerda** de un día y no tiene capturas, anota `- AAAA-MM-DD: pendiente: no lo recordaba; falta la captura o el extracto.` Sigue contando, pero no le vuelvas a preguntar de memoria: pídele el extracto cuando salga y, al cierre del mes, que lo cubra. Sin hacerla sentir mal: el objetivo es tener los datos, no tener razón.
 

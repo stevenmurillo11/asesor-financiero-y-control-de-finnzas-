@@ -34,7 +34,9 @@ Después abre Claude Code en esa carpeta y escribe "hola". Más opciones, inclui
 
 ## Tus datos
 
-Todo se guarda en tu computador, en la carpeta `mis-finanzas/`, en archivos que puedes abrir o borrar. El asesor nunca pide contraseñas ni claves, no guarda números de cuenta o tarjeta aunque aparezcan en los extractos o en los correos, y nunca hace pagos ni transferencias. Del correo solo lee las alertas del banco.
+Tu perfil, tu presupuesto y tu registro se guardan en tu computador, en la carpeta `mis-finanzas/`, en archivos que puedes abrir o borrar. Lo que compartes en la conversación, extractos incluidos, Claude lo procesa en la nube como cualquier mensaje, y la app guarda una copia de la conversación: por eso conviene tapar los números de cuenta antes de compartir, y borrar los extractos originales al terminar. El asesor nunca pide contraseñas ni claves, no copia números de cuenta o tarjeta a sus archivos aunque aparezcan en los extractos o en los correos, y nunca hace pagos ni transferencias. Del correo solo lee las alertas del banco.
+
+No conviene usar una carpeta que se sincronice con iCloud, OneDrive, Dropbox o Google Drive (tus finanzas quedarían también en esa nube). Si la carpeta de trabajo es un repositorio git, `mis-finanzas/` lleva su propio `.gitignore` para que nunca se suba.
 
 ## Lo que viene
 

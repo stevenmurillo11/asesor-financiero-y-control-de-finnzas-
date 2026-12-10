@@ -17,12 +17,13 @@ Después lleva el **seguimiento diario**: registra lo que gasta (leyendo las ale
 
 En las sesiones siguientes no repite el cuestionario: carga el perfil, el presupuesto y cómo va el mes. Si el perfil tiene más de 90 días, ofrece actualizarlo.
 
-## Qué incluye (versión 0.3)
+## Qué incluye (versión 0.4)
 
 | Pieza | Qué hace |
 |---|---|
 | Aviso de inicio de sesión | Revisa si la persona es nueva, si dejó el cuestionario a medias o si ya tiene perfil, y se lo dice a Claude para que actúe en consecuencia. Si ya tiene perfil, le pasa también cómo va el mes. |
 | Aviso antes de cada mensaje | Si la persona va cerca o por encima de su presupuesto, le pide a Claude que abra su respuesta con un aviso, tantas veces como indique la insistencia que eligió. Si le faltan días por registrar en el chequeo diario, le recuerda cuántos son (una vez al día, y otra cuando pasa la hora del chequeo). |
+| Permiso de las calculadoras | Antes de cada comando de terminal, revisa si es una de las tres calculadoras del plugin, escrita tal cual y sin nada encadenado (`;`, `&&`, `|`, redirecciones, sustituciones ni comodines). Si lo es, la aprueba sin preguntarle a la persona; con cualquier otro comando no hace nada y Claude Code pide permiso como siempre. Hace falta porque el permiso que da una skill solo vale en el turno en que se carga. Las calculadoras solo leen archivos. |
 | Skill `bienvenida` | Ofrece los dos caminos, conduce las preguntas una a la vez, adapta los términos al país, guarda el avance y escribe el perfil. También sirve para actualizarlo. |
 | Skill `extractos` | Lee los extractos, anota cada movimiento en `movimientos.csv`, los suma con una calculadora incluida (un script de `bash` y `awk`) y guarda el resumen por mes y por categoría. También sirve después, con extractos nuevos. |
 | Skill `presupuesto` | Calcula el reparto, los límites y el plan de ahorro e inversión, y los guarda. |
@@ -51,26 +52,29 @@ claude plugin marketplace add imWonder11/asesor-financiero
 claude plugin install asesor-financiero@asesor-financiero --scope project
 ```
 
-`--scope project` lo instala **solo en esa carpeta**. Si lo instalas para todas las carpetas, el cuestionario aparecería en cualquier proyecto que abras. Dentro de Claude Code también funciona `/plugin marketplace add imWonder11/asesor-financiero` y luego `/plugin install asesor-financiero@asesor-financiero`.
+`--scope project` lo instala **solo en esa carpeta**. Si lo instalas para todas las carpetas, el cuestionario aparecería en cualquier proyecto que abras. Dentro de Claude Code también funciona `/plugin marketplace add imWonder11/asesor-financiero` y luego `/plugin install asesor-financiero@asesor-financiero`: cuando pregunte dónde instalarlo, elige el proyecto, no tu usuario.
 
-**App de Claude (Cowork):** sube el archivo `asesor-financiero.plugin` desde la configuración de plugins de la app.
+**App de Claude (Cowork):** sube el archivo `asesor-financiero.plugin` desde la configuración de plugins de la app. Ese archivo no está en el repositorio: se descarga de la sección *Releases* de GitHub, o se arma así: comprime en un `.zip` **el contenido** de la carpeta `plugins/asesor-financiero` (que `.claude-plugin`, `hooks` y `skills` queden en la raíz del zip, no dentro de otra carpeta) y cámbiale la extensión a `.plugin`.
 
 **Requisitos:** los avisos y las calculadoras usan `bash` y `awk`, que ya vienen en macOS y Linux. En Windows los da Git for Windows, que Claude Code ya necesita. Sin ellos, las skills siguen funcionando: la persona solo tiene que escribir "empecemos el cuestionario" o "¿cómo voy?", y las cuentas se hacen sin la calculadora. Para leer las alertas del banco, un conector de correo.
 
 ## Dónde quedan los datos
 
-Todo se guarda **en el computador de la persona**, en la carpeta `mis-finanzas/` dentro de la carpeta donde trabaja con Claude, en archivos de texto que puede abrir, revisar o borrar:
+El perfil, el presupuesto y el registro se guardan **en el computador de la persona**, en la carpeta `mis-finanzas/` dentro de la carpeta donde trabaja con Claude, en archivos de texto que puede abrir, revisar o borrar. Lo que comparte en la conversación (extractos y capturas incluidos) Claude lo procesa en la nube como cualquier mensaje, y la app guarda una copia de la conversación (Claude Code, en `~/.claude/projects/`). El asesor lo dice así en la bienvenida, sin prometer de más.
+
+Archivos de `mis-finanzas/`:
 
 - `perfil.md`: sus respuestas.
 - `perfil-borrador.md`: el avance de un cuestionario a medias.
 - `presupuesto.md`: su presupuesto vigente.
-- `extractos/`: los extractos que comparta, si los guarda ahí. Puede borrarlos después del análisis.
+- `extractos/` y `capturas/`: los originales que comparta, si los guarda ahí. Traen números de cuenta y nombres completos: el asesor le recomienda borrarlos después del análisis.
+- `.gitignore`: para que la carpeta nunca se suba a git por accidente.
 - `movimientos.csv`: cada movimiento de los extractos, clasificado. Se abre con Excel.
 - `resumen-extractos.md`: cuánto entró y salió cada mes, por categoría.
 - `limites.csv`: los límites del presupuesto, para el seguimiento diario.
 - `registro/`: un archivo por mes con lo que gastó y recibió (se abre con Excel), cuándo se leyeron las alertas del banco por última vez, los días en que se hizo el chequeo diario y el cierre de cada mes.
 
-Lo ideal es tener una carpeta dedicada (por ejemplo, "Mis finanzas") y abrir siempre ahí las sesiones del asesor. Para empezar de cero basta con borrar la carpeta `mis-finanzas/`.
+Lo ideal es tener una carpeta dedicada (por ejemplo, "Mis finanzas") que **no** se sincronice con iCloud, OneDrive, Dropbox o Google Drive, y abrir siempre ahí las sesiones del asesor. Si la carpeta de trabajo parece sincronizada, el asesor lo avisa en la bienvenida. Para empezar de cero basta con borrar la carpeta `mis-finanzas/`.
 
 ¿Por qué ahí y no en la carpeta interna de datos del plugin? Porque Claude Code trata todo lo que está dentro de `~/.claude` como sensible y pediría permiso con una advertencia cada vez que se guarda el perfil.
 

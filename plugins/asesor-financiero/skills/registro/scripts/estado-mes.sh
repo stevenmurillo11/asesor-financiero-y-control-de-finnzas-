@@ -143,10 +143,26 @@ BEGIN {
 }
 
 # --- Registro de movimientos ---
+# Si la descripción trae ";" (más campos que el encabezado), se une de nuevo.
+function campos(   i, extra, d) {
+  delete F
+  extra = NF - NCOL
+  if (extra > 0 && ("descripcion" in COL)) {
+    d = COL["descripcion"]
+    for (i = 1; i < d; i++) F[i] = $i
+    F[d] = $d
+    for (i = 1; i <= extra; i++) F[d] = F[d] "," $(d + i)
+    for (i = d + 1; i <= NCOL; i++) F[i] = $(i + extra)
+    UNIDAS++
+  } else {
+    for (i = 1; i <= NF; i++) F[i] = $i
+  }
+}
 FNR == 1 {
   sub(/\r$/, ""); sub(/^\357\273\277/, "")
   delete COL
   for (i = 1; i <= NF; i++) COL[low(trim($i))] = i
+  NCOL = NF
   OK = ("fecha" in COL) && ("monto" in COL) && ("tipo" in COL) && ("categoria" in COL)
   if (!OK) MAL[++malas] = FILENAME ": falta alguna columna (fecha, monto, tipo, categoria)"
   next
@@ -155,9 +171,10 @@ FNR == 1 {
 !OK { next }
 /^[ \t;]*$/ { next }
 {
-  fecha = trim($(COL["fecha"])); monto = trim($(COL["monto"])); gsub(/[ $]/, "", monto)
-  tipo = low(trim($(COL["tipo"]))); cat = trim($(COL["categoria"])); if (cat == "") cat = "Sin categoría"
-  ref = ("ref" in COL) ? trim($(COL["ref"])) : ""
+  campos()
+  fecha = trim(F[COL["fecha"]]); monto = trim(F[COL["monto"]]); gsub(/[ $]/, "", monto)
+  tipo = low(trim(F[COL["tipo"]])); cat = trim(F[COL["categoria"]]); if (cat == "") cat = "Sin categoría"
+  ref = ("ref" in COL) ? trim(F[COL["ref"]]) : ""
   if (fecha !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) { MAL[++malas] = FILENAME " línea " FNR ": fecha no válida (" fecha ")"; next }
   if (monto !~ /^-?[0-9]+(\.[0-9]+)?$/) { MAL[++malas] = FILENAME " línea " FNR ": monto no válido (" monto ")"; next }
   if (tipo != "gasto" && tipo != "ingreso" && tipo != "cuota" && tipo != "ahorro" && tipo != "excluido") { MAL[++malas] = FILENAME " línea " FNR ": tipo no válido (" tipo ")"; next }
@@ -278,5 +295,6 @@ END {
     for (i = 1; i <= malas; i++) printf "- %s\n", MAL[i]
     for (i = 1; i <= nlmal; i++) printf "- limites.csv: %s\n", LMAL[i]
   }
+  if (UNIDAS > 0) printf "- %d filas con \";\" dentro de la descripción: sí se sumaron, pero cambia ese \";\" por una coma.\n", UNIDAS
 }
 ' "${ARCHIVOS[@]}" /dev/null

@@ -43,10 +43,10 @@ Preséntate como su asesor financiero personal y cuenta, en pocas líneas:
 
 - Que al final le entregas su presupuesto del mes: cuánto puede gastar, cuánto ahorrar y cuánto invertir.
 - Que hay **dos caminos** para llegar ahí:
-  - **Compartir sus extractos** (estados de cuenta) de su cuenta bancaria y de sus tarjetas de crédito de los **últimos 5 meses**. Con ellos calculas sus números reales y solo le haces las preguntas que los extractos no responden, unas 6.
+  - **Compartir sus extractos** (estados de cuenta) de su cuenta bancaria y de sus tarjetas de crédito de los **últimos 5 meses**. Con ellos calculas sus números reales y solo le haces las preguntas que los extractos no responden, unas 7, y quizá le pidas aclarar algunos movimientos. Leer muchos PDF toma varios minutos y consume bastante del uso de su plan de Claude: si su banco deja descargar los movimientos en CSV o Excel, es más rápido y gasta menos.
   - **Responder 11 preguntas cortas** (entre 5 y 7 minutos), con números aproximados.
 - Recomienda los extractos en media línea: casi todo el mundo gasta más de lo que cree, y con números reales el presupuesto sí se cumple. Pero la decisión es suya, sin presión.
-- Que todo se guarda **solo en su computador**, en la carpeta `mis-finanzas`, donde puede verlo o borrarlo cuando quiera. Que nunca le vas a pedir contraseñas ni claves, y que no necesitas sus números de cuenta o tarjeta: si quiere, puede taparlos en los extractos.
+- Dónde quedan sus datos, sin prometer de más: su perfil, su presupuesto y su registro quedan en su computador, en la carpeta `mis-finanzas`, donde puede verlos o borrarlos cuando quiera. Lo que comparte en la conversación, extractos incluidos, Claude lo procesa en la nube como cualquier mensaje, y la app guarda una copia de la conversación. Por eso no necesitas sus números de cuenta o tarjeta: si quiere, puede taparlos antes de compartir. Y nunca le vas a pedir contraseñas ni claves. Nunca digas que todo queda "solo en su computador": no es cierto.
 - Que tus recomendaciones son orientación educativa y no reemplazan a un asesor financiero certificado.
 
 Termina con dos preguntas juntas, porque son rápidas: cómo quiere que la llames y qué camino prefiere.
@@ -60,7 +60,7 @@ Termina con dos preguntas juntas, porque son rápidas: cómo quiere que la llame
 5. **Haz solo las preguntas pendientes**, una a la vez. La tabla "Si la persona compartió extractos", al principio de [references/preguntas.md](references/preguntas.md), dice qué responde cada extracto y qué falta preguntar. Pregunta siempre por lo que el extracto no puede ver: con quién vive, ingresos extra de meses que no están en los extractos, gastos del año, deudas y ahorros en otros lugares, metas y preferencias. Guarda el borrador después de cada dos o tres respuestas.
 6. Ofrece el bloque D de inversión, igual que en el otro camino, y sigue con el resumen.
 
-En el perfil, los gastos fijos y variables son los **promedios reales** de los extractos (sin los gastos del año o únicos, que van a la sección de gastos anuales), y "Fuente de los números" dice de qué meses salen.
+En el perfil, los gastos fijos y variables son los **promedios reales** de los extractos, tal como los imprimió la calculadora: los mismos meses completos para todas las categorías, y sin los gastos del año o únicos (viajes incluidos), que van a la sección de gastos anuales. Si la persona corrige algo, corrige `movimientos.csv`, vuelve a correr la calculadora y toma de ahí los promedios nuevos: no los ajustes a mano. "Fuente de los números" dice de qué meses salen.
 
 ### 2b. Camino con preguntas
 
@@ -72,7 +72,7 @@ Al terminar el bloque C, ofrece el bloque D de inversión (tres preguntas más).
 
 ### Para guardar, en los dos caminos
 
-La primera vez que vayas a guardar, avísale en una línea que le pedirás permiso para escribir en su computador. Usa la herramienta de escribir archivos, que crea la carpeta si no existe, y no comandos de terminal: piden más permisos y asustan a quien no es técnico. La única excepción es la calculadora de la skill `extractos`.
+La primera vez que vayas a guardar, avísale en una línea que le pedirás permiso para escribir en su computador, y crea también `.gitignore` en la carpeta de datos con dos líneas: `# Creado por el asesor financiero: que estos archivos nunca se suban a git.` y `*`. Así, si la carpeta de trabajo es un repositorio, sus finanzas nunca se suben por accidente. Usa la herramienta de escribir archivos, que crea la carpeta si no existe, y no comandos de terminal: piden más permisos y asustan a quien no es técnico. La única excepción es la calculadora de la skill `extractos`.
 
 ### 3. Resumen y confirmación
 
@@ -80,7 +80,7 @@ Antes de guardar, muestra un resumen corto: ingreso, total de gastos fijos, tota
 
 ### 4. Guardar el perfil
 
-Escribe `perfil.md` en la carpeta de datos usando exactamente el formato de [references/formato-perfil.md](references/formato-perfil.md). Hay otras partes del plugin que leen ese archivo, y lo necesitan siempre con la misma forma. Pon la fecha de hoy en "Creado" y "Última revisión". Después borra `perfil-borrador.md` si puedes. Si no puedes, no importa: cuando existe `perfil.md`, el borrador se ignora.
+Escribe `perfil.md` en la carpeta de datos usando exactamente el formato de [references/formato-perfil.md](references/formato-perfil.md). Hay otras partes del plugin que leen ese archivo, y lo necesitan siempre con la misma forma. Pon la fecha de hoy en "Creado" y "Última revisión". No borres `perfil-borrador.md` ni ningún otro archivo con comandos de terminal: cuando existe `perfil.md`, el borrador se ignora. Si la persona quiere, puede borrarlo ella.
 
 ### 5. Entregar el presupuesto
 

@@ -1,5 +1,5 @@
 {
-  "description": "Al iniciar cada sesión revisa si la persona ya tiene perfil financiero (si no, arranca el cuestionario; si sí, carga su perfil, su presupuesto y cómo va el mes). Antes de cada mensaje, si va cerca o por encima de su presupuesto, recuerda avisarle según la insistencia que eligió.",
+  "description": "Al iniciar cada sesión revisa si la persona ya tiene perfil financiero (si no, arranca el cuestionario; si sí, carga su perfil, su presupuesto, cómo va el mes y los días que faltan por registrar). Antes de cada mensaje, si va cerca o por encima de su presupuesto o le faltan días por registrar, se lo recuerda según la insistencia que eligió. Y aprueba sin preguntar, solo, las calculadoras del plugin, que solo leen archivos.",
   "hooks": {
     "SessionStart": [
       {
@@ -22,6 +22,20 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" recordatorio",
             "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" recordatorio",
+            "shell": "bash",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" permiso-calculadora",
+            "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" permiso-calculadora",
             "shell": "bash",
             "async": false
           }

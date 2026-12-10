@@ -57,9 +57,9 @@ Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierr
 ### 4. Tu hogar
 
 - **Buscas:** si los gastos son solo suyos o compartidos, y si alguien depende de su ingreso. Cambia el tamaño del fondo de emergencia y qué parte de cada gasto le toca.
-- **Pregunta:** "¿Vives solo o compartes gastos con alguien? ¿Alguien depende de tu ingreso, como hijos o tus papás?"
+- **Pregunta:** "¿Compartes la vivienda o los gastos con alguien, o vives por tu cuenta? Si vives con alguien, ¿esa persona tiene sus propios ingresos? ¿Alguien depende de tu ingreso, como hijos o tus papás?"
 - **Ramas:** si comparte gastos, pregunta cómo se dividen (mitad y mitad, proporcional, cada uno paga ciertas cosas). De aquí en adelante, los montos que anotes son **su parte**.
-- **Anota:** con quién vive, cómo se dividen los gastos, dependientes y si alguien más aporta al hogar.
+- **Anota:** con quién vive, cómo se dividen los gastos, dependientes, si alguien más en el hogar tiene ingresos y si aporta al hogar. Si prefiere no hablar de su vivienda, no insistas: anota "no sabe" en otros ingresos del hogar (el fondo de emergencia se calcula entonces con 6 meses).
 
 **→ Guarda el borrador (Pregunta siguiente: 5).**
 
@@ -169,5 +169,5 @@ Ofrécelo así: "Con esto ya puedo armar tu presupuesto. Si quieres que también
 
 ### D3. Dónde invertiría
 
-- **Pregunta:** "¿Tienes cuenta en alguna plataforma o banco donde se pueda invertir, o estarías abierto a abrir una?"
+- **Pregunta:** "¿Tienes cuenta en alguna plataforma o banco donde se pueda invertir, o te animarías a abrir una?"
 - **Anota:** las plataformas que menciona. No recomiendes marcas: más adelante se le ayuda a evaluar la que tenga a mano.

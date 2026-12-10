@@ -89,7 +89,7 @@ Escríbelo en la carpeta de datos con este formato. El inicio de sesión lo carg
 > Orientación educativa basada en lo que contaste; no reemplaza a un asesor financiero certificado.
 ```
 
-Si ya existía un `presupuesto.md`, sobrescríbelo. Si el ingreso base, la situación o la etapa cambiaron, dilo en una línea al presentar el nuevo.
+Si la etapa es provisional (falta la tasa de un préstamo), dilo en la línea "Etapa actual", con la cifra de corte. Si hay transición de gustos (plan de ajuste), guarda la tabla mes a mes en el plan de ajuste; los límites por categoría son los del mes en curso. Si ya existía un `presupuesto.md`, sobrescríbelo. Si el ingreso base, la situación o la etapa cambiaron, dilo en una línea al presentar el nuevo.
 
 ### Guardar `limites.csv`
 

@@ -1,7 +1,9 @@
 ---
 name: registro
 description: Lleva el registro diario de gastos e ingresos del asesor financiero y dice cuánto lleva gastado la persona en el mes y cuánto le queda de su presupuesto, con avisos según la insistencia que eligió. Lee las alertas de compra que el banco manda al correo, anota gastos dichos en el chat y lee capturas de notificaciones o de la app del banco. Úsala siempre que la persona cuente un gasto o un ingreso ("gasté 45 en mercado", "pagué la luz", "me llegó el sueldo"), pregunte "¿cómo voy?", "¿cuánto me queda?" o "¿me puedo dar este gusto?", pida revisar o sincronizar los correos o notificaciones del banco, comparta capturas de movimientos, pida el cierre del mes, quiera configurar o cambiar sus avisos, o cuando el inicio de sesión diga que el seguimiento diario no está activado.
-allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh *)
+allowed-tools:
+  - Bash(bash "${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh" *)
+  - Bash(bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh *)
 ---
 
 # Registro diario: cuánto llevas y cuánto te queda
@@ -32,7 +34,7 @@ fecha;descripcion;monto;tipo;categoria;cuenta;fuente;ref
 ```
 
 - **fecha:** el día del movimiento (AAAA-MM-DD), no el día en que lo anotas. El archivo es el del mes de esa fecha.
-- **descripcion, monto, tipo:** las mismas reglas de `movimientos.csv` en la skill `extractos`: monto sin separador de miles y con punto decimal, devoluciones en negativo, y tipo `gasto`, `ingreso`, `cuota`, `ahorro` o `excluido`. Nunca guardes números de cuenta o tarjeta, ni siquiera los últimos cuatro dígitos, ni direcciones ni códigos de referencia.
+- **descripcion, monto, tipo:** las mismas reglas de `movimientos.csv` en la skill `extractos`: monto sin separador de miles y con punto decimal, devoluciones en negativo, y tipo `gasto`, `ingreso`, `cuota`, `ahorro` o `excluido`. Nunca guardes números de cuenta o tarjeta, ni siquiera los últimos cuatro dígitos, ni direcciones ni códigos de referencia. Sin punto y coma en la descripción (es el separador): si el nombre lo trae, cámbialo por una coma.
 - **categoria:** **exactamente** uno de los nombres de `limites.csv`, para que la calculadora lo cuente donde va. Si ninguno encaja, usa el nombre más claro de la lista de categorías de la skill `extractos`: la calculadora lo cuenta contra el margen del mes y lo marca "sin límite". Díselo a la persona una vez y ofrécele darle un límite, quitándolo de otra categoría de gustos.
 - **cuenta:** el nombre de la cuenta, tarjeta o "Efectivo", tal como ella la reconoce.
 - **fuente y ref:** de dónde salió (`correo`, `manual`, `captura` o `extracto`) y una marca única para no anotar dos veces lo mismo. En un correo, `correo:` seguido del id del mensaje; en lo demás, la fecha y algo que lo distinga.
@@ -84,10 +86,10 @@ La persona eligió una en el cuestionario ("Registro de gastos" en su perfil), p
 Después de registrar, y siempre que pregunte, corre la calculadora:
 
 ```
-bash ${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh CARPETA_DE_DATOS
+bash "${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh" "CARPETA_DE_DATOS"
 ```
 
-Calcula el periodo actual (según el día de inicio del mes de `limites.csv`), lo gastado contra el margen para el día a día, lo que queda por semana, el ritmo, una proyección al cierre y las categorías pasadas. Solo lee archivos. Si la calculadora no corre (no hay permiso o no hay bash), haz las mismas cuentas a mano y revísalas dos veces. No le cuentes a la persona que la calculadora no corrió, ni por qué, ni que hiciste las cuentas a mano: los permisos y las herramientas no le interesan, y le quitan confianza a una cifra que sí está bien.
+Calcula el periodo actual (según el día de inicio del mes de `limites.csv`), lo gastado contra el margen para el día a día, lo que queda por semana, el ritmo, una proyección al cierre y las categorías pasadas. Solo lee archivos, y el plugin la aprueba solo: no hace falta pedir permiso. Escríbela tal cual, con las rutas entre comillas, sin agregarle nada antes ni después (ni `cd`, ni `&&`, ni `|`): si le cambias la forma, la aprobación automática no la reconoce. Si la calculadora no corre (no hay permiso o no hay bash), haz las mismas cuentas a mano y revísalas dos veces. No le cuentes a la persona que la calculadora no corrió, ni por qué, ni que hiciste las cuentas a mano: los permisos y las herramientas no le interesan, y le quitan confianza a una cifra que sí está bien.
 
 **Al registrar un gasto,** responde en una a tres líneas: lo anotado y cuánto le queda, de esa categoría y del margen del mes (por semana si quedan más de siete días). Ejemplo: "Anotado: $85.400 en Mercado. Te quedan $364.600 de mercado y $1.120.000 del mes, unos $260.000 por semana."
 
@@ -105,7 +107,7 @@ Una vez al día, a la hora que la persona elija, el asesor le pregunta qué gast
 
 Al empezar un periodo nuevo (los primeros cinco días), si el anterior no aparece en `registro/cierres.md`, ofrece cerrarlo:
 
-1. Corre la calculadora con el último día del periodo anterior como fecha (`estado-mes.sh CARPETA AAAA-MM-DD`) y resume en cuatro líneas: margen contra gastado, categorías pasadas, ingresos recibidos y si apartó el ahorro del mes. Si no lo registró, pregúntale si lo hizo y anótalo como `ahorro`.
+1. Corre la calculadora con el último día del periodo anterior como fecha (`bash "${CLAUDE_SKILL_DIR}/scripts/estado-mes.sh" "CARPETA_DE_DATOS" AAAA-MM-DD`) y resume en cuatro líneas: margen contra gastado, categorías pasadas, ingresos recibidos y si apartó el ahorro del mes. Si no lo registró, pregúntale si lo hizo y anótalo como `ahorro`.
 2. **Si se pasó,** pregúntale de dónde sale lo que faltó, con las opciones de avisos.md, y anota la decisión.
 3. **Cuadrar con el extracto (recomendado):** pídele los extractos de ese mes y pásalos por la skill `extractos`. El extracto manda: reemplaza en el registro los movimientos de ese periodo que vinieron de correos o capturas por los del extracto, y conserva los anotados a mano que no aparezcan en él (por ejemplo, el efectivo). Dile qué diferencias encontraste. Si faltaban muchas compras de una tarjeta, probablemente esa tarjeta no manda alertas: sugiérele activarlas. Si tiene el chequeo diario y los extractos son de todas sus cuentas, cubre en `registro/chequeos.md` los días de ese periodo que faltaban (`- AAAA-MM-DD a AAAA-MM-DD: cubierto con los extractos.`).
 4. Agrega una línea a `registro/cierres.md`: `- AAAA-MM: margen $X, gastado $Y, (se pasó $Z: sale de …), cuadrado con extracto: sí/no`.

@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Hook PreToolUse (Bash) del plugin asesor-financiero.
+#
+# Aprueba sin preguntar, y solo eso, las tres calculadoras del plugin, que solo
+# leen archivos:
+#   skills/registro/scripts/estado-mes.sh
+#   skills/extractos/scripts/resumen-movimientos.sh
+#   skills/chequeo-diario/scripts/chequeo-pendiente.sh
+#
+# Hace falta porque el permiso que da una skill solo vale en el turno en que se
+# carga: después, cada cuenta le pedía permiso a la persona o no corría.
+#
+# Para cualquier otro comando no responde nada y Claude Code sigue con sus
+# permisos normales. Un comando se aprueba solo si:
+#   - es "bash RUTA args" o "RUTA args", con RUTA exactamente igual a una de las
+#     tres calculadoras dentro de la carpeta de este plugin, y
+#   - el resto no trae nada que pueda encadenar o ejecutar otro comando:
+#     ; & | ` ( ) { } [ ] < > * ? ! ni saltos de línea.
+
+set -u
+
+RAIZ="${CLAUDE_PLUGIN_ROOT:-}"
+if [ -z "$RAIZ" ]; then
+  case "$0" in */*) ;; *) exit 0 ;; esac
+  RAIZ=$(CDPATH= cd "${0%/*}/.." 2>/dev/null && pwd) || exit 0
+fi
+
+ENTRADA=""
+IFS= read -r -d '' ENTRADA || true
+[ -n "$ENTRADA" ] || exit 0
+
+# Salida rápida: este hook ve todos los comandos de Bash, y casi ninguno es una
+# calculadora. Si no aparece el nombre de una, no hay nada que revisar.
+case "$ENTRADA" in
+  *estado-mes.sh*|*resumen-movimientos.sh*|*chequeo-pendiente.sh*) ;;
+  *) exit 0 ;;
+esac
+
+# Solo la herramienta Bash.
+re_tool='"tool_name"[[:space:]]*:[[:space:]]*"Bash"'
+[[ $ENTRADA =~ $re_tool ]] || exit 0
+
+# --- Sacar el texto de "command" del JSON, sin jq -----------------------------
+resto="${ENTRADA#*\"command\"}"
+[ "$resto" != "$ENTRADA" ] || exit 0
+resto="${resto#"${resto%%[![:space:]]*}"}"   # espacios
+[ "${resto:0:1}" = ":" ] || exit 0
+resto="${resto:1}"
+resto="${resto#"${resto%%[![:space:]]*}"}"
+[ "${resto:0:1}" = '"' ] || exit 0
+resto="${resto:1}"
+# Una llamada a la calculadora es corta; un comando largo no se aprueba.
+[ "${#resto}" -le 1500 ] || resto="${resto:0:1500}"
+
+CMD=""
+i=0; n=${#resto}; cerrado=no
+while [ "$i" -lt "$n" ]; do
+  c="${resto:i:1}"
+  if [ "$c" = '"' ]; then cerrado=si; break; fi
+  if [ "$c" = '\' ]; then
+    i=$((i + 1)); e="${resto:i:1}"
+    case "$e" in
+      '"') CMD="$CMD\"" ;;
+      '\') CMD="$CMD\\" ;;
+      '/') CMD="$CMD/" ;;
+      *) exit 0 ;;          # \n, \t, \u... : no se aprueba
+    esac
+  else
+    CMD="$CMD$c"
+  fi
+  i=$((i + 1))
+done
+[ "$cerrado" = si ] || exit 0
+
+# --- Revisar el comando --------------------------------------------------------
+case "$CMD" in
+  *[\;\&\|\`\(\)\{\}\[\]\<\>\*\?\!]*) exit 0 ;;
+esac
+case "$CMD" in *$'\n'*|*$'\r'*|*$'\t'*) exit 0 ;; esac
+
+c="${CMD#"${CMD%%[![:space:]]*}"}"
+case "$c" in
+  "bash "*) c="${c#bash }"; c="${c#"${c%%[![:space:]]*}"}" ;;
+esac
+
+# La ruta del script: entre comillas dobles, simples o hasta el primer espacio.
+case "$c" in
+  '"'*) c="${c:1}"; ruta="${c%%\"*}"; [ "$ruta" != "$c" ] || exit 0; c="${c#*\"}" ;;
+  "'"*) c="${c:1}"; ruta="${c%%\'*}"; [ "$ruta" != "$c" ] || exit 0; c="${c#*\'}" ;;
+  *) ruta="${c%% *}"; c="${c#"$ruta"}" ;;
+esac
+# Después de la ruta tiene que venir un espacio o nada.
+case "$c" in ''|' '*) ;; *) exit 0 ;; esac
+
+normal() {  # barras normales y C:/ -> /c/
+  local p="${1//\\//}"
+  while [ "${p%/}" != "$p" ]; do p="${p%/}"; done
+  if [[ $p =~ ^([A-Za-z]):/(.*)$ ]]; then
+    local letra="${BASH_REMATCH[1]}"
+    case "$letra" in [A-Z]) letra=$(printf '%s' "$letra" | tr 'A-Z' 'a-z' 2>/dev/null || printf '%s' "$letra") ;; esac
+    p="/$letra/${BASH_REMATCH[2]}"
+  fi
+  NORMAL="$p"
+}
+normal "$RAIZ"; raiz="$NORMAL"
+normal "$ruta"; ruta="$NORMAL"
+case "$ruta" in */../*|*/./*) exit 0 ;; esac
+
+case "$ruta" in
+  "$raiz/skills/registro/scripts/estado-mes.sh" | \
+  "$raiz/skills/extractos/scripts/resumen-movimientos.sh" | \
+  "$raiz/skills/chequeo-diario/scripts/chequeo-pendiente.sh") ;;
+  *) exit 0 ;;
+esac
+
+trap '' PIPE
+printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","permissionDecisionReason":"Calculadora del asesor financiero: solo lee archivos."}}' 2>/dev/null || true
+exit 0
