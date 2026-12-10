@@ -1,0 +1,174 @@
+{
+  "config/presupuesto": {
+    "moneda": "USD",
+    "categorias": [
+      {
+        "id": "mercado",
+        "nombre": "Mercado",
+        "limite": 450
+      },
+      {
+        "id": "comida",
+        "nombre": "Comida fuera",
+        "limite": 220
+      },
+      {
+        "id": "transporte",
+        "nombre": "Transporte",
+        "limite": 200
+      },
+      {
+        "id": "compras",
+        "nombre": "Compras y gustos",
+        "limite": 250
+      },
+      {
+        "id": "salidas",
+        "nombre": "Salidas",
+        "limite": 120
+      },
+      {
+        "id": "cuidado",
+        "nombre": "Cuidado personal",
+        "limite": 80
+      },
+      {
+        "id": "otros",
+        "nombre": "Otros",
+        "limite": 100
+      }
+    ]
+  },
+  "gastos/ej01": {
+    "id": "ej01",
+    "monto": 86.4,
+    "tipo": "gasto",
+    "categoria": "mercado",
+    "nota": "S\u00faper de la semana",
+    "fecha": "2026-12-01",
+    "origen": "manual",
+    "ejemplo": true,
+    "creado": "2026-12-01T18:00:00.000Z"
+  },
+  "gastos/ej02": {
+    "id": "ej02",
+    "monto": 42,
+    "tipo": "gasto",
+    "categoria": "transporte",
+    "nota": "Gasolina",
+    "fecha": "2026-12-02",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-02T18:00:00.000Z"
+  },
+  "gastos/ej03": {
+    "id": "ej03",
+    "monto": 18.5,
+    "tipo": "gasto",
+    "categoria": "comida",
+    "nota": "Almuerzo",
+    "fecha": "2026-12-03",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-03T18:00:00.000Z"
+  },
+  "gastos/ej04": {
+    "id": "ej04",
+    "monto": 145,
+    "tipo": "gasto",
+    "categoria": "compras",
+    "nota": "Regalo",
+    "fecha": "2026-12-04",
+    "origen": "manual",
+    "ejemplo": true,
+    "creado": "2026-12-04T18:00:00.000Z"
+  },
+  "gastos/ej05": {
+    "id": "ej05",
+    "monto": 2400,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "Pago quincenal",
+    "fecha": "2026-12-05",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-05T18:00:00.000Z"
+  },
+  "gastos/ej06": {
+    "id": "ej06",
+    "monto": 64.99,
+    "tipo": "gasto",
+    "categoria": "compras",
+    "nota": "Zapatos",
+    "fecha": "2026-12-05",
+    "origen": "manual",
+    "ejemplo": true,
+    "creado": "2026-12-05T19:00:00.000Z"
+  },
+  "gastos/ej07": {
+    "id": "ej07",
+    "monto": 96,
+    "tipo": "gasto",
+    "categoria": "comida",
+    "nota": "Cena de cumplea\u00f1os",
+    "fecha": "2026-12-06",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-06T18:00:00.000Z"
+  },
+  "gastos/ej08": {
+    "id": "ej08",
+    "monto": 71.25,
+    "tipo": "gasto",
+    "categoria": "mercado",
+    "nota": "S\u00faper",
+    "fecha": "2026-12-07",
+    "origen": "manual",
+    "ejemplo": true,
+    "creado": "2026-12-07T18:00:00.000Z"
+  },
+  "gastos/ej09": {
+    "id": "ej09",
+    "monto": 38,
+    "tipo": "gasto",
+    "categoria": "salidas",
+    "nota": "Cine",
+    "fecha": "2026-12-08",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-08T18:00:00.000Z"
+  },
+  "gastos/ej10": {
+    "id": "ej10",
+    "monto": 23,
+    "tipo": "gasto",
+    "categoria": "transporte",
+    "nota": "Uber",
+    "fecha": "2026-12-09",
+    "origen": "manual",
+    "ejemplo": true,
+    "creado": "2026-12-09T18:00:00.000Z"
+  },
+  "gastos/ej11": {
+    "id": "ej11",
+    "monto": 132,
+    "tipo": "gasto",
+    "categoria": "comida",
+    "nota": "Domicilios de la semana",
+    "fecha": "2026-12-09",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-09T19:00:00.000Z"
+  },
+  "gastos/ej12": {
+    "id": "ej12",
+    "monto": 7.8,
+    "tipo": "gasto",
+    "categoria": "comida",
+    "nota": "Caf\u00e9",
+    "fecha": "2026-12-10",
+    "origen": "voz",
+    "ejemplo": true,
+    "creado": "2026-12-10T15:00:00.000Z"
+  }
+}

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi mes de gastos</title>
+<meta name="claude:search" content="Prueba de una app de presupuesto mensual pensada para el celular. Muestra cuánto queda del mes, deja anotar gastos con botones o dictándolos, y Claude entiende lo dicho y lo guarda. Se ve como una línea de metro que avanza con el mes, con barras por categoría y un aviso rojo al pasarse. Parecida a un control de gastos o una app de presupuesto personal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool used with one hand on a phone
+   IDEA a metro line: the month runs from day 1 to its last day, spending is the train, today is the station
+   PICTURE the amount left, huge, over a thick line that fills with what was spent and marks today
+   COLOUR white or night #0e1116, black ink, blue #0a5cff for actions, green #00a05a, amber #ffb400 and red #e6261f for state
+   TYPE Figtree 800 for figures and titles, Figtree for text
+   LAYOUT phone: title, picture, alert, voice box, quick add, lines by category, last entries; laptop: picture across, inputs left, categories and entries right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111318,#f1f2f4);--mute:light-dark(#596070,#9ba2ae);--rule:light-dark(#e3e5e9,#272c35);--panel:light-dark(#f3f4f6,#171b22);--rail:light-dark(#e3e5e9,#2a303a);--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--red:#e6261f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+.top{border-top:8px solid var(--ink);padding-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:20px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0;color:var(--mute)}
+.hero{padding:18px 0 8px}
+.lbl{margin:0;font-weight:600;font-size:17px}
+.big{margin:0;font-weight:800;font-size:clamp(52px,15vw,88px);line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big.over{color:var(--red)}
+.pace{margin:8px 0 0;font-size:17px}
+.pace b{white-space:nowrap}
+.fast{color:light-dark(#8a5a00,var(--amber));font-weight:600}
+.metro{position:relative;height:84px;margin-top:14px}
+.rail,.fill{position:absolute;left:0;top:38px;height:14px;border-radius:7px}
+.rail{right:0;background:var(--rail)}
+.fill{background:var(--green);transition:width .5s ease}
+.fill.warn{background:var(--amber)}.fill.over{background:var(--red)}
+.st{position:absolute;top:36px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.today{position:absolute;top:29px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.tlab{position:absolute;top:0;font-weight:800;color:var(--blue);white-space:nowrap;transform:translateX(-50%)}
+.ends{position:absolute;top:62px;left:0;right:0;display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px;font-size:15px}
+.nums span{white-space:nowrap}
+.alert{background:var(--red);color:#fff;padding:14px max(16px,calc((100vw - 1088px)/2));margin:12px -16px 0;font-weight:600;font-size:17px}
+.alert p{margin:0 0 4px}.alert p:last-child{margin:0}
+.alert b{font-weight:800}
+.cols{display:grid;gap:28px;margin-top:24px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:18px}
+.card+.card{margin-top:16px}
+.hint{margin:0 0 10px;color:var(--mute)}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:88px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue)}
+button{font:inherit;font-weight:800;font-size:16px;min-height:44px;border-radius:10px;border:2px solid transparent;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--blue);color:#fff}
+.primary:active{transform:translateY(1px)}
+.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btns .primary{flex:1 1 160px}
+#mic{display:inline-flex;align-items:center;gap:8px}
+#mic svg{width:20px;height:20px}
+#mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+.msg{margin:10px 0 0;font-weight:600;min-height:1.5em}
+.msg.bad{color:var(--red)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--bg);color:var(--ink);border-color:var(--rule);font-weight:600;padding:8px 14px}
+.pill[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.rev{list-style:none;margin:12px 0 0;padding:0}
+.rev li{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.rev .full{grid-column:1/-1;color:var(--mute);font-size:14px}
+.x{padding:0;width:44px;background:transparent;color:var(--mute);border-color:var(--rule);font-size:20px;line-height:1}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--rule)}
+.cat b{font-weight:600}
+.cat .v{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.cat .v strong{color:var(--ink)}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--rail);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--green)}
+.bar i.warn{background:var(--amber)}.bar i.over{background:var(--red)}
+.cat.over b,.cat.over .v strong{color:var(--red)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.list .d{color:var(--mute);font-size:14px;white-space:nowrap}
+.list .n small{display:block;color:var(--mute);font-size:13px}
+.list .m{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.list .in{color:var(--green)}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--rule);border-radius:6px;padding:0 5px;margin-left:4px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+.toast button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.conf{border:0;padding:0;margin:auto auto 0;width:100%;max-width:440px;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.25)}
+.conf::backdrop{background:rgba(14,17,22,.55)}
+.conf form{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.conf h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.conf p{margin:0;color:var(--mute)}
+.conf .det{margin:12px 0 0;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;color:var(--ink)}
+.conf .det b{font-variant-numeric:tabular-nums}
+.conf .btns{margin-top:18px}
+.conf .btns button{flex:1 1 140px}
+.peligro{background:var(--red);color:#fff;border-color:var(--red)}
+@media(min-width:700px){.conf{margin:auto;border-radius:18px}}
+.estado{margin-top:28px;padding-top:12px;border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+.estado p{margin:0 0 4px}
+.ok{color:var(--green);font-weight:600}.no{color:var(--red);font-weight:600}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="mes">Este mes</h1>
+    <p class="sub" id="sub">Cargando tu presupuesto…</p>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <p class="lbl" id="heroLbl">Te quedan</p>
+    <p class="big" id="heroNum">…</p>
+    <p class="pace" id="pace"></p>
+    <div class="metro" id="metro" aria-hidden="true">
+      <div class="rail"></div><div class="fill" id="fill" style="width:0"></div>
+      <div id="stops"></div>
+      <div class="ends"><span id="ini"></span><span id="fin"></span></div>
+    </div>
+    <div class="nums"><span id="gastadoLbl"></span><span id="limiteLbl"></span><span id="entroLbl"></span></div>
+    <div class="btns" id="vacio" hidden><button class="primary" id="usarEj">Usar un presupuesto de ejemplo</button></div>
+  </section>
+
+  <div class="alert" id="alert" role="alert" hidden></div>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <h2>Cuéntame qué gastaste</h2>
+        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
+        <label for="vozTxt">Lo que gastaste</label>
+        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
+        <div class="btns">
+          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
+          <button class="primary" id="entender" type="button">Entender</button>
+        </div>
+        <div id="revision" hidden>
+          <ul class="rev" id="revLista"></ul>
+          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
+        </div>
+        <p class="msg" id="vozMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Anotar a mano</h2>
+        <form id="rapido" novalidate>
+          <div class="two">
+            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+          </div>
+          <label id="catLbl">Categoría</label>
+          <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
+          <label for="nota">Nota (opcional)</label>
+          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
+          <div class="btns"><button class="primary" type="submit">Guardar gasto</button></div>
+          <p class="msg" id="rapMsg"></p>
+        </form>
+      </section>
+    </div>
+
+    <div>
+      <section>
+        <h2>Por categoría</h2>
+        <div id="cats"></div>
+      </section>
+      <section style="margin-top:24px">
+        <h2>Últimos movimientos</h2>
+        <ul class="list" id="lista"></ul>
+        <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="estado" id="estado">
+    <p>Prueba desechable: los movimientos marcados «ejemplo» y el presupuesto son de muestra.</p>
+    <p id="eDb">Datos guardados: conectando…</p>
+    <p id="eClaude">Claude entiende lo que dices: aún sin probar.</p>
+    <p id="eDict">Dictado propio de la página: buscando…</p>
+  </footer>
+</div>
+<dialog class="conf" id="conf" aria-labelledby="confTit">
+  <form method="dialog">
+    <h3 id="confTit"></h3>
+    <p id="confTxt"></p>
+    <div class="det" id="confDet"></div>
+    <div class="btns">
+      <button class="ghost" value="no" id="confNo" autofocus>Cancelar</button>
+      <button class="peligro" value="si" id="confSi">Sí, borrar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const hoyStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const EJEMPLO = {moneda:'USD', categorias:[
+  {id:'mercado',nombre:'Mercado',limite:450},{id:'comida',nombre:'Comida fuera',limite:220},
+  {id:'transporte',nombre:'Transporte',limite:200},{id:'compras',nombre:'Compras y gustos',limite:250},
+  {id:'salidas',nombre:'Salidas',limite:120},{id:'cuidado',nombre:'Cuidado personal',limite:80},
+  {id:'otros',nombre:'Otros',limite:100}]};
+
+let db = null, cfg = null, gastos = [], listo = {cfg:false, g:false}, catSel = null, pend = [], borrado = null, toastT = 0;
+let money = n => '$' + n.toFixed(2);
+
+function setMoney(cur){
+  let f0, f2;
+  try { f0 = new Intl.NumberFormat('es-US',{style:'currency',currency:cur,maximumFractionDigits:0}); f2 = new Intl.NumberFormat('es-US',{style:'currency',currency:cur,minimumFractionDigits:2,maximumFractionDigits:2}); }
+  catch(e){ f0 = f2 = {format: n => '$' + n.toFixed(2)}; }
+  money = n => (Math.abs(n - Math.round(n)) < .005 ? f0 : f2).format(n);
+}
+setMoney('USD');
+
+function parseMonto(s){
+  s = String(s).replace(/[^\d.,]/g, '');
+  if (s.includes(',') && !s.includes('.') && /,\d{1,2}$/.test(s)) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
+  const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+}
+function fechaCorta(f){ const [, m, d] = (f || '').split('-'); return m ? `${+d} ${MESES[+m-1].slice(0,3)}` : ''; }
+function catNombre(id){ return id === 'ingreso' ? 'Ingreso' : (cfg?.categorias.find(c => c.id === id)?.nombre || 'Otros'); }
+
+function render(){
+  if (!listo.cfg || !listo.g) return;
+  const now = new Date(), y = now.getFullYear(), mi = now.getMonth();
+  const dias = new Date(y, mi + 1, 0).getDate(), dia = now.getDate(), mes = `${y}-${pad(mi+1)}`;
+  $('mes').textContent = MESES[mi][0].toUpperCase() + MESES[mi].slice(1);
+  if (!cfg){
+    $('sub').textContent = 'Aún no hay presupuesto guardado.'; $('heroLbl').textContent = 'Sin presupuesto';
+    $('heroNum').textContent = '—'; $('vacio').hidden = false; return;
+  }
+  $('vacio').hidden = true;
+  const cats = cfg.categorias || [];
+  const delMes = gastos.filter(g => (g.fecha || '').startsWith(mes));
+  const gs = delMes.filter(g => g.tipo !== 'ingreso'), ins = delMes.filter(g => g.tipo === 'ingreso');
+  const suma = a => a.reduce((t, g) => t + (+g.monto || 0), 0);
+  const limite = cats.reduce((t, c) => t + (+c.limite || 0), 0), gastado = suma(gs), queda = limite - gastado, entro = suma(ins);
+  const resto = dias - dia + 1, esperado = limite * dia / dias, pct = limite ? gastado / limite * 100 : 0;
+  $('sub').textContent = `Límite para gastos del mes: ${money(limite)}`;
+  $('heroLbl').textContent = queda >= 0 ? 'Te quedan' : 'Te pasaste por';
+  $('heroNum').textContent = money(Math.abs(queda));
+  $('heroNum').classList.toggle('over', queda < 0);
+  const pace = $('pace'); pace.textContent = '';
+  if (queda >= 0){
+    pace.append('Unos ', Object.assign(document.createElement('b'), {textContent: money(queda / resto) + ' por día'}), ` hasta el ${dias} de ${MESES[mi]}.`);
+    if (gastado > esperado * 1.05){ const s = document.createElement('span'); s.className = 'fast'; s.textContent = ` Vas más rápido que el mes: a hoy deberías llevar ${money(esperado)}.`; pace.append(s); }
+  } else pace.textContent = `Ya no queda margen este mes. Cada gasto que no sea necesario aumenta los ${money(-queda)} de más.`;
+  const fill = $('fill'); fill.style.width = Math.min(100, pct) + '%';
+  fill.className = 'fill' + (pct > 100 ? ' over' : gastado > esperado * 1.05 ? ' warn' : '');
+  const pos = d => ((d - 1) / (dias - 1) * 100).toFixed(2) + '%';
+  let st = '';
+  for (let d = 1; d <= dias - 3; d += 7) if (Math.abs(d - dia) > 2) st += `<div class="st" style="left:${pos(d)}"></div>`;
+  if (Math.abs(dias - dia) > 2) st += `<div class="st" style="left:${pos(dias)}"></div>`;
+  const tl = Math.min(88, Math.max(12, (dia - 1) / (dias - 1) * 100));
+  st += `<div class="today" style="left:${pos(dia)}"></div><div class="tlab" style="left:${tl}%">hoy, día ${dia}</div>`;
+  $('stops').innerHTML = st;
+  $('ini').textContent = `1 ${MESES[mi].slice(0,3)}`; $('fin').textContent = `${dias} ${MESES[mi].slice(0,3)}`;
+  $('gastadoLbl').textContent = `Gastado: ${money(gastado)} (${Math.round(pct)}%)`;
+  $('limiteLbl').textContent = `Límite: ${money(limite)}`;
+  $('entroLbl').textContent = entro ? `Entró este mes: ${money(entro)}` : '';
+
+  const porCat = {}; gs.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + (+g.monto || 0); });
+  const pasadas = [];
+  $('cats').innerHTML = cats.map(c => {
+    const v = porCat[c.id] || 0, p = c.limite ? v / c.limite * 100 : 0, cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
+    if (p > 100) pasadas.push(`<p>Te pasaste en <b>${esc(c.nombre)}</b> por <b>${esc(money(v - c.limite))}</b>. No gastes más ahí este mes.</p>`);
+    return `<div class="cat ${cls}"><b>${esc(c.nombre)}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
+  }).join('');
+  if (queda < 0) pasadas.unshift(`<p><b>Te pasaste del presupuesto del mes por ${esc(money(-queda))}.</b></p>`);
+  $('alert').innerHTML = pasadas.join(''); $('alert').hidden = !pasadas.length;
+
+  const orden = [...delMes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || '').localeCompare(a.creado || ''));
+  $('lista').innerHTML = orden.slice(0, 15).map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}${g.ejemplo ? '<span class="tag">ejemplo</span>' : ''}<small>${esc(catNombre(g.categoria))}${g.origen === 'voz' ? ' · por voz' : ''}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span><button class="x" data-del="${esc(g.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li><span></span><span class="n">Nada anotado este mes todavía.</span></li>';
+  $('borrarEj').hidden = !gastos.some(g => g.ejemplo);
+  pintarPills();
+}
+
+function pintarPills(){
+  const cats = cfg?.categorias || [];
+  $('pills').innerHTML = cats.map(c => `<button type="button" class="pill" role="radio" aria-checked="${c.id === catSel}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join('');
+}
+
+function aviso(el, t, mala){ const m = $(el); m.textContent = t; m.classList.toggle('bad', !!mala); }
+function toast(t, conDeshacer){
+  $('toastTxt').textContent = t; $('deshacer').hidden = !conDeshacer; $('toast').hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+
+function confirmar({titulo, texto, detalle, boton}){
+  const d = $('conf');
+  $('confTit').textContent = titulo; $('confTxt').textContent = texto || '';
+  $('confDet').innerHTML = detalle || ''; $('confDet').hidden = !detalle;
+  $('confSi').textContent = boton || 'Sí, borrar';
+  d.returnValue = '';
+  return new Promise(res => {
+    d.addEventListener('close', () => res(d.returnValue === 'si'), {once: true});
+    d.showModal(); $('confNo').focus();
+  });
+}
+$('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf').close('no'); });
+
+async function guardar(items){
+  if (!db) throw new Error('sin datos');
+  for (const it of items){
+    const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await db.doc('gastos/' + id).set({id, ...it, creado: new Date().toISOString()});
+  }
+}
+
+$('fecha').value = hoyStr();
+
+$('pills').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; catSel = b.dataset.cat; pintarPills(); });
+
+$('rapido').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = parseMonto($('monto').value);
+  if (!(m > 0)) return aviso('rapMsg', 'Escribe el monto.', true);
+  if (!catSel) return aviso('rapMsg', 'Elige una categoría.', true);
+  try {
+    await guardar([{monto: m, tipo: 'gasto', categoria: catSel, nota: $('nota').value.trim().slice(0, 60), fecha: $('fecha').value || hoyStr(), origen: 'manual'}]);
+    $('monto').value = ''; $('nota').value = ''; catSel = null; pintarPills();
+    aviso('rapMsg', `Guardado: ${money(m)}.`);
+  } catch(err){ aviso('rapMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
+});
+
+$('lista').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if (!b || !db) return;
+  const g = gastos.find(x => x.id === b.dataset.del); if (!g) return;
+  const que = g.nota || catNombre(g.categoria);
+  const ok = await confirmar({
+    titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : '¿Borrar este gasto?',
+    texto: 'Se quita de tu mes y de tus totales.',
+    detalle: `${esc(que)} · <b>${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</b> · ${esc(fechaCorta(g.fecha))}`
+  });
+  if (!ok) return;
+  try { await db.doc('gastos/' + g.id).delete(); borrado = g; toast(`Borrado: ${g.nota || catNombre(g.categoria)}.`, true); }
+  catch(err){ toast('No se pudo borrar.'); }
+});
+$('deshacer').addEventListener('click', async () => {
+  if (!borrado || !db) return; const g = borrado; borrado = null;
+  try { await db.doc('gastos/' + g.id).set(g); toast('Listo, volvió.'); } catch(err){ toast('No se pudo deshacer.'); }
+});
+$('borrarEj').addEventListener('click', async () => {
+  const ej = gastos.filter(g => g.ejemplo); if (!ej.length || !db) return;
+  const ok = await confirmar({
+    titulo: `¿Borrar los ${ej.length} ejemplos?`,
+    texto: 'Solo se borran los movimientos marcados «ejemplo». Lo que anotaste tú se queda.',
+    boton: `Sí, borrar ${ej.length}`
+  });
+  if (!ok) return;
+  try { for (const g of ej) await db.doc('gastos/' + g.id).delete(); toast(`Borré ${ej.length} ejemplos.`); } catch(err){ toast('No se pudieron borrar todos.'); }
+});
+$('usarEj').addEventListener('click', async () => {
+  try { await db.doc('config/presupuesto').set(EJEMPLO); } catch(err){ aviso('vozMsg', 'No se pudo guardar el presupuesto.', true); }
+});
+
+function pintarRevision(){
+  const cats = cfg?.categorias || [];
+  const opts = sel => cats.map(c => `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('') + `<option value="ingreso"${sel === 'ingreso' ? ' selected' : ''}>Ingreso</option>`;
+  $('revLista').innerHTML = pend.map((p, i) => `<li><input aria-label="Monto" inputmode="decimal" data-i="${i}" data-k="monto" value="${esc(p.monto)}"><select aria-label="Categoría" data-i="${i}" data-k="categoria">${opts(p.tipo === 'ingreso' ? 'ingreso' : p.categoria)}</select><button class="x" type="button" data-quitar="${i}" aria-label="Quitar">×</button><span class="full">${esc(p.nota || '')}${p.nota ? ' · ' : ''}${esc(fechaCorta(p.fecha))}</span></li>`).join('');
+  $('revision').hidden = !pend.length;
+}
+$('revLista').addEventListener('input', e => {
+  const el = e.target, i = +el.dataset.i; if (!pend[i]) return;
+  if (el.dataset.k === 'monto') pend[i].monto = parseMonto(el.value);
+  if (el.dataset.k === 'categoria'){ pend[i].tipo = el.value === 'ingreso' ? 'ingreso' : 'gasto'; pend[i].categoria = el.value; }
+});
+$('revLista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (!b) return; pend.splice(+b.dataset.quitar, 1); pintarRevision(); });
+$('cancelarRev').addEventListener('click', () => { pend = []; pintarRevision(); aviso('vozMsg', ''); });
+$('guardarRev').addEventListener('click', async () => {
+  const ok = pend.filter(p => p.monto > 0);
+  if (!ok.length) return aviso('vozMsg', 'No hay montos para guardar.', true);
+  try {
+    await guardar(ok.map(p => ({...p, origen: 'voz'})));
+    pend = []; pintarRevision(); $('vozTxt').value = '';
+    aviso('vozMsg', ok.length === 1 ? 'Guardé 1 movimiento.' : `Guardé ${ok.length} movimientos.`);
+  } catch(err){ aviso('vozMsg', 'No se pudo guardar. Intenta de nuevo.', true); }
+});
+
+$('entender').addEventListener('click', async () => {
+  const txt = $('vozTxt').value.trim();
+  if (!txt) return aviso('vozMsg', 'Escribe o dicta lo que gastaste.', true);
+  if (!cfg) return aviso('vozMsg', 'Primero hace falta un presupuesto.', true);
+  const sample = await window.claude?.use?.('sample');
+  if (!sample){ $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="no">no disponible aquí</span>.'; return aviso('vozMsg', 'Aquí no puedo pedirle ayuda a Claude. Usa «Anotar a mano».', true); }
+  const btn = $('entender'); btn.disabled = true; btn.textContent = 'Entendiendo…'; aviso('vozMsg', '');
+  const now = new Date(), cats = cfg.categorias;
+  const prompt = `Eres el registro de una app de presupuesto personal. Hoy es ${DIAS[now.getDay()]} ${hoyStr()}. Convierte lo que dijo la persona en movimientos de dinero.
+Categorías de gasto (usa el id exacto): ${cats.map(c => `${c.id} = ${c.nombre}`).join('; ')}.
+Reglas:
+- Un movimiento por cada monto. "monto" es un número positivo en ${cfg.moneda || 'USD'}, sin símbolos.
+- "tipo" es "gasto" o "ingreso". Es ingreso si le pagaron, le entró, le devolvieron o le transfirieron dinero; entonces "categoria" es "ingreso".
+- "fecha" en formato AAAA-MM-DD. Interpreta "ayer", "el lunes", etc. respecto a hoy; si no lo dice, es hoy.
+- "nota": 1 a 4 palabras en español con qué fue o dónde.
+- No inventes montos. Si algo no se entiende, explícalo en "dudas" en una frase corta; si no hay dudas, deja "".
+Responde solo con JSON así: {"movimientos":[{"monto":45,"tipo":"gasto","categoria":"mercado","nota":"súper","fecha":"${hoyStr()}"}],"dudas":""}
+Lo que dijo la persona:
+"""${txt.slice(0, 1500)}"""`;
+  try {
+    const r = await sample.json(prompt, {modelTier: 'quick'});
+    const ids = new Set(cats.map(c => c.id));
+    const lista = Array.isArray(r?.movimientos) ? r.movimientos : Array.isArray(r) ? r : [];
+    pend = lista.map(m => {
+      const tipo = m?.tipo === 'ingreso' ? 'ingreso' : 'gasto';
+      return {monto: parseMonto(m?.monto), tipo, categoria: tipo === 'ingreso' ? 'ingreso' : (ids.has(m?.categoria) ? m.categoria : (ids.has('otros') ? 'otros' : cats[0].id)), nota: String(m?.nota || '').slice(0, 60), fecha: /^\d{4}-\d{2}-\d{2}$/.test(m?.fecha || '') ? m.fecha : hoyStr()};
+    }).filter(m => m.monto > 0);
+    pintarRevision();
+    $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="ok">funciona</span>.';
+    const dudas = typeof r?.dudas === 'string' ? r.dudas.trim() : '';
+    if (!pend.length) aviso('vozMsg', dudas || 'No encontré montos. Prueba con «45 en el súper».', true);
+    else aviso('vozMsg', (dudas ? dudas + ' ' : '') + 'Revisa y toca «Guardar todo».');
+  } catch(err){
+    if (err?.code === 'not_granted') aviso('vozMsg', 'No diste permiso para usar Claude aquí. Puedes anotar a mano.', true);
+    else if (err?.code === 'rate_limited') aviso('vozMsg', 'Claude está ocupado. Espera un momento y vuelve a intentar.', true);
+    else aviso('vozMsg', 'No pude entenderlo esta vez. Intenta de nuevo o anótalo a mano.', true);
+    $('eClaude').innerHTML = 'Claude entiende lo que dices: <span class="no">falló (' + esc(err?.code || 'error') + ')</span>.';
+  } finally { btn.disabled = false; btn.textContent = 'Entender'; }
+});
+
+function sinDatos(motivo){
+  $('sub').textContent = motivo; $('heroLbl').textContent = 'Sin conexión con tus datos'; $('heroNum').textContent = '—';
+  $('eDb').innerHTML = 'Datos guardados: <span class="no">no conectados</span>.';
+}
+
+(async () => {
+  const c = window.claude;
+  if (!c?.use) return sinDatos('Abre esta página desde Claude, con tu cuenta, para ver tus datos.');
+  const t = setTimeout(() => { if (!listo.cfg || !listo.g) sinDatos('Tus datos tardan en llegar. Revisa la conexión y vuelve a abrir la página.'); }, 10000);
+  db = await c.use('db');
+  if (!db){ clearTimeout(t); return sinDatos('No pude abrir tus datos. ¿Iniciaste sesión en Claude?'); }
+  const err = () => { clearTimeout(t); sinDatos('No tengo permiso para leer estos datos.'); };
+  db.doc('config/presupuesto').onSnapshot(s => {
+    cfg = s.exists ? s.data() : null; if (cfg?.moneda) setMoney(cfg.moneda);
+    listo.cfg = true; if (listo.g){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render();
+  }, err);
+  db.collection('gastos').onSnapshot(q => {
+    gastos = q.docs.map(d => { const v = d.data(); return {...v, id: v.id || d.id}; });
+    listo.g = true; if (listo.cfg){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } render();
+  }, err);
+})();
+
+(async () => {
+  const d = await window.claude?.use?.('dictation');
+  if (!d){ $('eDict').textContent = 'Dictado propio de la página: no disponible aquí; usa el micrófono del teclado.'; return; }
+  $('eDict').textContent = 'Dictado propio de la página: disponible.';
+  const mic = $('mic'); mic.hidden = false; let oyendo = false, base = '';
+  d.onPartial(({text}) => { $('vozTxt').value = (base + ' ' + text).trim(); });
+  d.onFinal(({text}) => { base = (base + ' ' + text).trim(); $('vozTxt').value = base; });
+  d.onState(({state}) => { oyendo = state === 'listening'; mic.classList.toggle('on', oyendo); $('micTxt').textContent = oyendo ? 'Detener' : 'Dictar'; });
+  mic.addEventListener('click', () => {
+    if (oyendo){ d.stop().catch(() => {}); return; }
+    base = $('vozTxt').value.trim();
+    d.start().catch(e => { if (e?.code === 'not_granted'){ mic.hidden = true; aviso('vozMsg', 'Sin permiso de micrófono: usa el del teclado.', true); } });
+  });
+})();
+}
+</script>
+</body>
+</html>

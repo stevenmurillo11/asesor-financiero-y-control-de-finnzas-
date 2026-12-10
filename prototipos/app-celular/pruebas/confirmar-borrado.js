@@ -1,0 +1,54 @@
+const { chromium } = require('playwright');
+const fs = require('fs');
+const seed = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const page_url = 'file://' + process.argv[3];
+const out = process.argv[4];
+const mock = fs.readFileSync(__dirname + '/vistazo.js', 'utf8').match(/const mock = (\(seed\) => \{[\s\S]*?\n\});/)[1];
+(async () => {
+  const b = await chromium.launch();
+  const errs = [];
+  for (const [name, w, h, theme] of [['conf-phone', 390, 844, 'light'], ['conf-dark', 390, 844, 'dark'], ['conf-desk', 1180, 900, 'light']]) {
+    const ctx = await b.newContext({viewport: {width: w, height: h}, deviceScaleFactor: 1, colorScheme: theme});
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(name + ': ' + e.message));
+    p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
+    p.on('dialog', d => { errs.push(name + ': salió un cuadro nativo ' + d.type()); d.dismiss(); });
+    await p.addInitScript(`(${mock})(${JSON.stringify(seed)})`);
+    await p.goto(page_url);
+    await p.waitForTimeout(400);
+    const filas = () => p.$$eval('#lista [data-del]', x => x.length);
+    const n0 = await filas();
+    await p.click('#lista [data-del]');
+    await p.waitForTimeout(150);
+    const abierto = await p.$eval('#conf', d => d.open);
+    const foco = await p.evaluate(() => document.activeElement.id);
+    console.log(name, '| filas:', n0, '| cuadro abierto:', abierto, '| foco en:', foco);
+    console.log('  ', await p.textContent('#confTit'), '/', await p.textContent('#confDet'));
+    await p.screenshot({path: `${out}/${name}.png`});
+    if (name !== 'conf-phone') { await ctx.close(); continue; }
+    await p.click('#confNo'); await p.waitForTimeout(150);
+    console.log('   Cancelar -> filas:', await filas(), '| abierto:', await p.$eval('#conf', d => d.open));
+    await p.click('#lista [data-del]'); await p.waitForTimeout(100);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    console.log('   Escape -> filas:', await filas());
+    await p.click('#lista [data-del]'); await p.waitForTimeout(100);
+    await p.mouse.click(195, 40); await p.waitForTimeout(150);
+    console.log('   Tocar fuera -> filas:', await filas(), '| abierto:', await p.$eval('#conf', d => d.open));
+    await p.click('#lista [data-del]'); await p.waitForTimeout(100);
+    await p.click('#confSi'); await p.waitForTimeout(200);
+    console.log('   Sí, borrar -> filas:', await filas(), '| toast:', await p.textContent('#toastTxt'));
+    await p.click('#deshacer'); await p.waitForTimeout(200);
+    console.log('   Deshacer -> filas:', await filas(), '| toast:', await p.textContent('#toastTxt'));
+    await p.click('#borrarEj'); await p.waitForTimeout(150);
+    console.log('   Borrar ejemplos ->', await p.textContent('#confTit'), '| botón:', await p.textContent('#confSi'));
+    await p.screenshot({path: `${out}/conf-ejemplos.png`});
+    await p.click('#confNo'); await p.waitForTimeout(150);
+    console.log('   Cancelar -> ejemplos que quedan:', await p.$$eval('#lista .tag', x => x.length));
+    await p.click('#borrarEj'); await p.waitForTimeout(100);
+    await p.click('#confSi'); await p.waitForTimeout(300);
+    console.log('   Sí -> ejemplos que quedan:', await p.$$eval('#lista .tag', x => x.length), '| toast:', await p.textContent('#toastTxt'), '| botón visible:', !(await p.$eval('#borrarEj', x => x.hidden)));
+    await ctx.close();
+  }
+  await b.close();
+  console.log('errores:', errs.length ? errs.join('\n') : 'ninguno');
+})();
