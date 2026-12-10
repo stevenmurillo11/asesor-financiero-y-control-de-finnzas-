@@ -202,3 +202,24 @@ button:disabled{opacity:.5;cursor:default}
 .apilados button{width:100%}
 #miDiaLista{margin-top:10px}
 #miDiaLista li{grid-template-columns:4.2em minmax(0,1fr) auto}
+/* Más */
+#vistaMas .card{margin-top:16px}
+.fila-cat{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 44px;grid-template-areas:"n l x" "c c x";gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.fila-cat [data-k=nombre]{grid-area:n;font-weight:600}
+.fila-cat [data-k=limite]{grid-area:l;text-align:right;font-variant-numeric:tabular-nums}
+.fila-cat [data-k=clase]{grid-area:c}
+.fila-cat .x{grid-area:x}
+@media(min-width:600px){.fila-cat{grid-template-columns:minmax(0,1fr) 7em 9em 44px;grid-template-areas:"n l c x"}}
+.lista-ajuste{list-style:none;margin:0;padding:0}
+.lista-ajuste li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.lista-ajuste li.nada{color:var(--mute)}
+.lista-ajuste small{display:block;color:var(--mute);font-size:14px}
+.sub3{margin:16px 0 0;font-size:17px;font-weight:800}
+.opciones{display:grid;gap:8px}
+.opcion{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px;border:2px solid var(--rule);border-radius:12px;font-weight:400;cursor:pointer}
+.opcion:has(input:checked){border-color:var(--blue)}
+.opcion input{width:22px;height:22px;min-height:22px;padding:0;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.opcion b{display:block;font-weight:800}
+.opcion small{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+#masPrivacidad p{margin:0 0 8px}
+#masPrivacidad p:last-child{margin:0}
