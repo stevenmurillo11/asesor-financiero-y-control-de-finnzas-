@@ -1,0 +1,245 @@
+{
+  "config/presupuesto": {
+    "moneda": "USD",
+    "categorias": [
+      {
+        "id": "mercado",
+        "nombre": "Mercado",
+        "limite": 450
+      },
+      {
+        "id": "comida",
+        "nombre": "Comida fuera",
+        "limite": 220
+      },
+      {
+        "id": "transporte",
+        "nombre": "Transporte",
+        "limite": 200
+      },
+      {
+        "id": "compras",
+        "nombre": "Compras y gustos",
+        "limite": 250
+      },
+      {
+        "id": "salidas",
+        "nombre": "Salidas",
+        "limite": 120
+      },
+      {
+        "id": "cuidado",
+        "nombre": "Cuidado personal",
+        "limite": 80
+      },
+      {
+        "id": "otros",
+        "nombre": "Otros",
+        "limite": 100
+      }
+    ]
+  },
+  "gastos/h01": {
+    "id": "h01",
+    "monto": 5000,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "ficticio",
+    "fecha": "2026-07-15",
+    "mes": "2026-07",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h02": {
+    "id": "h02",
+    "monto": 3000,
+    "tipo": "gasto",
+    "categoria": "mercado",
+    "nota": "ficticio",
+    "fecha": "2026-07-15",
+    "mes": "2026-07",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h03": {
+    "id": "h03",
+    "monto": 2100,
+    "tipo": "gasto",
+    "categoria": "otros",
+    "nota": "ficticio",
+    "fecha": "2026-07-15",
+    "mes": "2026-07",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h04": {
+    "id": "h04",
+    "monto": 8000,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "ficticio",
+    "fecha": "2026-08-15",
+    "mes": "2026-08",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h05": {
+    "id": "h05",
+    "monto": 6000,
+    "tipo": "gasto",
+    "categoria": "comida",
+    "nota": "ficticio",
+    "fecha": "2026-08-15",
+    "mes": "2026-08",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h06": {
+    "id": "h06",
+    "monto": 6000,
+    "tipo": "ahorro",
+    "categoria": "ahorro",
+    "nota": "ficticio",
+    "fecha": "2026-08-15",
+    "mes": "2026-08",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h07": {
+    "id": "h07",
+    "monto": 5000,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "ficticio",
+    "fecha": "2026-09-15",
+    "mes": "2026-09",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h08": {
+    "id": "h08",
+    "monto": 6500,
+    "tipo": "gasto",
+    "categoria": "compras",
+    "nota": "ficticio",
+    "fecha": "2026-09-15",
+    "mes": "2026-09",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h09": {
+    "id": "h09",
+    "monto": 5000,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "ficticio",
+    "fecha": "2026-10-15",
+    "mes": "2026-10",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h10": {
+    "id": "h10",
+    "monto": 4000,
+    "tipo": "gasto",
+    "categoria": "transporte",
+    "nota": "ficticio",
+    "fecha": "2026-10-15",
+    "mes": "2026-10",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h11": {
+    "id": "h11",
+    "monto": 5000,
+    "tipo": "gasto",
+    "categoria": "compras",
+    "nota": "ficticio",
+    "fecha": "2026-10-15",
+    "mes": "2026-10",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h12": {
+    "id": "h12",
+    "monto": 5000,
+    "tipo": "ingreso",
+    "categoria": "ingreso",
+    "nota": "ficticio",
+    "fecha": "2026-11-15",
+    "mes": "2026-11",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "gastos/h13": {
+    "id": "h13",
+    "monto": 4500,
+    "tipo": "gasto",
+    "categoria": "mercado",
+    "nota": "ficticio",
+    "fecha": "2026-11-15",
+    "mes": "2026-11",
+    "origen": "extracto",
+    "creado": "2026-12-01T00:00:00Z"
+  },
+  "meses/2026-07": {
+    "confirmado": true,
+    "fuente": "extractos",
+    "fijosAnotados": []
+  },
+  "meses/2026-08": {
+    "confirmado": true,
+    "fuente": "extractos",
+    "fijosAnotados": []
+  },
+  "meses/2026-09": {
+    "confirmado": true,
+    "fuente": "extractos",
+    "fijosAnotados": []
+  },
+  "meses/2026-10": {
+    "confirmado": false,
+    "fijosAnotados": []
+  },
+  "meses/2026-11": {
+    "confirmado": true,
+    "limites": [
+      {
+        "id": "mercado",
+        "nombre": "Mercado",
+        "limite": 450
+      },
+      {
+        "id": "comida",
+        "nombre": "Comida fuera",
+        "limite": 220
+      },
+      {
+        "id": "transporte",
+        "nombre": "Transporte",
+        "limite": 200
+      },
+      {
+        "id": "compras",
+        "nombre": "Compras y gustos",
+        "limite": 250
+      },
+      {
+        "id": "salidas",
+        "nombre": "Salidas",
+        "limite": 120
+      },
+      {
+        "id": "cuidado",
+        "nombre": "Cuidado personal",
+        "limite": 80
+      },
+      {
+        "id": "otros",
+        "nombre": "Otros",
+        "limite": 100
+      }
+    ],
+    "fijosAnotados": []
+  }
+}
