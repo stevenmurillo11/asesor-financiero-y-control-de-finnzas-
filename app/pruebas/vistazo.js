@@ -13,7 +13,7 @@ const respuesta = {movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado'
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
     const url = await simulado.servir(ctx, process.argv[3]);
-    await p.addInitScript(simulado, seed);
+    await p.addInitScript(simulado, simulado.privada(seed));
     await p.addInitScript(r => { window.__respuesta = r; }, respuesta);
     await p.goto(url);
     await p.waitForTimeout(400);

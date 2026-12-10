@@ -1,9 +1,13 @@
 // Claude simulado para las pruebas: base de datos en localStorage (sobrevive a recargas) y "sample" fijo.
 // Se pasa a page.addInitScript(simulado, semilla).
+// Las claves de la semilla que empiezan con "__" son opciones de la prueba, no datos:
+// __sinUsuario: la página no recibe usuario (como alguien que abre un enlace público sin cuenta).
 module.exports = function simulado(semilla) {
   const KEY = '__store';
+  const opciones = Object.fromEntries(Object.entries(semilla).filter(([k]) => k.startsWith('__')));
+  const datos = Object.fromEntries(Object.entries(semilla).filter(([k]) => !k.startsWith('__')));
   const guardado = localStorage.getItem(KEY);
-  const store = new Map(Object.entries(guardado ? JSON.parse(guardado) : semilla));
+  const store = new Map(Object.entries(guardado ? JSON.parse(guardado) : datos));
   const save = () => localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(store)));
   save();
   const clone = v => JSON.parse(JSON.stringify(v));
@@ -19,15 +23,28 @@ module.exports = function simulado(semilla) {
       onSnapshot: cb => { const f = () => cb(snap(p)); subs.push(f); setTimeout(f, 20); return () => {}; }
     }),
     collection: c => ({ onSnapshot: cb => {
-      const f = () => cb({docs: [...store.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === 2).map(snap), metadata: {fromCache: false}});
+      const n = c.split('/').length + 1;
+      const f = () => cb({docs: [...store.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === n).map(snap), metadata: {fromCache: false}});
       subs.push(f); setTimeout(f, 20); return () => {};
     } })
   };
   window.__store = () => Object.fromEntries(store);
   const sample = async () => ({text: ''});
   sample.json = async () => window.__respuesta || ({movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: 200, tipo: 'ahorro', categoria: 'ahorro', nota: 'a mi ahorro', fecha: '2026-12-10'}], dudas: ''});
-  window.claude = {use: async n => n === 'db' ? db : n === 'sample' ? sample : null};
+  const user = opciones.__sinUsuario ? null : {id: async () => 'u_prueba', isOwner: async () => true};
+  window.claude = {use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'user' ? user : null};
 };
+
+// Ruta privada de una clave con la forma vieja: config/presupuesto, gastos/<id>, meses/<mes> o dias/<mes>.
+function ruta(k, uid = 'u_prueba') {
+  const base = 'data/users/' + uid;
+  if (k === 'config/presupuesto') return base + '/config';
+  const m = /^(gastos|meses|dias)\/(.+)$/.exec(k);
+  return m ? base + '/lists/' + (m[1] === 'gastos' ? 'movimientos' : m[1]) + '/' + m[2] : k;
+}
+module.exports.ruta = ruta;
+// Semilla con las claves en el espacio privado de la persona de prueba (las opciones "__" se dejan igual).
+module.exports.privada = (semilla, uid = 'u_prueba') => Object.fromEntries(Object.entries(semilla).map(([k, v]) => [k.startsWith('__') ? k : ruta(k, uid), v]));
 
 // Sirve la carpeta de la página en http://app.prueba/ (localStorage estable entre recargas, a diferencia de file://).
 module.exports.servir = async function servir(ctx, rutaIndex) {

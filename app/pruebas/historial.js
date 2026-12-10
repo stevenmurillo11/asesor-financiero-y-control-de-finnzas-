@@ -21,7 +21,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.addInitScript(simulado, semilla);
+    await p.addInitScript(simulado, simulado.privada(semilla));
     await p.goto(url); await p.waitForTimeout(500);
     await p.click('#tabHist'); await p.click('[data-periodo="todo"]'); await p.waitForTimeout(150);
     if (nombre === 'hist-celular') {
@@ -50,7 +50,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
       ok(await p.isVisible('#dConfirmar'), 'ofrece "Ya anoté todo este mes"');
       await p.click('#dConfirmar'); await p.waitForTimeout(200);
       const s = await p.evaluate(() => window.__store());
-      ok(s['meses/2026-10'].confirmado === true, 'confirmar guarda el mes como completo');
+      ok(s[simulado.ruta('meses/2026-10')].confirmado === true, 'confirmar guarda el mes como completo');
       ok(!(await p.textContent('#hLista [data-mes="2026-10"]')).includes('sin confirmar'), 'octubre ya no dice "sin confirmar"');
       await p.click('#dCerrar'); await p.waitForTimeout(100);
       await p.click('#hLista [data-mes="2026-11"]'); await p.waitForTimeout(150);

@@ -13,7 +13,7 @@ const out = process.argv[4];
     p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
     p.on('dialog', d => { errs.push(name + ': salió un cuadro nativo ' + d.type()); d.dismiss(); });
     const url = await simulado.servir(ctx, process.argv[3]);
-    await p.addInitScript(simulado, seed);
+    await p.addInitScript(simulado, simulado.privada(seed));
     await p.goto(url);
     await p.waitForTimeout(400);
     const filas = () => p.$$eval('#lista [data-del]', x => x.length);

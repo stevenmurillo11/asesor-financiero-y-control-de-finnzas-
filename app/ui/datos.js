@@ -1,7 +1,11 @@
 // Todo lo que lee o escribe en la base de datos pasa por aquí: el resto de la app no conoce las rutas.
 App.datos = (() => {
-  let db = null, trabajando = false, otraVez = false;
-  const R = {config: 'config/presupuesto', movimientos: 'gastos', meses: 'meses'};
+  let db = null, trabajando = false, otraVez = false, R = null;
+  // Todo vive en el espacio privado de la persona: solo ella lo ve, ni siquiera el dueño de la página.
+  const rutas = uid => {
+    const base = 'data/users/' + uid;
+    return {config: base + '/config', movimientos: base + '/lists/movimientos', meses: base + '/lists/meses', dias: base + '/lists/dias'};
+  };
   const nuevoId = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // Crea los meses que faltan (con los límites de ese momento) y anota los pagos fijos que ya tocaron, desde el
@@ -36,11 +40,21 @@ App.datos = (() => {
 
   return {
     get listo(){ return !!db; },
-    rutas: () => ({...R}),
-    // Abre la base de datos. Devuelve false si esta vista no puede usarla.
-    async conectar(){ db = await window.claude.use('db'); return !!db; },
-    // handlers: {config(cfg|null), movimientos(lista), meses({mes: doc}, fresco)}; error() si no hay permiso.
+    rutas,
+    // Abre la base de datos y averigua quién es la persona. Devuelve false si no hay base de datos o no hay
+    // usuario (por ejemplo, alguien que abre un enlace público sin sesión).
+    async conectar(){
+      try {
+        const [base, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+        const uid = base && user ? await user.id() : null;
+        if (!uid) return false;
+        db = base; E.uid = uid; R = rutas(uid);
+        return true;
+      } catch(e){ return false; }
+    },
+    // handlers: {config(cfg|null), movimientos(lista), meses({mes: doc}, fresco), dias({mes: doc})}; error() si no hay permiso.
     suscribir(h, error){
+      db.collection(R.dias).onSnapshot(q => { const m = {}; q.docs.forEach(d => { m[d.id] = d.data(); }); h.dias(m); }, () => {});
       db.doc(R.config).onSnapshot(s => h.config(s.exists ? s.data() : null), error);
       db.collection(R.movimientos).onSnapshot(q => h.movimientos(q.docs.map(d => { const v = d.data(); return {...v, id: v.id || d.id}; })), error);
       db.collection(R.meses).onSnapshot(q => { const m = {}; q.docs.forEach(d => { m[d.id] = d.data(); }); h.meses(m, !q.metadata?.fromCache); }, () => {});
@@ -52,6 +66,14 @@ App.datos = (() => {
     borrarMovimiento: id => db.doc(R.movimientos + '/' + id).delete(),
     restaurarMovimiento: m => db.doc(R.movimientos + '/' + m.id).set(m),
     guardarConfigEntera: cfg => db.doc(R.config).set(cfg),
+    guardarConfig: campos => db.doc(R.config).update(campos),
+    // Marca un día como 'listo' o 'sin-recuerdo'; con estado null lo quita. Un documento por mes.
+    async marcarDia(fecha, estado){
+      const ref = db.doc(R.dias + '/' + fecha.slice(0, 7));
+      const s = await ref.get(), doc = {...(s.exists ? s.data() : {})};
+      if (estado == null) delete doc[fecha]; else doc[fecha] = estado;
+      await ref.set(doc);
+    },
     // Escribe campos en el documento de un mes; lo crea si no existe.
     async guardarMes(mes, campos){
       if (E.meses[mes]) await db.doc(R.meses + '/' + mes).update(campos);

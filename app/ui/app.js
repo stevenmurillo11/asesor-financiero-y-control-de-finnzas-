@@ -21,6 +21,7 @@ function sinDatos(motivo){
   App.datos.suscribir({
     config(cfg){ E.cfg = cfg; if (cfg?.moneda) setMoney(cfg.moneda); E.listo.cfg = true; despues(); },
     movimientos(lista){ E.movs = lista; E.listo.movs = true; despues(); },
-    meses(m, fresco){ E.meses = m; E.mesesFresco = fresco; E.listo.meses = true; despues(); }
+    meses(m, fresco){ E.meses = m; E.mesesFresco = fresco; E.listo.meses = true; despues(); },
+    dias(m){ E.dias = m; E.listo.dias = true; despues(); }
   }, () => { clearTimeout(t); sinDatos('No tengo permiso para leer estos datos.'); });
 })();
