@@ -115,17 +115,17 @@ test('estadoMes', () => {
   assert.equal(C.estadoMes('2026-10', '2026-12', {confirmado: false}), 'sin-confirmar');
 });
 
-test('ingresoMensual lleva cada sueldo a lo que deja al mes', () => {
+test('ingresoMensual lleva cada sueldo a lo que deja un mes normal: cada 2 semanas son 2 pagos y semanal son 4', () => {
   assert.equal(C.ingresoMensual([{monto: 1000, frecuencia: 'mensual'}, {monto: 500, frecuencia: 'quincenal'}]), 2000);
-  assert.equal(C.ingresoMensual([{monto: 1200, frecuencia: 'cada-2-semanas'}]), 2600);
-  assert.equal(C.ingresoMensual([{monto: 100, frecuencia: 'semanal'}]), 433.33);
+  assert.equal(C.ingresoMensual([{monto: 1200, frecuencia: 'cada-2-semanas'}]), 2400);
+  assert.equal(C.ingresoMensual([{monto: 100, frecuencia: 'semanal'}]), 400);
   assert.equal(C.ingresoMensual([]), 0);
   assert.equal(C.ingresoMensual(undefined), 0);
 });
 
-test('cuadre compara los límites con lo que entra: primero los sueldos, si no el promedio de los meses cerrados', () => {
+test('cuadre compara los límites con lo que entra en un mes normal: los sueldos o, si no hay, el mes cerrado más bajo', () => {
   const categorias = [{id: 'a', limite: 1000}, {id: 'b', limite: '500'}, {id: 'c'}];
   assert.deepEqual(C.cuadre({categorias, ingresos: [{monto: 1000, frecuencia: 'quincenal'}], resumenes: []}), {limites: 1500, entra: 2000, fuente: 'sueldos', queda: 500});
-  assert.deepEqual(C.cuadre({categorias, ingresos: [], resumenes: [{entro: 1000}, {entro: 1400}, {entro: 0}]}), {limites: 1500, entra: 1200, fuente: 'historial', queda: -300});
+  assert.deepEqual(C.cuadre({categorias, ingresos: [], resumenes: [{entro: 1000}, {entro: 1400}, {entro: 0}]}), {limites: 1500, entra: 1000, fuente: 'historial', queda: -500});
   assert.deepEqual(C.cuadre({categorias, ingresos: [], resumenes: []}), {limites: 1500, entra: 0, fuente: null, queda: null});
 });
