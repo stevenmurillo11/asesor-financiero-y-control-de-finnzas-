@@ -16,9 +16,9 @@
   function pintarCuadre(){
     const el = $('presCuadre');
     if (!E.cfg || !E.listo.movs){ el.hidden = true; return; }
-    const actual = mesHoy(), cerrados = C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(m => m !== actual).slice(0, 6);
+    const actual = mesHoy(), cerrados = Plan.mesesCompletos({meses: C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(m => m !== actual), inicio: E.cfg.inicio, movimientos: E.movs}).slice(0, 6);
     const r = C.cuadre({categorias: E.cfg.categorias, ingresos: E.cfg.ingresos, resumenes: cerrados.map(m => C.resumenMes(E.movs, m))});
-    const fuente = r.fuente === 'sueldos' ? `un mes normal te deja ${money(r.entra)}` : `tu mes más bajo de los últimos te dejó ${money(r.entra)}`;
+    const fuente = r.fuente === 'sueldos' ? `en un mes normal te entran ${money(r.entra)}` : `en tu mes más bajo de los últimos te entraron ${money(r.entra)}`;
     el.classList.toggle('falta', r.queda < 0);
     el.innerHTML = r.queda == null ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes.`
       : r.queda >= 0 ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes y ${esc(fuente)}: quedan <b>${esc(money(r.queda))}</b> para ahorrar.`

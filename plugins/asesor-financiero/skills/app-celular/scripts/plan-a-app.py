@@ -23,7 +23,7 @@ import unicodedata
 
 BLOQUES = {'necesidad', 'gusto', 'apartado'}
 PERFILES = {'conservador': 'conservador', 'moderado': 'moderado', 'arriesgado': 'arriesgado', 'agresivo': 'arriesgado'}
-NO_SE = ('desconocid', 'pendiente', 'no se', 'no sabe', 'por definir')
+NO_SE = re.compile(r'\b(desconocid[oa]s?|pendientes?|no se|no sabe|por definir)\b')
 
 
 def _clave(texto):
@@ -43,7 +43,7 @@ def _numero(n):
 def _monto(texto, miles):
     """El primer monto del texto ('$ 293.000 (pago mínimo)' -> 293000). None si no hay o no se sabe."""
     t = texto or ''
-    if any(x in _clave(t) for x in NO_SE):
+    if NO_SE.search(_clave(t)):
         return None
     m = re.search(r'\d[\d.,]*', t)
     if not m:
@@ -58,7 +58,7 @@ def _monto(texto, miles):
 
 def _tasa(texto):
     t = _clave(texto)
-    if not t or any(x in t for x in NO_SE):
+    if not t or NO_SE.search(t):
         return None
     m = re.search(r'\d+(?:[.,]\d+)?', t)
     if not m:
@@ -90,20 +90,20 @@ def _miles(texto):
 
 def _si_no(valor):
     v = _clave(valor or '')
-    if not v or any(x in v for x in NO_SE):
+    if not v or NO_SE.search(v):
         return None
+    if v.startswith(('no', 'ningun', 'sin ')):
+        return False
     if v.startswith('si'):
         return True
-    if v.startswith('no') or v.startswith('ningun'):
-        return False
     return None
 
 
 def _dependientes(valor):
     v = _clave(valor or '')
-    if not v or any(x in v for x in NO_SE):
+    if not v or NO_SE.search(v):
         return None
-    if v.startswith('no') or v.startswith('ningun'):
+    if v.startswith(('no', 'ningun', 'sin ')):
         return False
     return True
 

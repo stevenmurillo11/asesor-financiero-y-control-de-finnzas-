@@ -90,6 +90,12 @@ class Casos(unittest.TestCase):
         self.assertEqual([(d['tipo'], d['saldo'], d['tasa'], d['pagaTotal']) for d in p['deudas']],
                          [('vehiculo', 15200.5, 6.9, None), ('tarjeta', 800, 24, True), ('informal', 1000, 0, None)])
 
+    def test_sin_es_no(self):
+        perfil = "## Hogar\n- Dependientes: sin dependientes\n- Otros ingresos en el hogar: sin otros ingresos\n"
+        p = modulo().armar(perfil, HOY)
+        self.assertIs(p['dependientes'], False)
+        self.assertIs(p['otroIngreso'], False)
+
     def test_sin_deudas(self):
         perfil = "## Deudas\n| Tipo | Saldo | Cuota mensual | Tasa anual | ¿Cara? |\n|---|---|---|---|---|\n| ninguna | | | | |\n"
         self.assertEqual(modulo().armar(perfil, HOY)['deudas'], [])

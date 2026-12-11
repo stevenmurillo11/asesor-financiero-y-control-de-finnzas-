@@ -20,7 +20,8 @@
   // Todas las cuentas de la pestaña, con los meses cerrados que tienen movimientos (del más nuevo al más viejo).
   function cuentas(){
     const cfg = E.cfg, actual = mesHoy(), hoy = hoyStr();
-    const resumenes = C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(x => x < actual).map(x => C.resumenMes(E.movs, x)).filter(r => r.n > 0);
+    const cerrados = Plan.mesesCompletos({meses: C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(x => x < actual), inicio: cfg.inicio, movimientos: E.movs});
+    const resumenes = cerrados.map(x => C.resumenMes(E.movs, x)).filter(r => r.n > 0);
     const base = Plan.baseIngreso({ingresos: cfg.ingresos, resumenes: resumenes.slice(0, 6)});
     const limites = C.centavos((cfg.categorias || []).reduce((s, c) => s + (+c.limite || 0), 0));
     const S = base.normal != null ? C.centavos(base.normal - limites) : null;

@@ -148,3 +148,12 @@ test('saldosViejos avisa las deudas con saldo cuyo dato tiene más de 30 días',
   const d = [{id: 'a', saldo: 100, fecha: '2026-10-01'}, {id: 'b', saldo: 100, fecha: '2026-11-20'}, {id: 'c', saldo: 0, fecha: '2026-01-01'}, {id: 'e', saldo: 50}];
   assert.deepEqual(P.saldosViejos(d, '2026-12-11').map(x => x.id), ['a', 'e']);
 });
+
+test('mesesCompletos quita el mes en que empezó a mitad, salvo que tenga movimientos de antes', () => {
+  const meses = ['2026-11', '2026-10', '2026-09'];
+  const movs = [{tipo: 'gasto', monto: 10, fecha: '2026-10-25'}];
+  assert.deepEqual(P.mesesCompletos({meses, inicio: '2026-10-20', movimientos: movs}), ['2026-11', '2026-09']);
+  assert.deepEqual(P.mesesCompletos({meses, inicio: '2026-10-01', movimientos: movs}), meses);
+  assert.deepEqual(P.mesesCompletos({meses, inicio: '2026-10-20', movimientos: [...movs, {tipo: 'ingreso', monto: 900, fecha: '2026-10-05'}]}), meses);
+  assert.deepEqual(P.mesesCompletos({meses, inicio: undefined, movimientos: movs}), meses);
+});

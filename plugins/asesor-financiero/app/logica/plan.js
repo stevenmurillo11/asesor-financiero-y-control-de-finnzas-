@@ -157,8 +157,17 @@
   // Deudas con saldo cuyo dato tiene más de 30 días (o no tiene fecha): las deudas no bajan solas.
   const saldosViejos = (deudas, hoy) => (deudas || []).filter(d => +d?.saldo > 0 && !(d.fecha && d.fecha >= fechaMas(hoy, -30)));
 
+  // Los meses sin el de inicio cuando la persona empezó a mitad de ese mes y no hay movimientos de antes de su inicio
+  // (de un extracto): ese mes está incompleto y no sirve de mes normal ni de comparación.
+  function mesesCompletos({meses, inicio, movimientos}) {
+    if (typeof inicio !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(inicio) || +inicio.slice(8, 10) <= 1) return meses || [];
+    const mes = inicio.slice(0, 7);
+    const deAntes = (movimientos || []).some(m => typeof m?.fecha === 'string' && m.fecha.slice(0, 7) === mes && m.fecha < inicio);
+    return deAntes ? (meses || []) : (meses || []).filter(x => x !== mes);
+  }
+
   const api = {PAGOS_NORMALES, ingresoNormal, baseIngreso, quedoReal, bloqueDe, necesidades, esCara, ahorroActual, etapa, mezcla, reparto,
-    sueldosExtra, tiempo, proyeccion, deudasSugeridas, saldosViejos};
+    sueldosExtra, tiempo, proyeccion, deudasSugeridas, saldosViejos, mesesCompletos};
   root.Plan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
