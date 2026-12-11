@@ -43,6 +43,10 @@ No recomiendes marcas. Pregunta qué tiene a mano (su banco, plataformas locales
 4. ¿Qué fondos indexados o ETF ofrece y cuál es su costo anual?
 5. ¿Cómo se declaran y se pagan los impuestos de esa inversión en su país? Esto conviene confirmarlo con un contador.
 
+## Si vive en EE. UU.
+
+Dónde invertir pesa tanto como cuánto. El orden general es aprovechar primero la parte del 401(k) que iguala su empleador y usar cuentas con ventajas de impuestos (como una IRA) antes de una cuenta normal. Los límites y las reglas cambian cada año: que lo confirme con un profesional. La pestaña Ayuda de la app muestra esta misma nota.
+
 ## Aviso para cerrar la sección
 
 > Esto es orientación educativa general, basada en lo que me contaste. No es una recomendación personalizada de inversión ni reemplaza a un asesor financiero certificado de tu país. Antes de invertir, revisa los costos, la regulación y los impuestos del producto que elijas.

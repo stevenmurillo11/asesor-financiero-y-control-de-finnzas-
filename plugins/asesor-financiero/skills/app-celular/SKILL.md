@@ -4,6 +4,8 @@ description: Publica en la cuenta de Claude de la persona su propia app del celu
 allowed-tools:
   - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/presupuesto-a-app.py" *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/presupuesto-a-app.py *)
+  - Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/plan-a-app.py" *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/plan-a-app.py *)
   - Bash(cp -R "${CLAUDE_SKILL_DIR}/../../app" *)
 ---
 
@@ -11,7 +13,7 @@ allowed-tools:
 
 Cada persona tiene **su propia** app, publicada en **su** cuenta de Claude: sus gastos quedan en su cuenta y nadie más los ve. La app de otra persona no sirve: quien abre la de otro solo ve "Esta app es personal". Por eso este paso la publica de nuevo para cada quien, con su presupuesto.
 
-La app no hace preguntas: las preguntas y el presupuesto salen de este chat. La app los recibe y desde ahí la persona anota y ajusta (en **Más**).
+Las preguntas y el presupuesto salen de este chat. La app los recibe y desde ahí la persona anota y ajusta (en **Más**). Su pestaña **Ayuda** solo pregunta, si la persona quiere, lo que falte para afinar sus consejos; lo que ya sabes del perfil se lo pasas tú (sección 3).
 
 La **carpeta de datos** te la indica el bloque `<asesor-financiero>` del inicio de sesión. Si no lo tienes, usa `mis-finanzas/` dentro de la carpeta de trabajo.
 
@@ -46,6 +48,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/presupuesto-a-app.py" "<carpeta de datos>/l
 
 El script escribe el presupuesto en JSON. Guárdalo para la sección 5.
 
+Después, los datos que usa la pestaña **Ayuda** de la app para afinar sus consejos (ahorro disponible, deudas, hogar, perfil de inversión y qué categorías son necesidad, gusto o gasto del año):
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/plan-a-app.py" "<carpeta de datos>/perfil.md" --hoy AAAA-MM-DD \
+  --limites "<carpeta de datos>/limites.csv"
+```
+
+Lo que el perfil diga `desconocido` sale vacío: la app se lo pregunta a la persona. Guarda este JSON también para la sección 5.
+
 ## 4. Publicar la app
 
 1. Copia la app a la carpeta de datos, para publicarla desde la carpeta de trabajo:
@@ -60,13 +71,13 @@ El script escribe el presupuesto en JSON. Guárdalo para la sección 5.
 
 ## 5. Dejarle su presupuesto
 
-`db_write` con el `slug` y una sola operación: `{"op": "set", "path": "config/presupuesto", "data": <el JSON del script>}`. Si el documento ya existía (la persona volvió a correr este paso antes de abrir la app), primero `db_get` de `config/presupuesto` para su versión y pásala como `ifVersion`.
+`db_write` con el `slug` y dos operaciones: `{"op": "set", "path": "config/presupuesto", "data": <el JSON de presupuesto-a-app.py>}` y `{"op": "set", "path": "config/plan", "data": <el JSON de plan-a-app.py>}`. Si alguno ya existía (la persona volvió a correr este paso antes de abrir la app), primero `db_get` de ese documento para su versión y pásala como `ifVersion`.
 
-La primera vez que abra la app verá **"Tu asesor te dejó tu presupuesto"** con sus categorías y el botón **Empezar**. Al tocarlo, la app lo guarda en su espacio privado y borra esa copia.
+La primera vez que abra la app verá **"Tu asesor te dejó tu presupuesto"** con sus categorías y el botón **Empezar**. Al tocarlo, la app lo guarda en su espacio privado y borra esa copia. En la pestaña **Ayuda** verá **"Tu asesor actualizó tus datos"** con **Usar estos** o **Dejar los míos**; las dos borran la copia.
 
 ## 6. Actualizar una app que ya tiene
 
-Con el `slug` de su enlace: `get_artifact` (versión y con quién está compartida), `list_files`, copia y lee los archivos como en la sección 4, y `publish_files` con `mode: "replace"`, la `base_version` y, si `read` no es `owner`, `shared_live`. No vuelvas a escribir `config/presupuesto`: sus datos están en la app y no cambian. Si quiere otro presupuesto, que lo ajuste en **Más**.
+Con el `slug` de su enlace: `get_artifact` (versión y con quién está compartida), `list_files`, copia y lee los archivos como en la sección 4, y `publish_files` con `mode: "replace"`, la `base_version` y, si `read` no es `owner`, `shared_live`. No vuelvas a escribir `config/presupuesto`: sus datos están en la app y no cambian. Si quiere otro presupuesto, que lo ajuste en **Más**. Sí actualiza sus datos de la pestaña Ayuda, como en la sección 8.
 
 ## 7. Entregarla
 
@@ -78,3 +89,13 @@ Dale el enlace y dile cómo tenerla en el teléfono, en pocas líneas:
 - Es personal: si otra persona la quiere, que instale el asesor y haga su propia app; un enlace a la suya no le sirve.
 
 Después, en `perfil.md`, cambia la línea a `- App del celular: sí (<enlace>)` y anota en "Historial de cambios": `AAAA-MM-DD: app del celular publicada.`
+
+## 8. Pasarle a la app datos nuevos para sus consejos
+
+Cuando cambien su ahorro, sus deudas, su hogar o su perfil de inversión en `perfil.md` (por ejemplo, al rehacer el presupuesto), y la persona tenga app (`App del celular: sí (<enlace>)`):
+
+1. Corre `plan-a-app.py` como en la sección 3.
+2. `db_get` de `config/plan` en esa app (el `slug` de su enlace): si existe, pasa su versión como `ifVersion`.
+3. `db_write` con `{"op": "set", "path": "config/plan", "data": <el JSON>}`.
+
+No republiques la app para esto. La próxima vez que abra **Ayuda**, la app le ofrece los datos nuevos con **Usar estos** o **Dejar los míos**. Dile en una línea que ya están allá.

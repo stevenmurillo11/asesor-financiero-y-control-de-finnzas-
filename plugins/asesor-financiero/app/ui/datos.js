@@ -74,6 +74,11 @@ App.datos = (() => {
       try { const s = await db.doc('config/presupuesto').get(); return s.exists ? s.data() : null; } catch(e){ return null; }
     },
     borrarPresupuestoDelAsesor: () => db.doc('config/presupuesto').delete(),
+    // Los datos para afinar los consejos que dejó el asesor del chat (config/plan, solo la dueña lo lee). null si no hay o falla.
+    async planDelAsesor(){
+      try { const s = await db.doc('config/plan').get(); return s.exists ? s.data() : null; } catch(e){ return null; }
+    },
+    borrarPlanDelAsesor: () => db.doc('config/plan').delete(),
     borrarMovimiento: id => db.doc(R.movimientos + '/' + id).delete(),
     actualizarMovimiento: (id, campos) => db.doc(R.movimientos + '/' + id).update(campos),
     restaurarMovimiento: m => db.doc(R.movimientos + '/' + m.id).set(m),

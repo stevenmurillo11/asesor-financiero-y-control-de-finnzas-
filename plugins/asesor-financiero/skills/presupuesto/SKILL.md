@@ -129,7 +129,7 @@ No pegues el archivo completo: es largo para leer en un chat. Muestra:
 4. **Inversión:** cuánto y cuándo empieza, según la etapa (dos o tres líneas, con el aviso educativo).
 5. **Plan de ajuste**, solo si hace falta.
 6. Una línea final: dónde quedó guardado y que puede pedir los límites por categoría completos cuando quiera.
-7. Si su perfil no dice `App del celular: sí`, ofrece la app en una línea: "¿Quieres tenerlo en tu celular? Te creo tu propia app con este presupuesto ya cargado." Si dice que sí, usa la skill `asesor-financiero:app-celular`.
+7. Si su perfil no dice `App del celular: sí`, ofrece la app en una línea: "¿Quieres tenerlo en tu celular? Te creo tu propia app con este presupuesto ya cargado." Si dice que sí, usa la skill `asesor-financiero:app-celular`. Si ya tiene app (`App del celular: sí (<enlace>)`), pásale los datos nuevos a su pestaña **Ayuda** con esa misma skill, sección 8, sin republicarla.
 
 Habla como un asesor cercano. Si las noticias no son buenas, dilas con claridad y con un camino concreto. Nada de sermones.
 

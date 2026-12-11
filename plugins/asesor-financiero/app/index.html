@@ -20,6 +20,9 @@
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
   <symbol id="i-sobre" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
   <symbol id="i-grupos" viewBox="0 0 24 24"><path d="M10.5 4.5a8 8 0 1 0 9 9h-9z"/><path d="M13.5 2.5a8 8 0 0 1 8 8h-8z"/></symbol>
+  <symbol id="i-brujula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3L20 18M8.2 15.7L20 6"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
 </defs></svg>
 <div class="wrap">
   <section class="ajena" id="ajena" hidden>
@@ -129,6 +132,100 @@
         <ul class="meses" id="hLista"></ul>
       </section>
     </div>
+  </div>
+
+  <div id="vistaAyuda" hidden>
+    <section class="card" id="ayAsesor" hidden>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-sobre"/></svg>Tu asesor actualizó tus datos</h2>
+      <p id="ayAsesorTxt"></p>
+      <div class="btns"><button class="primary" id="ayAsesorUsar" type="button">Usar estos</button><button class="ghost" id="ayAsesorDejar" type="button">Dejar los míos</button></div>
+      <p class="msg" id="ayAsesorMsg"></p>
+    </section>
+    <p class="hint" id="aySinPres" hidden>Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
+    <div class="ay-pila" id="ayPila">
+      <section class="card" id="ayMes">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-sueldo"/></svg>Tu mes normal</h2>
+        <div class="ay-txt" id="ayMesTxt"></div>
+      </section>
+      <section class="card" id="ayAhorro">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-brujula"/></svg>A dónde va tu ahorro</h2>
+        <div class="ay-txt" id="ayAhorroTxt"></div>
+        <details class="desp">
+          <summary>Cómo invertir</summary>
+          <ul class="ay-puntos">
+            <li>Fondos indexados amplios: muchas empresas en un solo fondo, sin elegir acciones sueltas.</li>
+            <li>De bajo costo: comisión anual por debajo del 0,5 %, ideal cerca del 0,3 %. Con los años, la comisión pesa mucho.</li>
+            <li>Un aporte automático el día que te pagan, aunque sea pequeño. La constancia importa más que el momento.</li>
+            <li>No vendas cuando el mercado cae: las caídas son normales y vender ahí convierte la baja en pérdida.</li>
+            <li>Lo que vas a usar en menos de 3 años no va a acciones: va al fondo de emergencia o a ahorro seguro.</li>
+            <li>Antes de abrir una cuenta, revisa que la entidad esté regulada en tu país, cuánto cobra por manejo y por retirar, y que el dinero esté a tu nombre.</li>
+          </ul>
+        </details>
+        <details class="desp" id="ayUS" hidden>
+          <summary>Nota de EE. UU.</summary>
+          <p>Dónde invertir pesa tanto como cuánto. En EE. UU., el orden general es aprovechar primero la parte del 401(k) que iguala tu empleador y usar cuentas con ventajas de impuestos (como una IRA) antes de una cuenta normal. Confírmalo con un profesional.</p>
+        </details>
+      </section>
+      <section class="card" id="ayRecortes">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-tijera"/></svg>Dónde recortar</h2>
+        <div class="ay-txt" id="ayRecortesTxt"></div>
+        <ul class="ay-recortes" id="ayRecortesLista"></ul>
+        <p class="hint ay-pie" id="ayRecortesPie"></p>
+      </section>
+      <section class="card" id="ayAfinar">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-ajustes"/></svg>Para afinar tus consejos</h2>
+        <p class="hint">Todo es opcional. Cada respuesta se guarda sola y solo tú la ves.</p>
+        <form id="ayAhorroForm" class="ay-fila">
+          <label for="ayAhorroIn">¿Cuánto tienes ahorrado que podrías sacar en una semana?</label>
+          <div class="ay-en-linea"><input id="ayAhorroIn" inputmode="decimal" autocomplete="off" placeholder="0"><button class="ghost" type="submit">Guardar</button></div>
+          <p class="hint" id="ayAhorroNota"></p>
+        </form>
+        <h3 class="ay-sub">Deudas</h3>
+        <ul class="lista-ajuste" id="ayDeudas"></ul>
+        <ul class="ay-pistas" id="ayDeudasPistas"></ul>
+        <div class="btns"><button class="ghost" type="button" id="ayDeudaNueva">Agregar una deuda</button></div>
+        <form id="ayDeudaForm" class="ay-deuda" hidden>
+          <input type="hidden" id="ayDId">
+          <input type="hidden" id="ayDFijo">
+          <label for="ayDNombre">Qué es</label>
+          <input id="ayDNombre" maxlength="40" autocomplete="off" placeholder="Préstamo del carro">
+          <label for="ayDTipo">Tipo</label>
+          <select id="ayDTipo">
+            <option value="tarjeta">Tarjeta de crédito</option>
+            <option value="consumo">Crédito de consumo o libre inversión</option>
+            <option value="vehiculo">Préstamo del carro o la moto</option>
+            <option value="estudio">Crédito de estudio</option>
+            <option value="vivienda">Hipoteca o vivienda</option>
+            <option value="informal">Préstamo de un familiar, un amigo o informal</option>
+            <option value="otra">Otra</option>
+          </select>
+          <div class="two">
+            <div><label for="ayDSaldo">Lo que debes hoy</label><input id="ayDSaldo" inputmode="decimal" autocomplete="off"></div>
+            <div><label for="ayDCuota">Cuota al mes</label><input id="ayDCuota" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="two">
+            <div><label for="ayDTasa">Tasa anual (%)</label><input id="ayDTasa" inputmode="decimal" autocomplete="off" placeholder="Si no la sabes, déjala vacía"></div>
+            <div id="ayDPagaBox"><label for="ayDPaga">¿La pagas completa cada mes?</label><select id="ayDPaga"><option value="">No sé</option><option value="si">Sí</option><option value="no">No</option></select></div>
+          </div>
+          <div class="btns"><button class="primary" type="submit" id="ayDGuardar">Guardar deuda</button><button class="ghost" type="button" id="ayDCancelar">Cancelar</button></div>
+        </form>
+        <p class="msg" id="ayDeudaMsg"></p>
+        <h3 class="ay-sub">Tu hogar</h3>
+        <p class="ay-preg" id="ayOtroLbl">¿Alguien más en tu hogar tiene ingresos?</p>
+        <div class="pills" role="radiogroup" aria-labelledby="ayOtroLbl" data-campo="otroIngreso"><button type="button" class="pill" role="radio" data-v="si">Sí</button><button type="button" class="pill" role="radio" data-v="no">No</button></div>
+        <p class="ay-preg" id="ayDepLbl">¿Alguien depende de tu dinero (hijos, un familiar)?</p>
+        <div class="pills" role="radiogroup" aria-labelledby="ayDepLbl" data-campo="dependientes"><button type="button" class="pill" role="radio" data-v="si">Sí</button><button type="button" class="pill" role="radio" data-v="no">No</button></div>
+        <p class="hint">Si pagas el colegio o los gastos de alguien, cuenta como dependiente.</p>
+        <h3 class="ay-sub" id="ayPerfilLbl">Si tu inversión baja un 20 % en un mes, ¿qué harías?</h3>
+        <div class="opciones" role="radiogroup" aria-labelledby="ayPerfilLbl">
+          <label class="opcion"><input type="radio" name="ayPerfil" value="conservador"><span><b>Vendería para no perder más</b><small>Perfil conservador.</small></span></label>
+          <label class="opcion"><input type="radio" name="ayPerfil" value="moderado"><span><b>Esperaría a que se recupere</b><small>Perfil moderado.</small></span></label>
+          <label class="opcion"><input type="radio" name="ayPerfil" value="arriesgado"><span><b>Compraría más, porque está barato</b><small>Perfil arriesgado. Cuenta solo con el fondo de emergencia completo.</small></span></label>
+        </div>
+        <p class="msg" id="ayAfinarMsg"></p>
+      </section>
+    </div>
+    <p class="aviso-edu">Esto es orientación educativa general con tus números. No es una recomendación personalizada de inversión ni reemplaza a un asesor financiero certificado. Antes de invertir, revisa costos, regulación e impuestos.</p>
   </div>
 
   <div id="vistaMas" hidden>
@@ -349,6 +446,7 @@
 <nav class="barra" aria-label="Secciones">
   <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Hoy</span></button>
   <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historial</span></button>
+  <button type="button" id="navAyuda" data-vista="ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Ayuda</span></button>
   <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
 </nav>
 <button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -363,6 +461,8 @@
 <script src="logica/curva.js"></script>
 <script src="logica/grupos.js"></script>
 <script src="logica/desglose.js"></script>
+<script src="logica/plan.js"></script>
+<script src="logica/recortes.js"></script>
 <script src="ui/base.js"></script>
 <script src="ui/grupos.js"></script>
 <script src="ui/datos.js"></script>
@@ -373,6 +473,7 @@
 <script src="ui/movs.js"></script>
 <script src="ui/avisos.js"></script>
 <script src="ui/mas.js"></script>
+<script src="ui/ayuda.js"></script>
 <script src="ui/app.js"></script>
 </body>
 </html>

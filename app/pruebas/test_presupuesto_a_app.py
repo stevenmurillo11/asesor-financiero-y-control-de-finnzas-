@@ -44,8 +44,12 @@ class Categorias(unittest.TestCase):
         self.por_id = {c['id']: c for c in self.doc['categorias']}
 
     def test_fijo_y_variable(self):
-        self.assertEqual(self.por_id['arriendo'], {'id': 'arriendo', 'nombre': 'Arriendo', 'limite': 900000, 'clase': 'fijo'})
+        self.assertEqual(self.por_id['arriendo'], {'id': 'arriendo', 'nombre': 'Arriendo', 'limite': 900000, 'clase': 'fijo', 'bloque': 'necesidad'})
         self.assertEqual(self.por_id['mercado']['clase'], 'dia')
+
+    def test_bloque_de_cada_categoria(self):
+        self.assertEqual(self.por_id['streaming']['bloque'], 'gusto')
+        self.assertEqual(self.por_id['gastos-del-ano-o-unicos']['bloque'], 'apartado')
 
     def test_cuota_y_anual_son_fijos_e_ids_sin_tildes(self):
         self.assertEqual(self.por_id['tarjeta-de-credito']['clase'], 'fijo')

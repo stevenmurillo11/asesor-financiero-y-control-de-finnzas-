@@ -6,7 +6,8 @@ Uso:
         [--insistencia "alta"] [--sueldo "3200000;quincenal;15,30"] [--dias-fijos "Arriendo=5;Internet y celular=10"]
 
 - limites.csv: el que escribe la skill presupuesto (filas categoria;bloque;tipo;limite; "# miles=" dice el
-  separador de miles). variable -> día a día; fijo, cuota y anual -> fijo.
+  separador de miles). variable -> día a día; fijo, cuota y anual -> fijo. El bloque (necesidad, gusto o apartado)
+  va en cada categoría: con él la pestaña Ayuda sabe cuánto son los gastos necesarios.
 - --insistencia: la palabra del perfil (suave, normal, alta, muy alta).
 - --sueldo: monto mensual neto;frecuencia;días. Mensual y quincenal se cargan (en quincenal, la mitad cada día);
   cada dos semanas o semanal no (piden la fecha de un pago real: se agregan en la app, en Más).
@@ -21,6 +22,7 @@ import sys
 import unicodedata
 
 CLASE = {'variable': 'dia', 'fijo': 'fijo', 'cuota': 'fijo', 'anual': 'fijo'}
+BLOQUES = {'necesidad', 'gusto', 'apartado'}
 INSISTENCIA = {'suave': 'suave', 'normal': 'normal', 'alta': 'normal', 'muy alta': 'muy'}
 
 
@@ -68,8 +70,11 @@ def _categorias(texto):
         f = l.split(';')
         if len(f) < 4:
             raise ValueError(f'Fila sin las cuatro columnas: {l}')
-        nombre, tipo = f[0].strip(), f[2].strip().lower()
-        filas.append({'id': _id(nombre), 'nombre': nombre, 'limite': _monto(f[3], miles), 'clase': CLASE.get(tipo, 'dia')})
+        nombre, bloque, tipo = f[0].strip(), _clave(f[1]), f[2].strip().lower()
+        fila = {'id': _id(nombre), 'nombre': nombre, 'limite': _monto(f[3], miles), 'clase': CLASE.get(tipo, 'dia')}
+        if bloque in BLOQUES:
+            fila['bloque'] = bloque
+        filas.append(fila)
     return filas
 
 
