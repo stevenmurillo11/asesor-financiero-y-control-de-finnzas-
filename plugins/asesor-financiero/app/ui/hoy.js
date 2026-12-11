@@ -1,5 +1,5 @@
 // Pestaña Hoy: cuánto puedes gastar hoy, días por anotar, sueldo por confirmar, próximos 14 días,
-// categorías y movimientos del mes. También la lista de días pendientes y el calendario.
+// los 5 grupos con sus categorías y los movimientos del mes. También la lista de días pendientes y el calendario.
 let borrado = null, calMes = null, calSel = null;
 const selDias = new Set(), pospuestosAqui = new Set();
 
@@ -27,14 +27,14 @@ function pintarHoy(){
     revisarAsesor();
     $('hoyLbl').textContent = 'Sin presupuesto'; $('hoyNum').hidden = true;
     $('hoySub').textContent = asesorDoc ? 'Tu asesor ya lo armó: revísalo aquí abajo.' : 'Aún no hay presupuesto guardado.';
-    $('vacio').hidden = !!asesorDoc; pintarAsesor(); pintarCategorias(mes); pintarLista(mes); return;
+    $('vacio').hidden = !!asesorDoc; pintarAsesor(); pintarGrupos(mes); pintarLista(mes); return;
   }
   $('vacio').hidden = true; $('asesorCard').hidden = true; $('hoyNum').hidden = false;
   pintarHeroe(hoy);
   pintarPendientes(hoy);
   pintarSueldo(hoy);
   pintarProximos(hoy);
-  pintarCategorias(mes);
+  pintarGrupos(mes);
   pintarLista(mes);
   if ($('diasDlg').open) pintarDias(hoy);
   if ($('calDlg').open) pintarCal();
@@ -42,7 +42,7 @@ function pintarHoy(){
 
 function pintarHeroe(hoy){
   const r = Ritmo.puedesGastarHoy({categorias: E.cfg.categorias || [], movimientos: E.movs, hoy, inicio: E.cfg.inicio});
-  const racha = E.listo.dias && C.fechaValida(E.cfg.inicio) ? Dias.racha({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs}) : null;
+  const racha = E.listo.dias && C.fechaValida(E.cfg.inicio) ? Dias.racha({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs, mesesDocs: E.meses}) : null;
   const num = $('hoyNum');
   if (r.pasadoMes){
     $('hoyLbl').textContent = 'Te pasaste este mes';
@@ -63,7 +63,7 @@ function pintarHeroe(hoy){
 
 function pintarPendientes(hoy){
   if (!E.listo.dias){ $('pendientes').hidden = true; return; }
-  const pd = Dias.diasPendientes({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs});
+  const pd = Dias.diasPendientes({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs, mesesDocs: E.meses});
   const n = pd.fechas.length;
   $('pendientes').hidden = !n;
   if (!n) return;
@@ -117,36 +117,43 @@ function pintarProximos(hoy){
   $('proximos').innerHTML = lista.map(filaProximo).join('') || '<li class="nada">Nada programado en estos días.</li>';
 }
 
-function pintarCategorias(mes){
-  const cats = E.cfg?.categorias || [], porCat = C.resumenMes(E.movs, mes).porCategoria, tol = Ritmo.tolerancia(E.cfg);
-  $('cats').innerHTML = cats.map(c => {
-    const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = Ritmo.nivelBarra(v, c.limite, tol);
-    return `<div class="cat ${cls}"><b>${esc(c.nombre)}${(c.clase || 'dia') === 'fijo' ? '<span class="tag">fijo</span>' : ''}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
-  }).join('') || '<p class="hint">Sin categorías todavía.</p>';
-  $('gruposHoy').innerHTML = GruposVista.html(Grupos.resumir(cats, porCat), {vacio: 'Todavía no hay gastos este mes.'});
+// Los 5 grupos de este mes; cada categoría lleva su barra contra el límite.
+function pintarGrupos(mes){
+  const cats = E.cfg?.categorias || [], porCat = C.resumenMes(E.movs, mes).porCategoria;
+  $('gruposHoy').innerHTML = GruposVista.html(Grupos.resumir(cats, porCat), {clave: 'gruposHoy', vacio: 'Todavía no hay gastos este mes.',
+    limites: Object.fromEntries(cats.map(c => [c.id, c])), tol: Ritmo.tolerancia(E.cfg)});
 }
+GruposVista.alTocar('gruposHoy', ({cats, titulo}) => App.movs.abrir({titulo, meses: [mesHoy()], categorias: cats, periodo: mesLargo(mesHoy()).toLowerCase(),
+  vacio: 'Todavía no hay gastos aquí este mes.'}));
 
+const EN_HOY = 8;
+function movsDelMes(mes){
+  return E.movs.filter(g => C.mesDe(g) === mes).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || '').localeCompare(a.creado || ''));
+}
 function pintarLista(mes){
-  const delMes = E.movs.filter(g => C.mesDe(g) === mes);
-  const orden = [...delMes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || '').localeCompare(a.creado || ''));
-  const tag = g => g.ejemplo ? '<span class="tag">ejemplo</span>' : g.origen === 'fijo' ? '<span class="tag">fijo</span>' : g.origen === 'extracto' ? '<span class="tag">extracto</span>' : g.origen === 'sueldo' ? '<span class="tag">sueldo</span>' : '';
-  $('lista').innerHTML = orden.slice(0, 15).map(g => `<li><span class="d">${esc(fechaCorta(g.fecha))}</span><span class="n">${esc(g.nota || catNombre(g.categoria))}${tag(g)}<small>${g.tipo === 'ahorro' ? '→ ahorro' : esc(catNombre(g.categoria))}${g.origen === 'voz' ? ' · por voz' : ''}</small></span><span class="m ${g.tipo === 'ingreso' ? 'in' : g.tipo === 'ahorro' ? 'ah' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span><button class="x" data-del="${esc(g.id)}" aria-label="Borrar">×</button></li>`).join('') || '<li class="nada">Nada anotado este mes todavía.</li>';
+  const orden = movsDelMes(mes);
+  $('lista').innerHTML = orden.slice(0, EN_HOY).map(g => App.movs.fila(g)).join('') || '<li class="nada">Nada anotado este mes todavía.</li>';
+  $('verTodos').hidden = orden.length <= EN_HOY;
+  $('verTodos').textContent = `Ver los ${orden.length} del mes`;
   $('borrarEj').hidden = !E.movs.some(g => g.ejemplo);
 }
+$('verTodos').addEventListener('click', () => App.movs.abrir({titulo: 'Movimientos del mes', meses: [mesHoy()], tipos: App.movs.TODOS, orden: 'fecha', periodo: mesLargo(mesHoy()).toLowerCase()}));
 
-$('lista').addEventListener('click', async e => {
-  const b = e.target.closest('[data-del]'); if (!b || !App.datos.listo) return;
-  const g = E.movs.find(x => x.id === b.dataset.del); if (!g) return;
-  const que = g.nota || catNombre(g.categoria);
+// Borrar pide confirmación y deja Deshacer unos segundos. Lo usa la hoja para corregir un movimiento.
+async function borrarConConfirmar(g){
+  if (!g || !App.datos.listo) return;
+  const que = Desglose.limpiar(g.nota) || catNombre(g.categoria);
   const ok = await confirmar({
     titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : g.tipo === 'ahorro' ? '¿Borrar este movimiento al ahorro?' : '¿Borrar este gasto?',
     texto: 'Se quita de tu mes y de tus totales.',
     detalle: `${esc(que)} · <b>${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</b> · ${esc(fechaCorta(g.fecha))}`
   });
   if (!ok) return;
-  try { await App.datos.borrarMovimiento(g.id); borrado = g; toast(`Borrado: ${g.nota || catNombre(g.categoria)}.`, true); }
+  try { await App.datos.borrarMovimiento(g.id); borrado = g; toast(`Borrado: ${que}.`, true); }
   catch(err){ toast('No se pudo borrar.'); }
-});
+}
+
+$('lista').addEventListener('click', e => { const b = e.target.closest('[data-mov]'); if (b) App.agregar.editar(b.dataset.mov); });
 $('deshacer').addEventListener('click', async () => {
   if (!borrado || !App.datos.listo) return; const g = borrado; borrado = null;
   try { await App.datos.restaurarMovimiento(g); toast('Listo, volvió.'); } catch(err){ toast('No se pudo deshacer.'); }
@@ -170,7 +177,7 @@ $('btnMiDia').addEventListener('click', () => App.agregar.miDia());
 // ---- Días pendientes ----
 const ACCIONES = {nada: 'listo', todo: 'listo', olvido: 'sin-recuerdo'};
 function pintarDias(hoy){
-  const pd = Dias.diasPendientes({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs});
+  const pd = Dias.diasPendientes({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs, mesesDocs: E.meses});
   const sin = new Set(pd.sinRecuerdo);
   for (const f of [...selDias]) if (!pd.fechas.includes(f)) selDias.delete(f);
   $('diasLista').innerHTML = pd.fechas.map(f => `<li data-dia="${f}">

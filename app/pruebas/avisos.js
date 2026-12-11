@@ -83,7 +83,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   ok(!(await abierta(p)), 'tolerancia: $10 de más no abre la pantalla roja');
   ok(await p.isVisible('#franja') && !(await p.$eval('#franja', el => el.classList.contains('pasado'))), 'tolerancia: la franja no es roja');
   ok((await p.textContent('#franja')).includes('Vas en el 107% de Comida'), 'tolerancia: la franja dice el porcentaje: ' + await p.textContent('#franja'));
-  ok(await p.$eval('#cats', el => [...el.querySelectorAll('.cat')].find(c => c.textContent.includes('Comida')).classList.contains('warn')), 'tolerancia: la barra de Comida es ámbar');
+  ok(await p.$eval('#gruposHoy', el => [...el.querySelectorAll('.catb')].find(c => c.textContent.includes('Comida')).classList.contains('warn')), 'tolerancia: la barra de Comida es ámbar');
   ok(!(await p.$eval('#hoyNum', el => el.classList.contains('over'))), 'tolerancia: el número grande no es rojo');
   await p.click('#btnAgregar'); await p.click('[data-agregar="gasto"]'); await p.click('.pill[data-cat="comida"]'); await p.waitForTimeout(100);
   ok(!(await p.isVisible('#pasadoAviso')), 'tolerancia: al elegir Comida no insiste');

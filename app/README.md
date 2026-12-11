@@ -2,27 +2,32 @@
 
 Una página de Claude (un *artifact*) pensada para el celular. Es la cara visible del asesor financiero: muestra cómo va el mes, deja anotar gastos e ingresos a mano o por voz, y avisa, con la insistencia que la persona eligió, cuando se acerca al límite o se pasa.
 
-Esta es la **entrega 1** del diseño en [`docs/superpowers/specs/2026-12-10-app-completa-design.md`](../docs/superpowers/specs/2026-12-10-app-completa-design.md): la base, la pestaña Hoy, los avisos, la hoja para agregar y los ajustes. La pestaña Plan llega en la próxima entrega.
+Esta es la **entrega 1** del diseño en [`docs/superpowers/specs/2026-12-10-app-completa-design.md`](../docs/superpowers/specs/2026-12-10-app-completa-design.md): la base, la pestaña Hoy, los avisos, la hoja para agregar y los ajustes. La pestaña Plan llega en una entrega futura y, mientras no exista, no aparece en la barra.
 
 ## Las pestañas
 
-La barra de abajo tiene **Hoy · Historial · Plan · Más** y un botón **+** para agregar.
+La barra de abajo tiene **Hoy · Historial · Más** y un botón **+** para agregar.
 
 ### Hoy
 
 - **"Puedes gastar hoy"**: lo que queda del dinero del día a día en el mes, repartido entre los días que faltan. No cambia con la hora: baja con cada gasto. Debajo dice si hoy vas por encima del ritmo, cuánto queda para el resto del mes y la racha de días anotados.
-- **Días por anotar**: cuántos días faltan y cuáles ("Te faltan 3 días por anotar: 6 a 8 de diciembre"). Al tocarlo se abre la lista para marcar cada día como "no gasté nada", "ya anoté todo" o "no me acuerdo" (ese queda esperando el extracto), o para anotar sus gastos.
-- **¿Te llegó tu sueldo?**: el día que toca un sueldo configurado en Más, la app pregunta. "Sí" lo anota con un toque; "Llegó otro monto" deja escribir la cifra; "Todavía no" vuelve a preguntar después.
+- **Días por anotar**: cuántos días faltan y cuáles (un mes confirmado, por ejemplo cargado de extractos, no deja días pendientes) ("Te faltan 3 días por anotar: 6 a 8 de diciembre"). Al tocarlo se abre la lista para marcar cada día como "no gasté nada", "ya anoté todo" o "no me acuerdo" (ese queda esperando el extracto), o para anotar sus gastos.
+- **¿Te llegó tu sueldo?**: el día que toca un sueldo configurado en Más, la app pregunta. "Sí" lo anota con un toque; "Llegó otro monto" deja escribir la cifra; "Todavía no" vuelve a preguntar después. Si ya hay un ingreso parecido (±20 % del monto, ±4 días), anotado a mano, por voz o del extracto, no pregunta: así el sueldo no se cuenta dos veces.
 - **Próximos 14 días** (pagos fijos y sueldos) y un **calendario** del mes.
-- **Barras por categoría** y **últimos movimientos**. Para borrar uno, la app pide confirmación y después deja **Deshacer** unos segundos.
+- **En qué se te va**: los gastos del mes en 5 grupos. Tocar un grupo lo abre con sus categorías y la barra de cada una contra su límite; el grupo avisa si alguna va cerca del límite o pasada. Tocar una categoría (o «Ver todo lo de…») abre la **hoja de movimientos**.
+- **Movimientos del mes**: los 8 más nuevos y «Ver los N del mes». Tocar uno abre la hoja para **corregirlo** (monto, categoría, nota, fecha) o **borrarlo**; borrar pide confirmación y deja **Deshacer** unos segundos.
+
+### La hoja de movimientos
+
+Lo que hay detrás de una categoría, un grupo, un mes o una búsqueda. **Por comercio** junta las compras del mismo lugar («Uber Trip · 6 veces · $84,20»), del mayor total al menor; tocar un comercio despliega cada compra. **Por fecha** lista todo, del más nuevo al más viejo. Las descripciones del banco se muestran legibles («SUPERMERCADO LA CANASTA 0412» → «Supermercado la Canasta»); lo guardado no cambia. Un movimiento corregido lleva la marca «corregido» y uno con fecha futura, «programado».
 
 ### Historial
 
-El resultado de cada mes (lo que entró menos lo que salió), una gráfica por mes y el total del período, sin contar el mes en curso. Al tocar un mes se ve su detalle por categoría contra los límites que tenía **ese** mes. Lo que se pasa al ahorro se muestra aparte y no cuenta como gasto. Los meses pasados salen "sin confirmar" hasta que la persona los confirma.
+El resultado de cada mes (lo que entró menos lo que salió), una gráfica por mes y el total del período, sin contar el mes en curso. Al tocar un mes se ve su detalle por categoría contra los límites que tenía **ese** mes. Lo que se pasa al ahorro se muestra aparte y no cuenta como gasto. «En qué se te fue» muestra el promedio al mes por grupo; tocar una categoría abre sus movimientos de esos meses. En el detalle de un mes, cada categoría se puede tocar, y «Ver todos los movimientos del mes» abre la lista completa. El **buscador** encuentra movimientos por su descripción en todo el historial («uber», «arriendo», «4421»). Los meses pasados salen "sin confirmar" hasta que la persona los confirma.
 
 ### Más
 
-- **Mi presupuesto**: nombre, límite y clase de cada categoría. «Día a día» cuenta para "Puedes gastar hoy"; «Fijo» es para pagos que ya se sabe cuánto son. Al quitar una categoría, sus movimientos se quedan.
+- **Mi presupuesto**: arriba, si cuadra: lo que suman los límites contra lo que entra al mes (los sueldos de abajo o, si no hay, el promedio de los meses cerrados). Después, nombre, límite, clase y grupo de cada categoría. «Día a día» cuenta para "Puedes gastar hoy"; «Fijo» es para pagos que ya se sabe cuánto son. Al quitar una categoría, sus movimientos se quedan.
 - **Pagos fijos**: se anotan solos el día que tocan.
 - **Sueldos**: mensual, quincenal (dos días fijos), cada 2 semanas o semanal, con la fecha de un pago real.
 - **Qué tan insistente soy**:
@@ -74,14 +79,17 @@ python3 herramientas/csv-a-app.py mis-finanzas/movimientos.csv presupuesto.json 
 | `logica/dias.js` | Días pendientes, racha y rangos de fechas |
 | `logica/calendario.js` | Fechas de sueldo, sueldos por confirmar, próximos días y calendario |
 | `logica/migracion.js` | El paso de los datos viejos al espacio privado |
+| `logica/grupos.js` | Los 5 grupos y a cuál va cada categoría |
+| `logica/desglose.js` | Descripciones legibles, filtrar movimientos y juntarlos por comercio |
 | `ui/base.js` | Ayudas comunes y el estado de la app (`App.estado`) |
 | `ui/datos.js` | Todo lo que lee o escribe en la base de datos (`App.datos`) |
 | `ui/nav.js` | La barra de abajo |
 | `ui/hoy.js` | La pestaña Hoy, los días por anotar y el calendario |
 | `ui/historial.js` | La pestaña Historial |
-| `ui/plan.js` | La pestaña Plan (llega en la próxima entrega) |
 | `ui/mas.js` | La pestaña Más |
-| `ui/agregar.js` | La hoja + y Mi día |
+| `ui/agregar.js` | La hoja +, corregir un movimiento y Mi día |
+| `ui/grupos.js` | Los 5 grupos que se abren con sus categorías |
+| `ui/movs.js` | La hoja de movimientos |
 | `ui/avisos.js` | La franja y la pantalla de aviso |
 | `ui/app.js` | El arranque |
 | `datos-ejemplo.json` | Presupuesto y 12 movimientos de ejemplo (ficticios) |

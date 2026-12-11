@@ -32,7 +32,7 @@ const respuesta = {movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado'
       console.log('hero:', await p.textContent('#hoyLbl'), await p.textContent('#hoyNum'), '|', await p.textContent('#hoySub'));
       await p.click('#btnAgregar'); await p.click('[data-agregar="gasto"]'); await p.fill('#monto', '20'); await p.click('.pill[data-cat="salidas"]'); await p.click('#rapido button[type=submit]'); await p.waitForTimeout(150);
       console.log('rapido:', await p.textContent('#toastTxt'));
-      await p.click('#lista .x'); await p.waitForTimeout(150); await p.click('#confSi'); await p.waitForTimeout(150);
+      await p.click('#lista [data-mov]'); await p.waitForTimeout(150); await p.click('#editBorrar'); await p.waitForTimeout(150); await p.click('#confSi'); await p.waitForTimeout(150);
       console.log('toast:', await p.textContent('#toastTxt'));
       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
       console.log('scrollWidth 390 ->', sw);

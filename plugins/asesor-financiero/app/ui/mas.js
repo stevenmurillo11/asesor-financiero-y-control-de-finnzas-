@@ -12,8 +12,23 @@
   const nuevoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const FREC = {mensual: 'una vez al mes', quincenal: 'dos veces al mes', 'cada-2-semanas': 'cada 2 semanas', semanal: 'cada semana'};
 
+  // ¿Cuadra el presupuesto? La suma de los límites contra lo que entra (sueldos de abajo o promedio de los meses cerrados).
+  function pintarCuadre(){
+    const el = $('presCuadre');
+    if (!E.cfg || !E.listo.movs){ el.hidden = true; return; }
+    const actual = mesHoy(), cerrados = C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(m => m !== actual).slice(0, 6);
+    const r = C.cuadre({categorias: E.cfg.categorias, ingresos: E.cfg.ingresos, resumenes: cerrados.map(m => C.resumenMes(E.movs, m))});
+    const fuente = r.fuente === 'sueldos' ? `tus sueldos dejan ${money(r.entra)}` : `en tus últimos meses te entró en promedio ${money(r.entra)}`;
+    el.classList.toggle('falta', r.queda < 0);
+    el.innerHTML = r.queda == null ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes.`
+      : r.queda >= 0 ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes y ${esc(fuente)}: quedan <b>${esc(money(r.queda))}</b> para ahorrar.`
+      : `Tus límites suman <b>${esc(money(r.limites))}</b> al mes, pero ${esc(fuente)}: te faltan <b>${esc(money(-r.queda))}</b>. Baja algún límite.`;
+    el.hidden = false;
+  }
+
   function pintar(){
     if (!E.listo.cfg) return;
+    pintarCuadre();
     const c = cfg();
     const f = JSON.stringify([E.cfg ? 1 : 0, c.categorias, c.fijos, c.ingresos, c.insistencia]);
     if (f === firma) return;

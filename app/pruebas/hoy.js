@@ -76,8 +76,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
 
   await p.click('#navHist'); await p.waitForTimeout(100);
   ok(await p.isVisible('#vistaHist') && !(await p.isVisible('#vistaHoy')) && await p.getAttribute('#navHist', 'aria-current') === 'page', 'la barra lleva a Historial');
-  await p.click('#navPlan'); await p.waitForTimeout(100);
-  ok((await txt('#vistaPlan')).includes('Llega en la próxima entrega'), 'Plan dice que llega después');
+  ok(!(await p.$('#navPlan')), 'la barra ya no muestra Plan, que todavía no existe');
   await p.click('#navHoy'); await p.waitForTimeout(100);
   const sw = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(sw <= 390, 'no se sale de lo ancho del celular (' + sw + ')');

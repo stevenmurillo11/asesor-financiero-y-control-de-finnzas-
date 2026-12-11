@@ -1,6 +1,6 @@
-// Barra de navegación de abajo: Hoy · Historial · Plan · Más.
+// Barra de navegación de abajo: Hoy · Historial · Más. (Plan vuelve cuando exista.)
 App.nav = (() => {
-  const VISTAS = {hoy: ['vistaHoy', 'Hoy'], hist: ['vistaHist', 'Historial'], plan: ['vistaPlan', 'Plan'], mas: ['vistaMas', 'Más']};
+  const VISTAS = {hoy: ['vistaHoy', 'Hoy'], hist: ['vistaHist', 'Historial'], mas: ['vistaMas', 'Más']};
   const nav = {actual: 'hoy', ver};
   function ver(v){
     if (!VISTAS[v]) return;

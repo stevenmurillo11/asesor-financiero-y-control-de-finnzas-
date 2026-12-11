@@ -236,7 +236,7 @@ button:disabled{opacity:.45;cursor:default}
 #miDiaLista li{grid-template-columns:4.2em minmax(0,1fr) auto}
 
 /* Más */
-.fila-cat{display:grid;grid-template-columns:7em minmax(0,1fr) 6.5em 44px;grid-template-areas:"n n l x" "c g g g";gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
+.fila-cat{display:grid;grid-template-columns:5.5em 7.2em minmax(0,1fr) 44px;grid-template-areas:"n n n x" "l c g g";gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
 .fila-cat [data-k=nombre]{grid-area:n;font-weight:500}
 .fila-cat [data-k=limite]{grid-area:l;text-align:right;font-variant-numeric:tabular-nums}
 .fila-cat [data-k=clase]{grid-area:c}
@@ -269,12 +269,55 @@ body[data-ajena] .wrap>:not(#ajena),body[data-ajena] .barra,body[data-ajena] .fa
 .gbarra{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;margin:2px 0 10px}
 .gbarra i{flex-basis:0;min-width:3px;transition:opacity .15s}
 .glista{list-style:none;margin:0;padding:0}
-.glista li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--linea);transition:opacity .15s}
+.glista>li{border-top:1px solid var(--linea);transition:opacity .15s}
+.gfila{width:100%;display:grid;grid-template-columns:10px minmax(0,1fr) auto 14px;gap:2px 10px;align-items:start;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;padding:10px 0;font-weight:400}
+.gfila:focus-visible{outline-offset:-2px}
+.gfila .ch,.com .ch{color:var(--tinta-2);font-size:20px;line-height:1.2;transition:transform .15s}
+.abierto>.gfila .ch,.abierto>.com .ch{transform:rotate(90deg)}
+.abierto>.gfila small.cats{display:none}
 .glista .sw{margin-top:6px}
+.gdet{margin:0 0 12px;padding:2px 12px 10px;background:var(--hondo);border-radius:12px}
+.catb{width:100%;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;font-weight:400;min-height:0}
+.catb .bar{display:block}
+.catb:focus-visible{outline-offset:-2px}
+.gtodo{width:100%;margin-top:8px}
+.badge.over{border-color:var(--coral);color:var(--coral-texto)}
 .glista b{font-weight:500}
 .glista small{display:block;color:var(--tinta-2);font-size:13px}
 .glista .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .glista .v strong{font-weight:600}
-.glista li.cero{opacity:.55}
+.glista>li.cero{opacity:.55}
 .grupos .apagado{opacity:.35}
-@media(prefers-reduced-motion:reduce){.gbarra i,.glista li{transition:none}}
+@media(prefers-reduced-motion:reduce){.gbarra i,.glista li,.gfila .ch,.com .ch{transition:none}}
+
+/* Filas tocables (movimientos) y la hoja de movimientos */
+.list.toca li{display:block;padding:0}
+.fila{width:100%;display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:56px;padding:6px 16px;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;font-weight:400}
+.fila:focus-visible,.com:focus-visible{outline-offset:-3px}
+.list .t,.clist .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .n small .tag{margin-left:6px}
+.conf .list.toca .fila{padding:6px 20px}
+.orden{margin:12px 0 8px}
+.clist{list-style:none;margin:0 -20px;padding:0}
+.clist>li{border-top:1px solid var(--linea)}
+.com{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;min-height:56px;padding:8px 20px;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;font-weight:400}
+.com[data-mov]{grid-template-columns:minmax(0,1fr) auto}
+.com .n small{display:block;color:var(--tinta-2);font-size:13px}
+.com .m{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.com .m.in{color:var(--agua)}.com .m.ah{color:var(--cielo)}
+.clist .sub{margin:0;background:var(--hondo)}
+.clist .sub li:nth-child(even){background:rgba(255,255,255,.04)}
+.pie{margin:14px 0 0;font-size:14px}
+#movsSub{margin:0}
+.hoja-top .redondo{flex:none}
+.origen{margin:12px 0 0;font-size:14px}
+.peligro-txt{color:var(--coral-texto)}
+
+/* Buscador de Historial y cuadre del presupuesto */
+.buscar{display:flex;gap:8px;margin:12px 0 0}
+.buscar input{flex:1}
+.cuadre{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--hondo);color:var(--tinta-viva)}
+.cuadre b{color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cuadre.falta{border:1.5px solid var(--coral)}
+.list.toca li.nada{padding:10px 16px}
+.gdet .cat b{font-size:15px}.gdet .cat .v{font-size:14px}

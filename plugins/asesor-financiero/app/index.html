@@ -11,7 +11,6 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-barras" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/></symbol>
   <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
   <symbol id="i-ola" viewBox="0 0 24 24"><path d="M2 13c2.5 0 2.5-4 5-4s2.5 4 5 4 2.5-4 5-4 2.5 4 5 4M2 19h20"/></symbol>
   <symbol id="i-cartera" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></symbol>
@@ -21,7 +20,6 @@
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
   <symbol id="i-sobre" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
   <symbol id="i-grupos" viewBox="0 0 24 24"><path d="M10.5 4.5a8 8 0 1 0 9 9h-9z"/><path d="M13.5 2.5a8 8 0 0 1 8 8h-8z"/></symbol>
-  <symbol id="i-ancla" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 11h8"/></symbol>
 </defs></svg>
 <div class="wrap">
   <section class="ajena" id="ajena" hidden>
@@ -81,21 +79,16 @@
     <div class="btns"><button class="ghost" id="verCal" type="button">Ver calendario</button></div>
   </section>
 
-  <section class="card">
-    <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg>En qué se te va</h2>
-    <p class="hint">Lo de este mes, en 5 grupos.</p>
-    <div class="grupos" id="gruposHoy"></div>
-  </section>
-
   <div class="cols">
-    <section>
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-barras"/></svg>Por categoría</h2>
-      <div id="cats"></div>
+    <section class="card">
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg>En qué se te va</h2>
+      <p class="hint">Lo de este mes, en 5 grupos. Toca uno para ver sus categorías y lo que compraste.</p>
+      <div class="grupos" id="gruposHoy"></div>
     </section>
     <section>
       <h2><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Movimientos del mes</h2>
-      <ul class="list" id="lista"></ul>
-      <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+      <ul class="list toca" id="lista"></ul>
+      <div class="btns"><button class="ghost" id="verTodos" type="button" hidden>Ver todos</button><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
     </section>
   </div>
   <div class="btns midia"><button class="ghost" id="btnMiDia" type="button">Mi día: cerrar el día</button></div>
@@ -108,6 +101,10 @@
       <button type="button" data-periodo="12" aria-pressed="false">12 meses</button>
       <button type="button" data-periodo="todo" aria-pressed="false">Todo</button>
     </div>
+    <form class="buscar" id="hBuscarForm" role="search">
+      <input type="search" id="hBuscar" enterkeyhint="search" autocomplete="off" placeholder="Buscar: uber, mercado, arriendo…" aria-label="Buscar en tus movimientos">
+      <button class="ghost" type="submit">Buscar</button>
+    </form>
     <section class="hero" aria-live="polite">
       <p class="lbl" id="hLbl">…</p>
       <p class="big" id="hNum">…</p>
@@ -123,7 +120,7 @@
       </section>
       <section class="card">
         <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg>En qué se te fue</h2>
-        <p class="hint" id="hGruposNota"></p>
+        <p class="hint"><span id="hGruposNota"></span> Toca un grupo para ver sus categorías y lo que compraste.</p>
         <div class="grupos" id="hGrupos"></div>
       </section>
       <section>
@@ -133,12 +130,11 @@
     </div>
   </div>
 
-  <div id="vistaPlan" hidden></div>
-
   <div id="vistaMas" hidden>
     <p class="hint" id="masSinPres" hidden>Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
     <section class="card" id="masPresupuesto">
       <h2><svg class="ico" aria-hidden="true"><use href="#i-cartera"/></svg>Mi presupuesto</h2>
+      <p class="cuadre" id="presCuadre" hidden></p>
       <p class="hint">El límite de cada categoría al mes. «Día a día» cuenta para «Puedes gastar hoy»; «Fijo» es para pagos que ya sabes cuánto son. El grupo decide dónde aparece en «En qué se te va».</p>
       <div id="catsEditar"></div>
       <div class="btns"><button class="ghost" type="button" id="catNueva">Agregar categoría</button></div>
@@ -233,6 +229,7 @@
     <div class="dnums" id="dNums"></div>
     <p class="hint" id="dSinPres" hidden>Ese mes aún no tenías presupuesto: ves solo lo que gastaste.</p>
     <div id="dCats"></div>
+    <div class="btns"><button class="ghost" type="button" id="dTodos">Ver todos los movimientos del mes</button></div>
     <div class="btns">
       <button class="primary" type="button" id="dConfirmar" hidden>Ya anoté todo este mes</button>
       <button class="ghost" value="cerrar" id="dCerrar">Cerrar</button>
@@ -300,7 +297,8 @@
           </div>
           <label for="nota">Nota (opcional)</label>
           <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
-          <div class="btns"><button class="primary" type="submit" id="guardarBtn">Guardar gasto</button></div>
+          <p class="hint origen" id="editOrigen" hidden></p>
+          <div class="btns"><button class="primary" type="submit" id="guardarBtn">Guardar gasto</button><button class="ghost peligro-txt" type="button" id="editBorrar" hidden>Borrar</button></div>
           <p class="msg" id="rapMsg"></p>
         </form>
     </div>
@@ -321,6 +319,19 @@
     </div>
   </div>
 </dialog>
+<dialog class="conf hoja" id="movsDlg" aria-labelledby="movsTit">
+  <form method="dialog">
+    <div class="hoja-top"><h3 id="movsTit"></h3><button class="ghost redondo" value="cerrar" aria-label="Cerrar">×</button></div>
+    <p id="movsSub"></p>
+    <div class="periodo orden" id="movsOrden" role="group" aria-label="Cómo ordenar">
+      <button type="button" data-orden="comercio" aria-pressed="true">Por comercio</button>
+      <button type="button" data-orden="fecha" aria-pressed="false">Por fecha</button>
+    </div>
+    <div id="movsLista"></div>
+    <p class="hint pie">Toca un movimiento para corregirlo o pasarlo a otra categoría.</p>
+    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
 <dialog class="conf hoja" id="miDiaDlg" aria-labelledby="miDiaTit">
   <form method="dialog">
     <h3 id="miDiaTit">Mi día</h3>
@@ -337,7 +348,6 @@
 <nav class="barra" aria-label="Secciones">
   <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Hoy</span></button>
   <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historial</span></button>
-  <button type="button" id="navPlan" data-vista="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 5V3M15 5V3"/></svg><span>Plan</span></button>
   <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
 </nav>
 <button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -351,6 +361,7 @@
 <script src="logica/migracion.js"></script>
 <script src="logica/curva.js"></script>
 <script src="logica/grupos.js"></script>
+<script src="logica/desglose.js"></script>
 <script src="ui/base.js"></script>
 <script src="ui/grupos.js"></script>
 <script src="ui/datos.js"></script>
@@ -358,7 +369,7 @@
 <script src="ui/historial.js"></script>
 <script src="ui/hoy.js"></script>
 <script src="ui/agregar.js"></script>
-<script src="ui/plan.js"></script>
+<script src="ui/movs.js"></script>
 <script src="ui/avisos.js"></script>
 <script src="ui/mas.js"></script>
 <script src="ui/app.js"></script>

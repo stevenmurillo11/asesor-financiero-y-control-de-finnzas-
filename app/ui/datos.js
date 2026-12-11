@@ -75,6 +75,7 @@ App.datos = (() => {
     },
     borrarPresupuestoDelAsesor: () => db.doc('config/presupuesto').delete(),
     borrarMovimiento: id => db.doc(R.movimientos + '/' + id).delete(),
+    actualizarMovimiento: (id, campos) => db.doc(R.movimientos + '/' + id).update(campos),
     restaurarMovimiento: m => db.doc(R.movimientos + '/' + m.id).set(m),
     guardarConfigEntera: cfg => db.doc(R.config).set(cfg),
     guardarConfig: campos => db.doc(R.config).update(campos),

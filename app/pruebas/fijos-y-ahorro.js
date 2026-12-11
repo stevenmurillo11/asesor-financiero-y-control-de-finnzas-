@@ -34,7 +34,7 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   for (let i = 0; i < 2; i++) { await p.reload(); await p.waitForTimeout(500); }
   s = await p.evaluate(() => window.__store());
   ok(Object.values(s).filter(v => v && v.fijo === 'internet').length === 1, 'tras dos recargas sigue habiendo un solo Internet');
-  await p.click(`[data-del="fijo-internet-${mes}"]`); await p.waitForTimeout(100);
+  await p.click(`[data-mov="fijo-internet-${mes}"]`); await p.waitForTimeout(100); await p.click('#editBorrar'); await p.waitForTimeout(100);
   await p.click('#confSi'); await p.waitForTimeout(200);
   await p.reload(); await p.waitForTimeout(500);
   s = await p.evaluate(() => window.__store());

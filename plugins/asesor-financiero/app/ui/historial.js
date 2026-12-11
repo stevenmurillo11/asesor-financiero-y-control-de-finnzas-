@@ -1,7 +1,8 @@
 // Pestaña Historial: total del período, gráfica mes a mes y detalle de cada mes.
-let periodo = '6', mesDet = null;
+let periodo = '6', mesDet = null, mesesGrupos = [];
+const mesCorto = m => MESES[+m.slice(5) - 1].slice(0, 3) + ' ' + m.slice(0, 4);
 function lineaMes(r, est){
-  if (est === 'en-curso' && !r.n) return 'sin movimientos todavía';
+  if (est === 'en-curso') return r.n ? `va ${conSigno(r.resultado)}` : 'sin movimientos todavía';
   if (r.resultado < 0) return 'te faltó';
   if (r.resultado > 0) return r.tasa !== null ? `ahorraste ${Math.round(r.tasa * 100)}%` : 'te sobró';
   return 'quedaste igual';
@@ -49,7 +50,8 @@ function pintarHistorial(){
   $('hAhorro').textContent = `A tu ahorro: ${money(t.ahorro)}. No cuenta como gasto.`; $('hAhorro').hidden = !t.ahorro;
   grafica([...rs].reverse(), actual);
   const g = Grupos.resumir(E.cfg?.categorias || [], Grupos.juntar(base.map(r => r.porCategoria)), base.length);
-  $('hGrupos').innerHTML = GruposVista.html(g);
+  mesesGrupos = base.map(r => r.mes);
+  $('hGrupos').innerHTML = GruposVista.html(g, {clave: 'hGrupos', sufijo: base.length > 1 ? 'al mes' : ''});
   $('hGruposNota').textContent = base.length > 1 ? `Promedio al mes de ${base.length} meses${base.length < rs.length ? ', sin el mes en curso' : ''}.` : base.length ? `Lo de ${mesLargo(base[0].mes).toLowerCase()}.` : '';
   let sinConf = 0;
   $('hLista').innerHTML = rs.map(r => {
@@ -60,6 +62,12 @@ function pintarHistorial(){
   $('hNota').textContent = sinConf ? 'Los meses «sin confirmar» pueden estar incompletos: tócalos para confirmarlos.' : '';
   if ($('detalle').open && mesDet) pintarDetalle();
 }
+// Lo que hay detrás de una categoría o un grupo en el período: totales de esos meses, no promedios.
+GruposVista.alTocar('hGrupos', ({cats, titulo}) => {
+  const ms = [...mesesGrupos].sort(), n = ms.length;
+  const desde = ms[0]?.slice(0, 4) === ms[n - 1]?.slice(0, 4) ? MESES[+ms[0].slice(5) - 1].slice(0, 3) : mesCorto(ms[0] || '');
+  App.movs.abrir({titulo, meses: ms, categorias: cats, periodo: n > 1 ? `${desde} a ${mesCorto(ms[n - 1])}, ${n} meses` : n ? mesLargo(ms[0]).toLowerCase() : ''});
+});
 function pintarDetalle(){
   const m = mesDet, r = C.resumenMes(E.movs, m), doc = E.meses[m], est = C.estadoMes(m, mesHoy(), doc);
   $('dTit').textContent = mesLargo(m);
@@ -76,12 +84,17 @@ function pintarDetalle(){
     const L = lim?.find(c => c.id === id), nombre = L?.nombre || catNombre(id);
     if (lim){
       const p = L?.limite ? Math.max(0, v) / L.limite * 100 : (v > 0 ? 101 : 0), cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
-      return `<div class="cat ${cls}"><b>${esc(nombre)}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+L?.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
+      return `<button type="button" class="cat catb ${cls}" data-cat="${esc(id)}"><b>${esc(nombre)}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+L?.limite || 0))}</span><span class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></span></button>`;
     }
-    return `<div class="cat"><b>${esc(nombre)}</b><span class="v"><strong>${esc(money(v))}</strong></span><div class="bar"><i style="width:${(Math.max(0, v) / maxV * 100).toFixed(1)}%;background:var(--mute)"></i></div></div>`;
+    return `<button type="button" class="cat catb" data-cat="${esc(id)}"><b>${esc(nombre)}</b><span class="v"><strong>${esc(money(v))}</strong></span><span class="bar"><i style="width:${(Math.max(0, v) / maxV * 100).toFixed(1)}%;background:var(--mute)"></i></span></button>`;
   }).join('') || '<p class="hint">No hay gastos anotados en este mes.</p>';
   $('dConfirmar').hidden = est !== 'sin-confirmar';
 }
+$('dCats').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b || !mesDet) return;
+  App.movs.abrir({titulo: b.querySelector('b').textContent, meses: [mesDet], categorias: [b.dataset.cat], periodo: mesLargo(mesDet).toLowerCase()});
+});
+$('dTodos').addEventListener('click', () => { if (mesDet) App.movs.abrir({titulo: mesLargo(mesDet), meses: [mesDet], tipos: App.movs.TODOS, orden: 'fecha', periodo: 'todo el mes'}); });
 function abrirDetalle(m){ mesDet = m; pintarDetalle(); if (!$('detalle').open) $('detalle').showModal(); }
 document.querySelector('.periodo').addEventListener('click', e => {
   const b = e.target.closest('[data-periodo]'); if (!b) return;
@@ -106,5 +119,12 @@ $('dConfirmar').addEventListener('click', async () => {
     await App.datos.guardarMes(mesDet, {confirmado: true});
     toast(`${mesLargo(mesDet)} quedó confirmado.`);
   } catch(err){ toast('No se pudo guardar. Intenta de nuevo.'); }
+});
+// Buscar en todo el historial: «uber», «arriendo», «4421».
+$('hBuscarForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const txt = $('hBuscar').value.trim(); if (!txt) return $('hBuscar').focus();
+  $('hBuscar').blur();
+  App.movs.abrir({titulo: `«${txt}»`, texto: txt, tipos: App.movs.TODOS, periodo: 'en todo tu historial', vacio: `No encontré movimientos con «${txt}». Prueba con una parte del nombre, como «super» o «uber».`});
 });
 App.vistas.historial = {pintar: pintarHistorial};
