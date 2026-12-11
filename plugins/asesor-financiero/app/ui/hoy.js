@@ -123,6 +123,7 @@ function pintarCategorias(mes){
     const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = Ritmo.nivelBarra(v, c.limite, tol);
     return `<div class="cat ${cls}"><b>${esc(c.nombre)}${(c.clase || 'dia') === 'fijo' ? '<span class="tag">fijo</span>' : ''}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
   }).join('') || '<p class="hint">Sin categorías todavía.</p>';
+  $('gruposHoy').innerHTML = GruposVista.html(Grupos.resumir(cats, porCat), {vacio: 'Todavía no hay gastos este mes.'});
 }
 
 function pintarLista(mes){
