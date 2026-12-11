@@ -13,6 +13,8 @@
   const mesNombre = mes => MESES[+mes.slice(5) - 1];
   const yLista = xs => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs[0] || '';
   const meses = ms => yLista(ms.map(mesNombre));
+  // Los meses de Dónde recortar (del más nuevo al más viejo): «de julio a noviembre» con 3 o más.
+  const periodo = ms => ms.length >= 3 ? `de ${mesNombre(ms[ms.length - 1])} a ${mesNombre(ms[0])}` : 'en ' + meses(ms);
   const plan = () => E.cfg?.plan || {};
   const slug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).join('-');
   let firma = '', pendiente = false, ultimo = null, asesorDoc = null, buscado = false, susAbiertas = false;
@@ -98,16 +100,19 @@
   }
 
   function pintarRecortes({rec}){
-    const txt = $('ayRecortesTxt'), ul = $('ayRecortesLista'), pie = $('ayRecortesPie');
+    const txt = $('ayRecortesTxt'), ul = $('ayRecortesLista'), pie = $('ayRecortesPie'), sd = $('ayRecortesSinDetalle');
     ul.innerHTML = ''; pie.textContent = '';
+    sd.hidden = !rec.sinDetalle;
+    sd.textContent = rec.sinDetalle ? `Aparte, ${money(rec.sinDetalle.total)} son pagos a tarjetas de las que no tengo el extracto: no sé en qué se fueron, así que no los cuento para recortar. `
+      + 'Si le pasas esos extractos al asesor del chat, quedan en sus categorías.' : '';
     if (rec.falta){ txt.innerHTML = `<p class="hint">${esc(rec.falta)}</p>`; return; }
-    if (!rec.items.length){ txt.innerHTML = `<p>No encontré recortes claros en ${esc(meses(rec.meses))}. Vas bien.</p>`; return; }
+    if (!rec.items.length){ txt.innerHTML = `<p>No encontré recortes claros ${esc(periodo(rec.meses))}. Vas bien.</p>`; return; }
     const k = Math.min(3, rec.items.length);
     txt.innerHTML = `<p>${k === 1 ? 'Si haces esta' : k < 3 ? `Si haces las ${k}` : 'Si haces las 3 primeras'}: <b>+${m(rec.total3)} al año</b>. `
       + `Invertido 10 años a un 5 % anual (es un supuesto, no una promesa): unos ${b(money(Plan.proyeccion(rec.total3)).replace(/[.,]00$/, ''))}.</p>`;
     ul.innerHTML = rec.items.map((it, i) => {
       let t = it.nombre, d;
-      if (it.tipo === 'limite') d = `${money(it.mensual)} al mes por encima de tu límite`;
+      if (it.tipo === 'limite') d = `${money(it.total)} en ${it.meses === 1 ? '1 mes' : it.meses + ' meses'}${it.conGasto < it.meses ? ` (gastaste en ${it.conGasto})` : ''}: ${money(it.exceso)} más que tu límite`;
       else if (it.tipo === 'suscripciones'){ t = it.n === 1 ? '1 suscripción' : `${it.n} suscripciones`; d = `${money(it.mensual)} al mes. Cuáles quitar lo decides tú`; }
       else if (it.tipo === 'hormiga') d = `${it.n} veces en 30 días, ${money(it.total)}. Si lo bajas a la mitad`;
       else d = `subió de ${money(it.antes)} a ${money(it.ahora)} en ${mesNombre(rec.meses[0])}`;
@@ -118,7 +123,7 @@
         + `<span class="m">+${m(it.anual)}<small>al año</small></span><span class="ch" aria-hidden="true">›</span></button>${sub}</li>`;
     }).join('');
     const hormiga = rec.items.some(x => x.tipo === 'hormiga');
-    pie.textContent = `Con lo que anotaste en ${meses(rec.meses)}${hormiga ? ' y en los últimos 30 días' : ''}. Toca una para ver sus movimientos.`;
+    pie.textContent = `Con lo que anotaste ${periodo(rec.meses)}${hormiga ? ' y en los últimos 30 días' : ''}. Toca una para ver sus movimientos.`;
   }
 
   function pintarAfinar({p, ahorro, hoy}){
@@ -244,7 +249,7 @@
   // ---- Dónde recortar: ver los movimientos de cada sugerencia ----
   $('ayRecortesLista').addEventListener('click', e => {
     const rec = ultimo?.rec; if (!rec) return;
-    const per = 'en ' + meses(rec.meses);
+    const per = periodo(rec.meses);
     const t = e.target.closest('[data-texto]');
     if (t) return App.movs.abrir({titulo: t.dataset.texto, meses: rec.meses, texto: t.dataset.texto, periodo: per, orden: 'fecha'});
     const bt = e.target.closest('[data-rec]'); if (!bt) return;
@@ -256,7 +261,7 @@
       return App.movs.abrir({titulo: it.nombre, meses: ms, texto: it.nombre, periodo: 'del último mes', orden: 'fecha'});
     }
     const ms = it.tipo === 'disparo' ? [rec.meses[0]] : rec.meses;
-    App.movs.abrir({titulo: it.nombre, meses: ms, categorias: [it.categoria], periodo: 'en ' + meses(ms)});
+    App.movs.abrir({titulo: it.nombre, meses: ms, categorias: [it.categoria], periodo: periodo(ms)});
   });
 
   $('vistaAyuda').addEventListener('click', e => {

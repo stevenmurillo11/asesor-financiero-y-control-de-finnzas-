@@ -25,7 +25,7 @@ La **carpeta de datos** te la indica el bloque `<asesor-financiero>` del inicio 
 
 ## 2. Una sola pregunta
 
-Lee `limites.csv`. Para las filas de tipo `fijo` o `cuota`, pregunta en **un solo mensaje** qué día del mes paga cada una, para que la app las anote sola ese día:
+Lee `limites.csv`. Para las filas de tipo `fijo` o `cuota`, pregunta en **un solo mensaje** qué día del mes paga cada una, para que la app las anote sola ese día. Si `resumen-extractos.md` trae los pagos fijos de `pagos-fijos.py`, ya tienes su día: pregunta solo por los que falten:
 
 > Para que la app anote sola tus pagos fijos, ¿qué día del mes pagas cada uno? Arriendo, Servicios, Internet y celular, Tarjeta de crédito, Streaming. Si no sabes alguno, déjalo; lo agregas después en Más.
 

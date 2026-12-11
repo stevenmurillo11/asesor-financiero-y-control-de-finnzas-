@@ -114,7 +114,7 @@ Salidas y entretenimiento;gusto;variable;175000
 Gastos del año o únicos;apartado;anual;71000
 ```
 
-- **tipo:** `fijo` para los gastos fijos (de necesidad o de gusto), `cuota` para las cuotas de deudas, `anual` para el apartado de gastos del año y `variable` para todo lo que se controla día a día.
+- **tipo:** `fijo` solo para una categoría hecha de pagos fijos de verdad (de necesidad o de gusto): los que se repiten cada mes con el mismo monto, según los «Gastos fijos» de `resumen-extractos.md` o lo que la persona dijo en el cuestionario. `cuota` para las cuotas de deudas, `anual` para el apartado de gastos del año y `variable` para todo lo que se controla día a día, aunque su nombre suene a fijo: ropa, compras, salidas, efectivo, o una suscripción que unos meses se cobra y otros no. Si una categoría junta pagos fijos con otros que no lo son (un streaming cada mes y compras dentro de apps de vez en cuando, todo en Suscripciones), pártela en dos: la fija con el monto de sus pagos fijos y otra `variable` con el resto.
 - **limite:** solo dígitos, sin separador de miles, con punto decimal si hace falta.
 - **Ajustes:** `simbolo` y `miles` según el país (en Colombia, `$` y `.`; en México y EE. UU., `$` y `,`; en España, `€` y `.`), `inicio` es el día en que empieza su mes financiero, e `ingreso` es el ingreso base.
 - **Comprueba:** las filas `variable` suman exactamente el margen para el día a día, y las `fijo`, `cuota` y `anual` suman lo ya comprometido.

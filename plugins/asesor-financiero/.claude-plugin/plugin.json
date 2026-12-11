@@ -1,6 +1,6 @@
 {
   "name": "asesor-financiero",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Asesor financiero personal en español. En la primera sesión hace un cuestionario corto para conocer tu situación, guarda tu perfil en tu computador y te entrega un presupuesto mensual: cuánto puedes gastar, cuánto ahorrar y cuánto invertir cada mes. Después lleva tus gastos del día a día, te pregunta cada noche qué gastaste y te avisa cuando te acercas al límite o te pasas.",
   "author": {
     "name": "stevenmurillo11",

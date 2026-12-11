@@ -14,7 +14,7 @@ Los extractos responden casi todo lo que es dinero que se movió, pero no ven lo
 | 2. Ingreso | Sueldo, días de pago, si cambia, promedio y mes más bajo | Confirmar que es todo su ingreso (¿le pagan algo en efectivo o en otra cuenta?) |
 | 3. Ingresos extra | Los que cayeron en esos meses | Preguntar por los de meses que no están, con su nombre local y su mes: "No vi la prima de junio porque no está en estos meses, ¿te la pagan?" |
 | 4. Hogar | Nada | Preguntar completa. Si comparte gastos, los montos de los extractos ya son su parte: no los dividas otra vez |
-| 5. Gastos fijos | Los que se repiten cada mes | Confirmar los que no tengan nombre claro |
+| 5. Gastos fijos | Los que imprime `pagos-fijos.py`: se repiten cada mes con el mismo monto | Confirmar los que no tengan nombre claro y los que cambian de monto |
 | 6. Gastos variables | Promedio real por categoría | Confirmar solo los movimientos grandes sin identificar |
 | 7. Gastos del año | Los que cayeron en esos meses | Preguntar por los del resto del año, mostrando los que ya viste |
 | 8. Deudas | Tarjetas: saldo, pago mínimo, tasa y si paga el total. Préstamos: la cuota | Preguntar el saldo y la tasa de cada préstamo, y si tiene deudas que no se paguen desde estas cuentas |
@@ -69,7 +69,7 @@ Las preguntas pendientes suelen ser la 3, 4, 7, 8, 9, 10 y 11, y varias se cierr
 
 ### 5. Gastos fijos del mes
 
-- **Buscas:** lo que paga todos los meses casi igual. **No incluyas las cuotas de deudas**; van en la pregunta 8, y si las cuentas aquí también quedarían dobles.
+- **Buscas:** lo que paga todos los meses con el mismo monto o casi. Si algo no se paga todos los meses (ropa, regalos, una compra grande), no es fijo: va en la pregunta 6 o en gastos del año, aunque pase seguido. **No incluyas las cuotas de deudas**; van en la pregunta 8, y si las cuentas aquí también quedarían dobles.
 - **Pregunta:** "Ahora tus gastos fijos, lo que pagas cada mes casi igual. ¿Cuánto pagas de…?" y recorre la lista, saltando lo que no aplica:
   - vivienda (arriendo o alquiler, hipoteca, administración)
   - servicios (luz, agua, gas)
