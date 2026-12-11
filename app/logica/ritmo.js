@@ -43,17 +43,35 @@
       quedaMes, pasadoMes: quedaMes < 0, desdeDia, porCategoria};
   }
 
-  // Un fijo suele quedar justo en su límite: solo avisa si se pasa.
-  const nivel = (pct, fijo) => pct > 100 ? 'pasado' : fijo ? null : pct >= 80 ? 'alerta' : pct >= 70 ? 'nota' : null;
+  // Cuánto puede pasarse sin que salga el rojo: config.toleranciaAviso, o 25 veces la unidad de la moneda
+  // (25 dólares, 250 pesos mexicanos, 25.000 pesos colombianos). Pasarse por centavos no es una emergencia.
+  const D = () => root.Dinero || (typeof require !== 'undefined' ? require('./dinero.js') : null);
+  function tolerancia(cfg) {
+    const t = cfg?.toleranciaAviso;
+    if (typeof t === 'number' && t >= 0) return t;
+    return 25 * (D().infoMoneda(cfg?.moneda || 'USD').unidad || 1);
+  }
 
-  function avisos({categorias = [], movimientos = [], mes, inicio}) {
+  // Rojo solo si el exceso pasa la tolerancia. Pasado por menos: el día a día queda en alerta; un fijo (que suele
+  // quedar justo en su límite) no avisa.
+  const nivel = (pct, fijo, exceso, tol) => exceso > tol ? 'pasado' : pct > 100 ? (fijo ? null : 'alerta')
+    : fijo ? null : pct >= 80 ? 'alerta' : pct >= 70 ? 'nota' : null;
+
+  // Color de la barra de una categoría con la misma regla: 'over' (rojo), 'warn' (ámbar) o ''.
+  function nivelBarra(gastado, limite, tol = 0) {
+    if (!(+limite > 0)) return '';
+    if (gastado - limite > tol) return 'over';
+    return Math.max(0, gastado) / limite * 100 >= 80 ? 'warn' : '';
+  }
+
+  function avisos({categorias = [], movimientos = [], mes, inicio, tolerancia: tol = 0}) {
     const {centavos} = C(), gastado = {};
     for (const m of gastosDelMes(movimientos, mes)) gastado[m.categoria] = (gastado[m.categoria] || 0) + (+m.monto || 0);
     const filas = categorias.filter(c => +c.limite > 0).map(c => ({id: c.id, nombre: c.nombre, gastado: centavos(gastado[c.id] || 0), limite: +c.limite, fijo: !esDia(c)}));
     const dia = categorias.filter(esDia);
     const limDia = margen({categorias, movimientos, mes, inicio}).margenMes;
     if (limDia > 0) filas.push({id: '_dia', nombre: 'Día a día', gastado: centavos(dia.reduce((s, c) => s + (gastado[c.id] || 0), 0)), limite: limDia, fijo: false});
-    return filas.map(f => ({...f, pct: f.gastado / f.limite * 100})).map(({fijo, ...f}) => ({...f, nivel: nivel(f.pct, fijo)}))
+    return filas.map(f => ({...f, pct: f.gastado / f.limite * 100})).map(({fijo, ...f}) => ({...f, nivel: nivel(f.pct, fijo, f.gastado - f.limite, tol)}))
       .filter(f => f.nivel).sort((a, b) => b.pct - a.pct);
   }
 
@@ -69,7 +87,7 @@
     return `Para no pasarte del total, gasta máximo ${fmt(ritmo.quedaMes / ritmo.diasQuedan)} por día.` + (mejor ? ` Donde más margen te queda: ${mejor.nombre}.` : '');
   }
 
-  const api = {puedesGastarHoy, avisos, debeMostrarPantalla, consejo};
+  const api = {puedesGastarHoy, avisos, debeMostrarPantalla, consejo, tolerancia, nivelBarra};
   root.Ritmo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

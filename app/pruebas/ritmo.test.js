@@ -106,3 +106,43 @@ test('no prorratea si ya hay gastos del día a día del mes anteriores al inicio
   const dia = R.avisos({categorias: cats, movimientos: movs, mes: '2026-12', inicio: '2026-12-05'}).find(a => a.id === '_dia');
   assert.equal(dia, undefined, '200 de 310 es 65%: sin aviso');
 });
+
+// ---- Tolerancia del aviso rojo ----
+globalThis.Dinero = require('../logica/dinero.js');
+
+test('tolerancia usa 25 por la unidad de la moneda', () => {
+  assert.equal(R.tolerancia({moneda: 'USD'}), 25);
+  assert.equal(R.tolerancia({moneda: 'COP'}), 25000);
+  assert.equal(R.tolerancia({moneda: 'MXN'}), 250);
+  assert.equal(R.tolerancia({}), 25);
+  assert.equal(R.tolerancia({moneda: 'XYZ'}), 25);
+  assert.equal(R.tolerancia(null), 25);
+});
+
+test('tolerancia respeta toleranciaAviso cuando es un número válido', () => {
+  assert.equal(R.tolerancia({moneda: 'USD', toleranciaAviso: 0}), 0);
+  assert.equal(R.tolerancia({moneda: 'USD', toleranciaAviso: 10}), 10);
+  for (const t of ['10', -5, null]) assert.equal(R.tolerancia({moneda: 'USD', toleranciaAviso: t}), 25);
+});
+
+test('un fijo pasado por centavos no avisa', () => {
+  const cats = [{id: 'carro', nombre: 'Préstamo del carro', limite: 943, clase: 'fijo'}];
+  const a = R.avisos({categorias: cats, movimientos: [g('carro', 943.02, '2026-12-01')], mes: '2026-12', tolerancia: 25});
+  assert.equal(a.find(x => x.id === 'carro'), undefined);
+});
+
+test('uno del día a día pasado por la tolerancia o menos queda en alerta; más, en pasado', () => {
+  const cats = [{id: 'comida', nombre: 'Comida', limite: 150, clase: 'dia'}];
+  const nivelCon = monto => R.avisos({categorias: cats, movimientos: [g('comida', monto, '2026-12-03')], mes: '2026-12', tolerancia: 25}).find(x => x.id === 'comida').nivel;
+  assert.equal(nivelCon(170), 'alerta');
+  assert.equal(nivelCon(175), 'alerta');
+  assert.equal(nivelCon(175.01), 'pasado');
+});
+
+test('nivelBarra sigue la misma regla', () => {
+  assert.equal(R.nivelBarra(160, 150, 25), 'warn');
+  assert.equal(R.nivelBarra(176, 150, 25), 'over');
+  assert.equal(R.nivelBarra(120, 150, 25), 'warn');
+  assert.equal(R.nivelBarra(100, 150, 25), '');
+  assert.equal(R.nivelBarra(5, 0, 25), '');
+});
