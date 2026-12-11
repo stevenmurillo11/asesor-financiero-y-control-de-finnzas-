@@ -48,3 +48,8 @@ $('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf')
 App.vistas = App.vistas || {};
 App.repintar = () => { for (const v of Object.values(App.vistas)) v.pintar(); };
 App.ui = {$, esc, pad, hoyStr, mesHoy, MESES, fechaCorta, conSigno, toast, confirmar, aviso, money: n => money(n)};
+// Las cifras grandes se achican según cuántos caracteres tienen, para que un monto largo quepa en el celular (estilos.css usa --n).
+document.querySelectorAll('.big').forEach(el => {
+  const medir = () => el.style.setProperty('--n', Math.max(4, el.textContent.trim().length));
+  medir(); new MutationObserver(medir).observe(el, {childList: true, characterData: true, subtree: true});
+});
