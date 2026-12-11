@@ -21,6 +21,15 @@
     return c;
   }
 
+  // El presupuesto que deja el asesor del chat en config/presupuesto, listo para guardarlo como configuración
+  // privada: sin "origen", con su inicio si es una fecha y, si no, hoy; límites que no son número quedan en 0.
+  function desdeAsesor(doc, hoy) {
+    const {origen, ...c} = JSON.parse(JSON.stringify(doc || {}));
+    if (!(typeof c.inicio === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.inicio))) c.inicio = hoy;
+    c.categorias = (c.categorias || []).map(k => ({...k, limite: Number.isFinite(+k.limite) ? +k.limite : 0}));
+    return configNueva(c, {movimientos: [], hoy});
+  }
+
   const rutaNueva = (vieja, uid) => {
     const base = 'data/users/' + uid;
     if (vieja === 'config/presupuesto') return base + '/config';
@@ -72,7 +81,7 @@
     return {ok: !faltan.length && !distintos.length, faltan, distintos};
   }
 
-  const api = {configNueva, planCopia, verificar};
+  const api = {configNueva, planCopia, verificar, desdeAsesor};
   root.Migracion = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

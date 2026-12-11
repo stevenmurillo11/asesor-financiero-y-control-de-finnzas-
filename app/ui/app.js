@@ -1,7 +1,7 @@
 // Arranque: conexión con los datos y repintado. La barra de abajo vive en ui/nav.js.
 function sinDatos(motivo){
   $('sub').textContent = motivo; $('sub').dataset.error = '1';
-  $('hoyLbl').textContent = 'Sin conexión con tus datos'; $('hoyNum').textContent = '—'; $('hoySub').textContent = '';
+  $('hoyLbl').textContent = 'Sin conexión con tus datos'; $('hoyNum').hidden = true; $('hoySub').textContent = '';
   $('eDb').innerHTML = 'Datos guardados: <span class="no">no conectados</span>.';
 }
 

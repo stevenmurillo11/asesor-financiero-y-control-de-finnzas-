@@ -100,3 +100,23 @@ test('verificar acepta los campos que la copia agrega a la configuración', () =
   Object.assign(nuevos['data/users/u1/config'], {insistencia: 'muy', ingresos: [{id: 's', monto: 1}]});
   assert.deepEqual(M.verificar(viejos, nuevos, 'u1'), {ok: true, faltan: [], distintos: []});
 });
+
+// ---- Presupuesto que deja el asesor ----
+test('desdeAsesor normaliza el presupuesto del asesor para guardarlo como configuración', () => {
+  const doc = {moneda: 'COP', origen: 'asesor', insistencia: 'normal', fijos: [], ingresos: [],
+    categorias: [{id: 'mercado', nombre: 'Mercado', limite: 450000, clase: 'dia'}, {id: 'arriendo', nombre: 'Arriendo', limite: '900000'}]};
+  const c = M.desdeAsesor(doc, '2026-12-10');
+  assert.equal(c.version, 2);
+  assert.equal(c.unidad, 1000);
+  assert.equal(c.inicio, '2026-12-10');
+  assert.equal('origen' in c, false);
+  assert.deepEqual(c.categorias[1], {id: 'arriendo', nombre: 'Arriendo', limite: 900000, clase: 'dia'});
+  assert.equal(doc.origen, 'asesor', 'no cambia el documento original');
+});
+
+test('desdeAsesor respeta un inicio válido y deja en 0 un límite que no es número', () => {
+  const c = M.desdeAsesor({moneda: 'USD', inicio: '2026-12-05', categorias: [{id: 'x', nombre: 'X', limite: 'mucho'}]}, '2026-12-10');
+  assert.equal(c.inicio, '2026-12-05');
+  assert.equal(c.categorias[0].limite, 0);
+  assert.equal(M.desdeAsesor({moneda: 'USD', inicio: 'ayer', categorias: []}, '2026-12-10').inicio, '2026-12-10');
+});

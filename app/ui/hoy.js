@@ -24,10 +24,12 @@ function pintarHoy(){
   if (!$('sub').dataset.error) $('sub').textContent = fechaLarga(hoy)[0].toUpperCase() + fechaLarga(hoy).slice(1);
   for (const id of ['pendientes', 'sueldoCard', 'proxBox', 'btnMiDia']) $(id).hidden = !E.cfg;
   if (!E.cfg){
-    $('hoyLbl').textContent = 'Sin presupuesto'; $('hoyNum').textContent = '—'; $('hoySub').textContent = 'Aún no hay presupuesto guardado.';
-    $('vacio').hidden = false; pintarCategorias(mes); pintarLista(mes); return;
+    revisarAsesor();
+    $('hoyLbl').textContent = 'Sin presupuesto'; $('hoyNum').hidden = true;
+    $('hoySub').textContent = asesorDoc ? 'Tu asesor ya lo armó: revísalo aquí abajo.' : 'Aún no hay presupuesto guardado.';
+    $('vacio').hidden = !!asesorDoc; pintarAsesor(); pintarCategorias(mes); pintarLista(mes); return;
   }
-  $('vacio').hidden = true;
+  $('vacio').hidden = true; $('asesorCard').hidden = true; $('hoyNum').hidden = false;
   pintarHeroe(hoy);
   pintarPendientes(hoy);
   pintarSueldo(hoy);
@@ -218,5 +220,29 @@ $('calSig').addEventListener('click', () => { calMes = moverMes(calMes, 1); calS
 $('calGrid').addEventListener('click', e => { const b = e.target.closest('[data-dia]'); if (!b) return; calSel = +b.dataset.dia; pintarCal(); });
 
 for (const id of ['diasDlg', 'calDlg']) $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });
+
+// ---- Presupuesto que dejó el asesor del chat ----
+// Solo se busca si todavía no hay configuración propia; Empezar lo guarda en el espacio privado y borra el compartido.
+let asesorDoc = null, asesorBuscado = false;
+function revisarAsesor(){
+  if (asesorBuscado || !App.datos.listo) return;
+  asesorBuscado = true;
+  App.datos.presupuestoDelAsesor().then(d => { asesorDoc = d; if (!E.cfg) pintarHoy(); });
+}
+function pintarAsesor(){
+  $('asesorCard').hidden = !asesorDoc;
+  if (!asesorDoc) return;
+  const fmt = n => Dinero.formato(+n || 0, asesorDoc.moneda || 'USD');
+  $('asesorLista').innerHTML = (asesorDoc.categorias || []).map(c => `<li><span><b>${esc(c.nombre)}</b><small>${c.clase === 'fijo' ? 'Fijo' : 'Día a día'}</small></span><span>${esc(fmt(c.limite))}</span></li>`).join('');
+}
+$('asesorEmpezar').addEventListener('click', async () => {
+  if (!asesorDoc) return;
+  const b = $('asesorEmpezar'); b.disabled = true; aviso('asesorMsg', '');
+  try { await App.datos.guardarConfigEntera(Migracion.desdeAsesor(asesorDoc, hoyStr())); }
+  catch(err){ b.disabled = false; return aviso('asesorMsg', 'No se pudo guardar. Revisa tu conexión.', true); }
+  try { await App.datos.borrarPresupuestoDelAsesor(); } catch(err){ /* queda guardado igual; no se vuelve a ofrecer porque ya hay configuración */ }
+  asesorDoc = null; b.disabled = false; $('asesorCard').hidden = true;
+  toast('Listo: tu presupuesto quedó guardado.');
+});
 
 App.vistas.hoy = {pintar: pintarHoy};

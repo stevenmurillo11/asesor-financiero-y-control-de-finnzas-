@@ -69,6 +69,11 @@ App.datos = (() => {
       if (!db) throw new Error('sin datos');
       for (const it of items){ const id = nuevoId(); await db.doc(R.movimientos + '/' + id).set({id, ...it, creado: new Date().toISOString()}); }
     },
+    // El presupuesto que dejó el asesor del chat (documento compartido que solo la dueña lee). null si no hay o falla.
+    async presupuestoDelAsesor(){
+      try { const s = await db.doc('config/presupuesto').get(); return s.exists ? s.data() : null; } catch(e){ return null; }
+    },
+    borrarPresupuestoDelAsesor: () => db.doc('config/presupuesto').delete(),
     borrarMovimiento: id => db.doc(R.movimientos + '/' + id).delete(),
     restaurarMovimiento: m => db.doc(R.movimientos + '/' + m.id).set(m),
     guardarConfigEntera: cfg => db.doc(R.config).set(cfg),

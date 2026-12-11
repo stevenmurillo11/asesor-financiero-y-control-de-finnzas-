@@ -81,6 +81,35 @@ const ok = (cond, txt) => { console.log((cond ? 'ok   ' : 'FALLA') + ' ' + txt);
   await p.click('#navHoy'); await p.waitForTimeout(100);
   const sw = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(sw <= 390, 'no se sale de lo ancho del celular (' + sw + ')');
+  // El asesor dejó el presupuesto en config/presupuesto (compartido) y aún no hay configuración privada.
+  const asesor = {moneda: 'USD', origen: 'asesor', inicio: '2026-12-11', insistencia: 'normal', fijos: [], ingresos: [],
+    categorias: [{id: 'mercado', nombre: 'Mercado', limite: 450, clase: 'dia'}, {id: 'arriendo', nombre: 'Arriendo', limite: 900, clase: 'fijo'}]};
+  const ctx2 = await b.newContext({viewport: {width: 390, height: 900}});
+  const url2 = await simulado.servir(ctx2, index);
+  const p2 = await ctx2.newPage();
+  p2.on('pageerror', e => errs.push('asesor: ' + e.message));
+  await p2.clock.setFixedTime(new Date('2026-12-11T15:00:00'));
+  await p2.addInitScript(simulado, {'config/presupuesto': asesor});
+  await p2.goto(url2); await p2.waitForTimeout(600);
+  ok(await p2.isVisible('#asesorCard') && !(await p2.isVisible('#vacio')), 'asesor: ofrece su presupuesto en lugar del de ejemplo');
+  ok((await p2.textContent('#asesorCard')).includes('Arriendo'), 'asesor: muestra sus categorías');
+  if (out) await p2.screenshot({path: `${out}/hoy-asesor.png`});
+  await p2.click('#asesorEmpezar'); await p2.waitForTimeout(600);
+  let s2 = await p2.evaluate(() => window.__store());
+  ok(s2[U + 'config']?.version === 2 && s2[U + 'config'].categorias.length === 2 && !('origen' in s2[U + 'config']), 'asesor: Empezar lo guarda en su espacio privado');
+  ok(!('config/presupuesto' in s2), 'asesor: y borra el compartido');
+  ok((await p2.textContent('#hoyLbl')).includes('Puedes gastar hoy') && !(await p2.isVisible('#asesorCard')), 'asesor: queda en Hoy con su presupuesto');
+  await ctx2.close();
+  // Si ya hay configuración privada, el compartido no se ofrece.
+  const ctx3 = await b.newContext({viewport: {width: 390, height: 900}});
+  const url3 = await simulado.servir(ctx3, index);
+  const p3 = await ctx3.newPage();
+  await p3.clock.setFixedTime(new Date('2026-12-11T15:00:00'));
+  await p3.addInitScript(simulado, {...simulado.privada(semilla), 'config/presupuesto': asesor});
+  await p3.goto(url3); await p3.waitForTimeout(600);
+  ok(!(await p3.isVisible('#asesorCard')), 'asesor: con configuración propia no se ofrece');
+  await ctx3.close();
+
   ok(errs.length === 0, 'sin errores en la página' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log(fallos ? `FALLARON ${fallos}` : 'todo bien');
