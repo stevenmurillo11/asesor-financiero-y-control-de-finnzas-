@@ -29,6 +29,7 @@ El resultado de cada mes (lo que entró menos lo que salió), una gráfica por m
   - *Suave*: una franja en Hoy cuando se acerca al límite o se pasa.
   - *Normal*: además, una pantalla completa la primera vez que abre la app cada día que está pasado.
   - *Muy insistente*: la pantalla cada vez que abre la app mientras esté pasado, la franja en todas las pestañas y un aviso al anotar en una categoría pasada.
+  - "Pasado" quiere decir pasado por más de $25 (o 25 veces la unidad de redondeo de su moneda: $250 en pesos mexicanos, $25.000 en pesos colombianos). Pasarse por menos no pone nada en rojo: una categoría del día a día queda en ámbar y un pago fijo no avisa. Se puede cambiar con `toleranciaAviso` en la configuración.
 - **Privacidad** y el estado de la conexión.
 
 ### La hoja +
@@ -101,10 +102,13 @@ node pruebas/hoy.js "$PWD/index.html" /ruta/de/capturas   # una sola prueba en C
 
 - **Lógica** (`*.test.js`): dinero, ritmo, días, calendario, migración y cuentas.
 - **En Chromium**, con una versión simulada de Claude (`pruebas/claude-simulado.js`) y la fecha fija en el 11 de diciembre de 2026: `hoy`, `avisos`, `agregar`, `mas`, `historial`, `fijos-y-ahorro`, `confirmar-borrado` y `vistazo`. Revisan lo que se ve, lo que se guarda y que todo quede dentro del espacio privado, y dejan capturas de celular y computador en la carpeta que se les pasa.
-- **Herramienta** (`test_csv_a_app.py`), con datos ficticios.
+- **Herramientas** (`test_csv_a_app.py` y `test_presupuesto_a_app.py`), con datos ficticios.
+- **Copia del plugin:** `todas.sh` falla si `plugins/asesor-financiero/app/` no es igual a esta app.
 
 ## Publicar
 
 La página se publica con las herramientas de Claude para *artifacts*: primero `list_files` para ver lo que hay, y después `publish_files` en modo `replace` con todo lo que usa la página: `index.html`, `estilos.css`, `logica/*.js` y `ui/*.js`. La declaración de la página (base de datos, Claude, usuario y dictado) no cambia al publicar.
 
-Después de publicar, quien la comparte con otras personas tiene que avanzar en claude.ai la versión compartida para que la vean.
+La app es personal: guarda los datos en la cuenta de quien la abre, y quien abre la app de otra persona solo ve "Esta app es personal". Para darla a alguien, esa persona instala el plugin y la skill `app-celular` le publica **su propia** copia, con su presupuesto. Por eso el plugin lleva una copia de la app: después de cambiar la app, corre `bash app/herramientas/copiar-al-plugin.sh`.
+
+El presupuesto que deja el asesor va en `config/presupuesto` (solo la dueña lo lee); al abrir la app sin configuración propia, Hoy lo ofrece con **Empezar**, lo pasa al espacio privado y borra esa copia.

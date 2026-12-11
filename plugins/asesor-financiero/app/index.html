@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi mes de gastos</title>
+<meta name="claude:search" content="Prueba de una app de presupuesto mensual pensada para el celular. Muestra cuánto queda del mes, deja anotar gastos con botones o dictándolos, y Claude entiende lo dicho y lo guarda. Se ve como una línea de metro que avanza con el mes, con barras por categoría y un aviso rojo al pasarse. Parecida a un control de gastos o una app de presupuesto personal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="wrap">
+  <section class="ajena" id="ajena" hidden>
+    <h1>Esta app es personal</h1>
+    <p>Guarda el presupuesto y los gastos de quien la creó, y solo esa persona puede usarla.</p>
+    <p>Para tener la tuya, instala el Asesor financiero en Claude (en el computador): te hace unas preguntas, arma tu presupuesto y te deja tu propia app.</p>
+    <p><a class="primary boton" href="https://github.com/stevenmurillo11/asesor-financiero-y-control-de-finnzas-" target="_blank" rel="noopener">Ver cómo instalarlo</a></p>
+    <p class="hint">¿Es tuya? Ábrela con tu sesión de Claude iniciada.</p>
+  </section>
+  <header class="top">
+    <h1 id="titulo">Hoy</h1>
+    <p class="sub" id="sub">Cargando tu presupuesto…</p>
+  </header>
+
+  <div class="franja" id="franja" role="alert" hidden></div>
+
+  <div id="vistaHoy">
+
+  <section class="card pend" id="pendientes" hidden>
+    <p id="pendTxt"></p>
+    <div class="btns"><button class="primary" id="pendAbrir" type="button">Completarlos</button></div>
+  </section>
+
+  <section class="hero" aria-live="polite">
+    <p class="lbl" id="hoyLbl">Puedes gastar hoy</p>
+    <p class="big" id="hoyNum">…</p>
+    <p class="pace" id="hoySub"></p>
+    <div class="btns" id="vacio" hidden><button class="primary" id="usarEj">Usar un presupuesto de ejemplo</button></div>
+  </section>
+
+  <section class="card" id="asesorCard" hidden>
+    <h2>Tu asesor te dejó tu presupuesto</h2>
+    <p class="hint">Lo armaste en el chat. Revisa los límites y toca Empezar; después puedes cambiarlos en Más.</p>
+    <ul class="lista-ajuste" id="asesorLista"></ul>
+    <div class="btns"><button class="primary" id="asesorEmpezar" type="button">Empezar</button></div>
+    <p class="msg" id="asesorMsg"></p>
+  </section>
+
+  <section class="card" id="sueldoCard" hidden>
+    <p class="pregunta" id="sueldoTxt"></p>
+    <div class="btns">
+      <button class="primary" id="sueldoSi" type="button">Sí</button>
+      <button class="ghost" id="sueldoOtro" type="button">Llegó otro monto</button>
+      <button class="ghost" id="sueldoNo" type="button">Todavía no</button>
+    </div>
+    <form id="sueldoForm" novalidate hidden>
+      <label for="sueldoMonto">¿Cuánto llegó?</label>
+      <input id="sueldoMonto" inputmode="decimal" autocomplete="off" placeholder="0">
+      <div class="btns"><button class="primary" type="submit">Guardar</button></div>
+    </form>
+    <p class="msg" id="sueldoMsg"></p>
+  </section>
+
+  <section class="bloque" id="proxBox">
+    <h2>Próximos 14 días</h2>
+    <ul class="list prox" id="proximos"></ul>
+    <div class="btns"><button class="ghost" id="verCal" type="button">Ver calendario</button></div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Por categoría</h2>
+      <div id="cats"></div>
+    </section>
+    <section>
+      <h2>Movimientos del mes</h2>
+      <ul class="list" id="lista"></ul>
+      <div class="btns"><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+    </section>
+  </div>
+  <div class="btns midia"><button class="ghost" id="btnMiDia" type="button">Mi día: cerrar el día</button></div>
+
+  </div>
+
+  <div id="vistaHist" hidden>
+    <div class="periodo" role="group" aria-label="Período">
+      <button type="button" data-periodo="6" aria-pressed="true">6 meses</button>
+      <button type="button" data-periodo="12" aria-pressed="false">12 meses</button>
+      <button type="button" data-periodo="todo" aria-pressed="false">Todo</button>
+    </div>
+    <section class="hero" aria-live="polite">
+      <p class="lbl" id="hLbl">…</p>
+      <p class="big" id="hNum">…</p>
+      <p class="pace" id="hSub"></p>
+      <p class="pace" id="hAhorro" hidden></p>
+    </section>
+    <div class="cols">
+      <section class="card viz">
+        <h2>Entró, salió y quedó, por mes</h2>
+        <div class="graf" id="hGraf"></div>
+        <p class="hint" id="hNota" style="margin:10px 0 0"></p>
+      </section>
+      <section>
+        <h2>Mes a mes</h2>
+        <ul class="meses" id="hLista"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div id="vistaPlan" hidden></div>
+
+  <div id="vistaMas" hidden>
+    <p class="hint" id="masSinPres" hidden>Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
+    <section class="card" id="masPresupuesto">
+      <h2>Mi presupuesto</h2>
+      <p class="hint">El límite de cada categoría al mes. «Día a día» cuenta para «Puedes gastar hoy»; «Fijo» es para pagos que ya sabes cuánto son.</p>
+      <div id="catsEditar"></div>
+      <div class="btns"><button class="ghost" type="button" id="catNueva">Agregar categoría</button></div>
+      <p class="msg" id="presMsg"></p>
+    </section>
+
+    <section class="card" id="masFijos">
+      <h2>Pagos fijos</h2>
+      <p class="hint">Se anotan solos el día que tocan.</p>
+      <ul class="lista-ajuste" id="fijosLista"></ul>
+      <form id="fijoNuevo" novalidate>
+        <h3 class="sub3">Agregar un pago fijo</h3>
+        <label for="fijoNombre">Qué es</label><input id="fijoNombre" maxlength="40" autocomplete="off" placeholder="Internet, gimnasio…">
+        <div class="two">
+          <div><label for="fijoMonto">Monto</label><input id="fijoMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div><label for="fijoDia">Día del mes</label><input id="fijoDia" inputmode="numeric" autocomplete="off" placeholder="1 a 31"></div>
+        </div>
+        <label for="fijoCat">Categoría</label><select id="fijoCat"></select>
+        <div class="btns"><button class="primary" type="submit">Agregar pago fijo</button></div>
+        <p class="msg" id="fijoMsg"></p>
+      </form>
+    </section>
+
+    <section class="card" id="masSueldos">
+      <h2>Sueldos</h2>
+      <p class="hint">Con esto, Hoy te pregunta si te llegó cada pago y lo anota con un toque.</p>
+      <ul class="lista-ajuste" id="sueldosLista"></ul>
+      <form id="sueldoNuevo" novalidate>
+        <h3 class="sub3">Agregar un sueldo</h3>
+        <div class="two">
+          <div><label for="sNombre">Nombre</label><input id="sNombre" maxlength="40" autocomplete="off" value="Sueldo"></div>
+          <div><label for="sMonto">Monto que te llega</label><input id="sMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <label for="sFrecuencia">Cada cuánto</label>
+        <select id="sFrecuencia">
+          <option value="mensual">Una vez al mes</option>
+          <option value="quincenal">Dos veces al mes (días fijos)</option>
+          <option value="cada-2-semanas">Cada 2 semanas</option>
+          <option value="semanal">Cada semana</option>
+        </select>
+        <label for="sAncla">Fecha de un pago real</label><input id="sAncla" type="date">
+        <div class="two" id="sDias" hidden>
+          <div><label for="sDia1">Primer día</label><input id="sDia1" inputmode="numeric" placeholder="15"></div>
+          <div><label for="sDia2">Segundo día</label><input id="sDia2" inputmode="numeric" placeholder="30"></div>
+        </div>
+        <div class="btns"><button class="primary" type="submit">Agregar sueldo</button></div>
+        <p class="msg" id="sueldoNuevoMsg"></p>
+      </form>
+    </section>
+
+    <section class="card" id="masInsistencia">
+      <h2>Qué tan insistente soy</h2>
+      <div class="opciones" role="radiogroup" aria-label="Insistencia">
+        <label class="opcion"><input type="radio" name="insistencia" value="suave"><span><b>Suave</b><small>Una franja en Hoy cuando te acercas al límite o te pasas.</small></span></label>
+        <label class="opcion"><input type="radio" name="insistencia" value="normal"><span><b>Normal</b><small>Además, una pantalla completa la primera vez que abres la app cada día que estás pasado.</small></span></label>
+        <label class="opcion"><input type="radio" name="insistencia" value="muy"><span><b>Muy insistente</b><small>Pantalla completa cada vez que abres la app mientras estés pasado, franja en todas las pestañas y un aviso al anotar en esa categoría.</small></span></label>
+      </div>
+    </section>
+
+    <section class="card" id="masPrivacidad">
+      <h2>Privacidad</h2>
+      <p>Solo tú ves tus datos. Se guardan en tu espacio privado dentro de tu cuenta de Claude; ni quien creó esta app puede verlos.</p>
+      <p>No se guardan fotos, extractos, contraseñas, números de cuenta o de tarjeta, documentos ni direcciones.</p>
+      <p>Cuando le pides a Claude que entienda lo que dictaste, el texto pasa por tu cuenta de Claude, como en cualquier chat.</p>
+      <p>El código de la app es público: puedes revisar qué hace con tus datos.</p>
+    </section>
+
+    <footer class="estado" id="estado">
+    <p>Lo marcado «ejemplo» es de muestra.</p>
+    <p id="eDb">Datos guardados: conectando…</p>
+    <p id="eClaude">Claude entiende lo que dices: aún sin probar.</p>
+    <p id="eDict">Dictado propio de la página: buscando…</p>
+  </footer>
+  </div>
+
+</div>
+<dialog class="conf" id="conf" aria-labelledby="confTit">
+  <form method="dialog">
+    <h3 id="confTit"></h3>
+    <p id="confTxt"></p>
+    <div class="det" id="confDet"></div>
+    <div class="btns">
+      <button class="ghost" value="no" id="confNo" autofocus>Cancelar</button>
+      <button class="peligro" value="si" id="confSi">Sí, borrar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="conf hoja" id="detalle" aria-labelledby="dTit">
+  <form method="dialog">
+    <h3 id="dTit"></h3>
+    <p id="dEstado"></p>
+    <div class="dnums" id="dNums"></div>
+    <p class="hint" id="dSinPres" hidden>Ese mes aún no tenías presupuesto: ves solo lo que gastaste.</p>
+    <div id="dCats"></div>
+    <div class="btns">
+      <button class="primary" type="button" id="dConfirmar" hidden>Ya anoté todo este mes</button>
+      <button class="ghost" value="cerrar" id="dCerrar">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="conf hoja" id="diasDlg" aria-labelledby="diasTit">
+  <form method="dialog">
+    <h3 id="diasTit">Días por anotar</h3>
+    <p>Anota lo que gastaste ese día o márcalo. Para marcar varios a la vez, elígelos y usa los botones de abajo.</p>
+    <ul class="dias" id="diasLista"></ul>
+    <p class="hint dias-varios" id="diasCuantos">Elegidos: 0</p>
+    <div class="btns">
+      <button class="ghost" type="button" id="diasNada" disabled>No gasté nada</button>
+      <button class="ghost" type="button" id="diasTodo" disabled>Ya está todo</button>
+      <button class="ghost" type="button" id="diasOlvido" disabled>No me acuerdo</button>
+    </div>
+    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
+<dialog class="conf hoja" id="calDlg" aria-labelledby="calTit">
+  <form method="dialog">
+    <div class="cal-top">
+      <button class="ghost" type="button" id="calAnt" aria-label="Mes anterior">‹</button>
+      <h3 id="calTit"></h3>
+      <button class="ghost" type="button" id="calSig" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="cal-sem" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-dia" id="calDia" aria-live="polite"></div>
+    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
+<dialog class="pantalla" id="pantalla" aria-labelledby="pantallaTit">
+  <form method="dialog">
+    <p class="pantalla-ico" aria-hidden="true">!</p>
+    <h2 id="pantallaTit"></h2>
+    <p id="pantallaTxt"></p>
+    <button class="primary" value="ok" id="pantallaOk">Entendido</button>
+  </form>
+</dialog>
+<dialog class="conf hoja-agregar" id="agregarDlg" aria-labelledby="agregarTit">
+  <div class="hoja-in">
+    <div class="hoja-top">
+      <button type="button" class="ghost redondo" id="agregarVolver" aria-label="Volver" hidden>‹</button>
+      <h3 id="agregarTit">Agregar</h3>
+      <button type="button" class="ghost redondo" id="agregarCerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="menu-agregar" id="agregarMenu">
+      <button type="button" data-agregar="gasto"><b>Gasto</b><small>Lo que pagaste</small></button>
+      <button type="button" data-agregar="ingreso"><b>Ingreso</b><small>Lo que te entró</small></button>
+      <button type="button" data-agregar="dictar"><b>Dictar</b><small>Dilo como te salga y Claude lo anota</small></button>
+      <button type="button" data-agregar="midia"><b>Mi día</b><small>Mira lo de hoy y ciérralo</small></button>
+    </div>
+    <div id="panelForm" hidden>
+<form id="rapido" novalidate>
+          <div class="two">
+            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+          </div>
+          <div id="catZona">
+          <label id="catLbl">Categoría</label>
+          <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
+          <p class="pasado-aviso" id="pasadoAviso" role="status" hidden></p>
+          </div>
+          <label for="nota">Nota (opcional)</label>
+          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
+          <div class="btns"><button class="primary" type="submit" id="guardarBtn">Guardar gasto</button></div>
+          <p class="msg" id="rapMsg"></p>
+        </form>
+    </div>
+    <div id="panelVoz" hidden>
+        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
+        <label for="vozTxt">Lo que gastaste</label>
+        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
+        <div class="btns">
+          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
+          <button class="primary" id="entender" type="button">Entender</button>
+        </div>
+        <div id="revision" hidden>
+          <ul class="rev" id="revLista"></ul>
+          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
+        </div>
+        <p class="msg" id="vozMsg"></p>
+      
+    </div>
+  </div>
+</dialog>
+<dialog class="conf hoja" id="miDiaDlg" aria-labelledby="miDiaTit">
+  <form method="dialog">
+    <h3 id="miDiaTit">Mi día</h3>
+    <p id="miDiaTxt"></p>
+    <ul class="list" id="miDiaLista"></ul>
+    <div class="btns apilados">
+      <button type="button" class="primary" id="diaTodo">Ya anoté todo</button>
+      <button type="button" class="ghost" id="diaNada">Hoy no gasté nada</button>
+      <button type="button" class="ghost" id="diaFalta">Agregar lo que falta</button>
+    </div>
+    <div class="btns"><button class="ghost" value="cerrar">Cerrar</button></div>
+  </form>
+</dialog>
+<nav class="barra" aria-label="Secciones">
+  <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Hoy</span></button>
+  <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historial</span></button>
+  <button type="button" id="navPlan" data-vista="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 5V3M15 5V3"/></svg><span>Plan</span></button>
+  <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
+</nav>
+<button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
+
+<script src="logica/calculos.js"></script>
+<script src="logica/dinero.js"></script>
+<script src="logica/ritmo.js"></script>
+<script src="logica/dias.js"></script>
+<script src="logica/calendario.js"></script>
+<script src="logica/migracion.js"></script>
+<script src="ui/base.js"></script>
+<script src="ui/datos.js"></script>
+<script src="ui/nav.js"></script>
+<script src="ui/historial.js"></script>
+<script src="ui/hoy.js"></script>
+<script src="ui/agregar.js"></script>
+<script src="ui/plan.js"></script>
+<script src="ui/avisos.js"></script>
+<script src="ui/mas.js"></script>
+<script src="ui/app.js"></script>
+</body>
+</html>
