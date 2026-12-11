@@ -73,3 +73,30 @@ test('verificar detecta un movimiento de más en la copia', () => {
   const r = M.verificar(viejos, nuevos, 'u1');
   assert.equal(r.ok, false); assert.deepEqual(r.distintos, ['resumen 2026-11']);
 });
+
+// ---- Revisión final: la configuración también se verifica ----
+test('verificar no da ok si falta la configuración en la copia', () => {
+  const viejos = {'config/presupuesto': vieja, ...Object.fromEntries(movs.map(m => ['gastos/' + m.id, m]))};
+  const {nuevos} = M.planCopia(viejos, 'u1', '2026-12-10');
+  delete nuevos['data/users/u1/config'];
+  const v = M.verificar(viejos, nuevos, 'u1');
+  assert.equal(v.ok, false);
+  assert.deepEqual(v.faltan, ['config/presupuesto']);
+});
+
+test('verificar no da ok si la configuración copiada cambió un límite o perdió un fijo', () => {
+  const viejos = {'config/presupuesto': vieja};
+  const a = M.planCopia(viejos, 'u1', '2026-12-10').nuevos;
+  a['data/users/u1/config'].categorias[0].limite = 1;
+  assert.deepEqual(M.verificar(viejos, a, 'u1'), {ok: false, faltan: [], distintos: ['config/presupuesto']});
+  const b = M.planCopia(viejos, 'u1', '2026-12-10').nuevos;
+  b['data/users/u1/config'].fijos = [];
+  assert.equal(M.verificar(viejos, b, 'u1').ok, false);
+});
+
+test('verificar acepta los campos que la copia agrega a la configuración', () => {
+  const viejos = {'config/presupuesto': vieja};
+  const {nuevos} = M.planCopia(viejos, 'u1', '2026-12-10');
+  Object.assign(nuevos['data/users/u1/config'], {insistencia: 'muy', ingresos: [{id: 's', monto: 1}]});
+  assert.deepEqual(M.verificar(viejos, nuevos, 'u1'), {ok: true, faltan: [], distintos: []});
+});

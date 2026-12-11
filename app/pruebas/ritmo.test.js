@@ -68,3 +68,41 @@ test('consejo cuando el mes ya se pasó', () => {
   const ritmo = R.puedesGastarHoy({categorias, movimientos: movs, hoy});
   assert.equal(R.consejo({ritmo, avisos: [], categorias, fmt}), 'Ya no queda margen este mes: cada gasto que no sea necesario aumenta los $130.00 de más.');
 });
+
+// ---- Revisión final ----
+test('una clase desconocida (con tilde o mayúscula) cuenta como día a día, no deja el margen en cero', () => {
+  const cats = [{id: 'mercado', nombre: 'Mercado', limite: 300, clase: 'día'}, {id: 'comida', nombre: 'Comida', limite: 150, clase: 'Dia'}];
+  const r = R.puedesGastarHoy({categorias: cats, movimientos: [], hoy: '2026-12-11', inicio: '2026-12-01'});
+  assert.equal(r.margenMes, 450);
+  assert.ok(R.avisos({categorias: cats, movimientos: [g('mercado', 400, '2026-12-02')], mes: '2026-12'}).some(a => a.id === '_dia'));
+});
+
+test('un fijo justo en su límite no da aviso; solo si se pasa', () => {
+  const cats = [{id: 'mercado', nombre: 'Mercado', limite: 300, clase: 'dia'}, {id: 'internet', nombre: 'Internet', limite: 60, clase: 'fijo'}];
+  const justo = R.avisos({categorias: cats, movimientos: [g('internet', 60, '2026-12-01'), g('mercado', 255, '2026-12-02')], mes: '2026-12'});
+  assert.equal(justo.find(a => a.id === 'internet'), undefined);
+  assert.equal(justo[0].id, 'mercado', 'el aviso real (Mercado 85%) queda primero');
+  const pasado = R.avisos({categorias: cats, movimientos: [g('internet', 65, '2026-12-01')], mes: '2026-12'});
+  assert.equal(pasado.find(a => a.id === 'internet').nivel, 'pasado');
+});
+
+test('el primer mes, el aviso del día a día usa el mismo margen prorrateado que "Puedes gastar hoy"', () => {
+  const cats = [{id: 'mercado', nombre: 'Mercado', limite: 1420, clase: 'dia'}];
+  const movs = [g('mercado', 980, '2026-12-20')];
+  const r = R.puedesGastarHoy({categorias: cats, movimientos: movs, hoy: '2026-12-21', inicio: '2026-12-11'});
+  assert.equal(r.pasadoMes, true);
+  const dia = R.avisos({categorias: cats, movimientos: movs, mes: '2026-12', inicio: '2026-12-11'}).find(a => a.id === '_dia');
+  assert.equal(dia.nivel, 'pasado');
+  assert.equal(dia.limite, r.margenMes);
+});
+
+test('no prorratea si ya hay gastos del día a día del mes anteriores al inicio (vienen de extractos)', () => {
+  const cats = [{id: 'mercado', nombre: 'Mercado', limite: 310, clase: 'dia'}];
+  const movs = [g('mercado', 200, '2026-12-02', {origen: 'extracto'})];
+  const r = R.puedesGastarHoy({categorias: cats, movimientos: movs, hoy: '2026-12-10', inicio: '2026-12-05'});
+  assert.equal(r.margenMes, 310);
+  assert.equal(r.desdeDia, null);
+  assert.equal(r.quedaMes, 110);
+  const dia = R.avisos({categorias: cats, movimientos: movs, mes: '2026-12', inicio: '2026-12-05'}).find(a => a.id === '_dia');
+  assert.equal(dia, undefined, '200 de 310 es 65%: sin aviso');
+});

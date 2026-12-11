@@ -27,7 +27,7 @@
     $('catsEditar').innerHTML = cats.map(k => `<div class="fila-cat" data-cat="${esc(k.id)}">
       <input data-k="nombre" value="${esc(k.nombre)}" maxlength="30" aria-label="Nombre de la categoría">
       <input data-k="limite" value="${esc(+k.limite || 0)}" inputmode="decimal" aria-label="Límite de ${esc(k.nombre)}">
-      <select data-k="clase" aria-label="Tipo de ${esc(k.nombre)}"><option value="dia"${(k.clase || 'dia') === 'dia' ? ' selected' : ''}>Día a día</option><option value="fijo"${k.clase === 'fijo' ? ' selected' : ''}>Fijo</option></select>
+      <select data-k="clase" aria-label="Tipo de ${esc(k.nombre)}"><option value="dia"${k.clase !== 'fijo' ? ' selected' : ''}>Día a día</option><option value="fijo"${k.clase === 'fijo' ? ' selected' : ''}>Fijo</option></select>
       <button type="button" class="x" data-quitar-cat aria-label="Quitar ${esc(k.nombre)}">×</button>
     </div>`).join('');
     const opcCats = cats.map(k => `<option value="${esc(k.id)}">${esc(k.nombre)}</option>`).join('');

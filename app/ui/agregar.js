@@ -4,7 +4,7 @@ let catSel = null, pend = [], modo = 'gasto';
 function pintarPasado(){
   const el = $('pasadoAviso');
   const a = catSel && E.cfg?.insistencia === 'muy' && E.listo.movs
-    ? Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy()}).find(x => x.id === catSel && x.nivel === 'pasado') : null;
+    ? Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy(), inicio: E.cfg.inicio}).find(x => x.id === catSel && x.nivel === 'pasado') : null;
   el.hidden = !a;
   if (a) el.textContent = `Ya vas ${money(a.gastado - a.limite)} por encima en ${a.nombre}. ¿De verdad lo necesitas?`;
 }

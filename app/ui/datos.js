@@ -1,6 +1,7 @@
 // Todo lo que lee o escribe en la base de datos pasa por aquí: el resto de la app no conoce las rutas.
 App.datos = (() => {
   let db = null, trabajando = false, otraVez = false, R = null;
+  const colaDias = {};   // una escritura a la vez por mes: dos toques seguidos no se pisan
   // Todo vive en el espacio privado de la persona: solo ella lo ve, ni siquiera el dueño de la página.
   const rutas = uid => {
     const base = 'data/users/' + uid;
@@ -68,11 +69,15 @@ App.datos = (() => {
     guardarConfigEntera: cfg => db.doc(R.config).set(cfg),
     guardarConfig: campos => db.doc(R.config).update(campos),
     // Marca un día como 'listo' o 'sin-recuerdo'; con estado null lo quita. Un documento por mes.
-    async marcarDia(fecha, estado){
-      const ref = db.doc(R.dias + '/' + fecha.slice(0, 7));
-      const s = await ref.get(), doc = {...(s.exists ? s.data() : {})};
-      if (estado == null) delete doc[fecha]; else doc[fecha] = estado;
-      await ref.set(doc);
+    marcarDia(fecha, estado){
+      const mes = fecha.slice(0, 7), ref = db.doc(R.dias + '/' + mes);
+      const paso = (colaDias[mes] || Promise.resolve()).catch(() => {}).then(async () => {
+        const s = await ref.get(), doc = {...(s.exists ? s.data() : {})};
+        if (estado == null) delete doc[fecha]; else doc[fecha] = estado;
+        await ref.set(doc);
+      });
+      colaDias[mes] = paso;
+      return paso;
     },
     // Escribe campos en el documento de un mes; lo crea si no existe.
     async guardarMes(mes, campos){

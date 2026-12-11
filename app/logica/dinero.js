@@ -26,7 +26,35 @@
     return cache[moneda](monto);
   }
 
-  const api = {infoMoneda, formato};
+  // Lo que la persona escribe: "50.000" en pesos colombianos son cincuenta mil; "12.50" en dólares, doce y medio.
+  const decimales = {};
+  function decimalDe(moneda) {
+    if (!(moneda in decimales)) {
+      let d = '.';
+      try { d = (new Intl.NumberFormat(infoMoneda(moneda).locale).formatToParts(1.5).find(p => p.type === 'decimal') || {}).value || '.'; } catch (e) {}
+      decimales[moneda] = d;
+    }
+    return decimales[moneda];
+  }
+  function leer(texto, moneda) {
+    const redondo = n => Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+    if (typeof texto === 'number') return redondo(texto);
+    const s = String(texto == null ? '' : texto).replace(/[^\d.,]/g, '');
+    if (!/\d/.test(s)) return NaN;
+    const hayP = s.includes('.'), hayC = s.includes(',');
+    let limpio = s;
+    if (hayP && hayC) {
+      const dec = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+      limpio = s.split(dec === '.' ? ',' : '.').join('').replace(dec, '.');
+    } else if (hayP || hayC) {
+      const ch = hayP ? '.' : ',', partes = s.split(ch), miles = partes.slice(1).every(x => x.length === 3);
+      if (partes.length > 2) limpio = miles ? partes.join('') : null;
+      else limpio = miles && ch !== decimalDe(moneda) ? partes.join('') : partes.join('.');
+    }
+    return limpio == null ? NaN : redondo(Number(limpio));
+  }
+
+  const api = {infoMoneda, formato, leer};
   root.Dinero = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

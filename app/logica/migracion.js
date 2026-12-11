@@ -39,9 +39,25 @@
     return {nuevos, ignorados};
   }
 
+  function conserva(n, v) {
+    for (const k of Object.keys(v)) {
+      if (k !== 'categorias') { if (canon(n[k]) !== canon(v[k])) return false; continue; }
+      const vc = v.categorias || [], nc = Array.isArray(n.categorias) ? n.categorias : [];
+      if (vc.length !== nc.length) return false;
+      for (let i = 0; i < vc.length; i++) for (const ck of Object.keys(vc[i] || {})) if (canon(nc[i]?.[ck]) !== canon(vc[i][ck])) return false;
+    }
+    return true;
+  }
+
   function verificar(viejos, nuevos, uid) {
     const C = dep('Calculos', './calculos.js');
     const faltan = [], distintos = [];
+    // La configuración: todo lo que tenía sigue igual; solo se aceptan campos nuevos (y la clase de cada categoría).
+    if ('config/presupuesto' in viejos) {
+      const n = nuevos[rutaNueva('config/presupuesto', uid)], v = viejos['config/presupuesto'] || {};
+      if (!n) faltan.push('config/presupuesto');
+      else if (!conserva(n, v)) distintos.push('config/presupuesto');
+    }
     for (const k of Object.keys(viejos).filter(k => /^(gastos|meses)\//.test(k)).sort()) {
       const r = rutaNueva(k, uid);
       if (!(r in nuevos)) faltan.push(k);

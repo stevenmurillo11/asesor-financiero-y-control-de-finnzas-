@@ -6,7 +6,7 @@ App.avisos = (() => {
   const nombre = a => a.id === '_dia' ? 'el día a día' : a.nombre;
   function lista(){
     if (!E.listo.cfg || !E.listo.movs || !E.cfg) return null;
-    return Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy()});
+    return Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy(), inicio: E.cfg.inicio});
   }
   function pintarFranja(){
     const f = $('franja'), l = lista();

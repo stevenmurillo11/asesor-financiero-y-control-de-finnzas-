@@ -19,11 +19,7 @@ let money = n => Dinero.formato(n, 'USD');
 
 function setMoney(cur){ money = n => Dinero.formato(n, cur || 'USD'); }
 
-function parseMonto(s){
-  s = String(s).replace(/[^\d.,]/g, '');
-  if (s.includes(',') && !s.includes('.') && /,\d{1,2}$/.test(s)) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
-  const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
-}
+const parseMonto = s => Dinero.leer(s, E.cfg?.moneda || 'USD');
 function fechaCorta(f){ const [, m, d] = (f || '').split('-'); return m ? `${+d} ${MESES[+m-1].slice(0,3)}` : ''; }
 function catNombre(id){ return id === 'ingreso' ? 'Ingreso' : id === 'ahorro' ? 'A mi ahorro' : (E.cfg?.categorias.find(c => c.id === id)?.nombre || 'Otros'); }
 const tipoDe = cat => cat === 'ingreso' ? 'ingreso' : cat === 'ahorro' ? 'ahorro' : 'gasto';

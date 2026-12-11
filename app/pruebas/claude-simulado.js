@@ -3,6 +3,7 @@
 // Las claves de la semilla que empiezan con "__" son opciones de la prueba, no datos:
 // __sinUsuario: la página no recibe usuario (como alguien que abre un enlace público sin cuenta).
 // __retrasoMovimientos: milisegundos que tarda en llegar la lista de movimientos.
+// __retrasoEscrituras: milisegundos que tarda cada lectura o escritura de un documento (mala señal).
 module.exports = function simulado(semilla) {
   const KEY = '__store';
   const opciones = Object.fromEntries(Object.entries(semilla).filter(([k]) => k.startsWith('__')));
@@ -15,12 +16,13 @@ module.exports = function simulado(semilla) {
   const subs = [];
   const snap = p => { const v = store.get(p); return {exists: v !== undefined, id: p.split('/').pop(), data: () => v, metadata: {fromCache: false}}; };
   const notify = () => setTimeout(() => subs.forEach(f => f()), 0);
+  const espera = () => new Promise(r => setTimeout(r, +opciones.__retrasoEscrituras || 0));
   const db = {
     doc: p => ({
-      get: async () => snap(p),
-      set: async v => { store.set(p, clone(v)); save(); notify(); },
-      update: async v => { if (!store.has(p)) throw Object.assign(new Error('no existe'), {code: 'not_found'}); store.set(p, {...store.get(p), ...clone(v)}); save(); notify(); },
-      delete: async () => { store.delete(p); save(); notify(); },
+      get: async () => { await espera(); return snap(p); },
+      set: async v => { await espera(); store.set(p, clone(v)); save(); notify(); },
+      update: async v => { await espera(); if (!store.has(p)) throw Object.assign(new Error('no existe'), {code: 'not_found'}); store.set(p, {...store.get(p), ...clone(v)}); save(); notify(); },
+      delete: async () => { await espera(); store.delete(p); save(); notify(); },
       onSnapshot: cb => { const f = () => cb(snap(p)); subs.push(f); setTimeout(f, 20); return () => {}; }
     }),
     collection: c => ({ onSnapshot: cb => {
