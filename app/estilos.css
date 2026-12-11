@@ -263,3 +263,16 @@ body[data-ajena] .wrap>:not(#ajena),body[data-ajena] .barra,body[data-ajena] .fa
 .ajena p{margin:0 0 12px;font-size:17px}
 .ajena p:last-child{margin:0}
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:12px;font-weight:600;text-decoration:none}
+/* En qué se te va: barra partida en 5 grupos y una fila por grupo, en el mismo orden. */
+.gbarra{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;margin:2px 0 10px}
+.gbarra i{flex-basis:0;min-width:3px;transition:opacity .15s}
+.glista{list-style:none;margin:0;padding:0}
+.glista li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--linea);transition:opacity .15s}
+.glista .sw{margin-top:6px}
+.glista b{font-weight:500}
+.glista small{display:block;color:var(--tinta-2);font-size:13px}
+.glista .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.glista .v strong{font-weight:600}
+.glista li.cero{opacity:.55}
+.grupos .apagado{opacity:.35}
+@media(prefers-reduced-motion:reduce){.gbarra i,.glista li{transition:none}}

@@ -48,6 +48,9 @@ function pintarHistorial(){
   $('hSub').textContent = `Entró ${money(t.entro)} · Salió ${money(t.salio)} · ${base.length === 1 ? '1 mes' : base.length + ' meses'}.${enCurso}`;
   $('hAhorro').textContent = `A tu ahorro: ${money(t.ahorro)}. No cuenta como gasto.`; $('hAhorro').hidden = !t.ahorro;
   grafica([...rs].reverse(), actual);
+  const g = Grupos.resumir(E.cfg?.categorias || [], Grupos.juntar(base.map(r => r.porCategoria)), base.length);
+  $('hGrupos').innerHTML = GruposVista.html(g, {alMes: base.length > 1});
+  $('hGruposNota').textContent = base.length > 1 ? `Promedio al mes de ${base.length} meses${base.length < rs.length ? ', sin el mes en curso' : ''}.` : base.length ? `Lo de ${mesLargo(base[0].mes)}.` : '';
   let sinConf = 0;
   $('hLista').innerHTML = rs.map(r => {
     const est = C.estadoMes(r.mes, actual, E.meses[r.mes]); if (est === 'sin-confirmar') sinConf++;
