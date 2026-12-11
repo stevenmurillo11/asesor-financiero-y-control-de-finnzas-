@@ -23,6 +23,9 @@
     el.innerHTML = r.queda == null ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes.`
       : r.queda >= 0 ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes y ${esc(fuente)}: quedan <b>${esc(money(r.queda))}</b> para ahorrar.`
       : `Tus límites suman <b>${esc(money(r.limites))}</b> al mes, pero ${esc(fuente)}: te faltan <b>${esc(money(-r.queda))}</b>. Baja algún límite.`;
+    // Lo que ya llegó este mes (un sueldo confirmado en Hoy se ve aquí también).
+    const entro = C.resumenMes(E.movs, actual).entro;
+    if (entro > 0) el.innerHTML += ` En ${esc(MESES[+actual.slice(5) - 1])} ya te entró <b>${esc(money(entro))}</b>${r.fuente === 'sueldos' ? ` de unos ${esc(money(r.entra))} que esperas al mes` : ''}.`;
     el.hidden = false;
   }
 

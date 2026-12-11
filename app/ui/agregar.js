@@ -25,6 +25,13 @@ $('rapido').addEventListener('submit', async e => {
   if (!cat) return aviso('rapMsg', 'Elige una categoría.', true);
   const fecha = C.fechaValida($('fecha').value) ? $('fecha').value : hoyStr(), nota = $('nota').value.trim().slice(0, 60);
   const futuro = fecha > hoyStr() ? ` Queda programado para el ${fechaCorta(fecha)}.` : '';
+  // Antes de anotar un ingreso nuevo, mira si ya está (por ejemplo, el sueldo confirmado en Hoy), para no contarlo dos veces.
+  const ya = !editando && cat === 'ingreso' ? Calendario.ingresoRepetido({movimientos: E.movs, monto: m, fecha}) : null;
+  if (ya){
+    const ok = await confirmar({titulo: '¿Ya lo anotaste?', texto: 'Ya hay un ingreso parecido en esos días. Si es el mismo, no lo anotes otra vez: contaría dos veces.',
+      detalle: `${esc(Desglose.limpiar(ya.nota) || 'Ingreso')} · <b>+${esc(money(+ya.monto || 0))}</b> · ${esc(fechaCorta(ya.fecha))}`, boton: 'Anotarlo también'});
+    if (!ok) return aviso('rapMsg', 'No lo anoté. Si es otro ingreso, toca Guardar y elige «Anotarlo también».');
+  }
   try {
     if (editando){
       const g = editando, campos = {monto: m, tipo: tipoDe(cat), categoria: cat, nota, fecha, editado: true};

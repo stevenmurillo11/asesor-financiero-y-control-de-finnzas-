@@ -80,3 +80,14 @@ test('sueldosPorConfirmar: un ingreso confirma una sola fecha', () => {
   const r = K.sueldosPorConfirmar({ingresos: [semanal], hoy: '2026-11-17', inicio: '2026-11-01', movimientos: [{tipo: 'ingreso', monto: 500, fecha: '2026-11-10'}]});
   assert.deepEqual(r.map(x => x.fecha), ['2026-11-13']);
 });
+
+test('ingresoRepetido encuentra el sueldo ya anotado con un monto parecido y cerca de la fecha', () => {
+  const ya = {id: 'a', tipo: 'ingreso', monto: 2639.53, fecha: '2026-12-11', nota: 'Sueldo', origen: 'sueldo'};
+  const movs = [{id: 'g', tipo: 'gasto', monto: 2639, fecha: '2026-12-11'}, ya];
+  assert.equal(K.ingresoRepetido({movimientos: movs, monto: 2639, fecha: '2026-12-11'}), ya);
+  assert.equal(K.ingresoRepetido({movimientos: movs, monto: 2639, fecha: '2026-12-14'}), ya, '3 días después también');
+  assert.equal(K.ingresoRepetido({movimientos: movs, monto: 2639, fecha: '2026-12-16'}), null, '5 días es otro pago');
+  assert.equal(K.ingresoRepetido({movimientos: movs, monto: 500, fecha: '2026-12-11'}), null, 'otro monto es otro ingreso');
+  assert.equal(K.ingresoRepetido({movimientos: [], monto: 2639, fecha: '2026-12-11'}), null);
+  assert.equal(K.ingresoRepetido({movimientos: movs, monto: 2639, fecha: 'mal'}), null);
+});

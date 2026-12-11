@@ -23,6 +23,7 @@ function pintarHoy(){
   const hoy = hoyStr(), mes = hoy.slice(0, 7);
   if (!$('sub').dataset.error) $('sub').textContent = fechaLarga(hoy)[0].toUpperCase() + fechaLarga(hoy).slice(1);
   for (const id of ['pendientes', 'sueldoCard', 'proxBox', 'btnMiDia']) $(id).hidden = !E.cfg;
+  pintarMes(mes);
   if (!E.cfg){
     revisarAsesor();
     $('hoyLbl').textContent = 'Sin presupuesto'; $('hoyNum').hidden = true;
@@ -61,6 +62,14 @@ function pintarHeroe(hoy){
   $('hoySub').textContent = partes.join(' ');
 }
 
+// Lo que entró y salió este mes. Un sueldo confirmado se ve aquí al momento.
+function pintarMes(mes){
+  const r = C.resumenMes(E.movs, mes), el = $('hoyMes');
+  el.hidden = !(r.entro || r.salio);
+  const nombre = MESES[+mes.slice(5) - 1];
+  el.innerHTML = `<span>${esc(nombre[0].toUpperCase() + nombre.slice(1))}: entró <b>${esc(money(r.entro))}</b></span> · <span>salió <b>${esc(money(r.salio))}</b></span>`;
+}
+
 function pintarPendientes(hoy){
   if (!E.listo.dias){ $('pendientes').hidden = true; return; }
   const pd = Dias.diasPendientes({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs, mesesDocs: E.meses});
@@ -89,7 +98,7 @@ async function guardarSueldo(monto){
   guardandoSueldo = true;
   try {
     await App.datos.guardarMovimientos([{tipo: 'ingreso', categoria: 'ingreso', monto, nota: x.ingreso.nombre || 'Sueldo', fecha: x.fecha, origen: 'sueldo', sueldo: x.ingreso.id, sueldoFecha: x.fecha}]);
-    $('sueldoForm').hidden = true; aviso('sueldoMsg', ''); toast(`Anotado: ${money(monto)} de ${x.ingreso.nombre || 'sueldo'}.`);
+    $('sueldoForm').hidden = true; aviso('sueldoMsg', ''); toast(`Anotado: ${money(monto)} de ${x.ingreso.nombre || 'sueldo'}. Ya suma a lo que entró en ${MESES[+x.fecha.slice(5, 7) - 1]}.`);
   } catch(e){ aviso('sueldoMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
   finally { guardandoSueldo = false; }
 }
@@ -137,7 +146,9 @@ function pintarLista(mes){
   $('verTodos').textContent = `Ver los ${orden.length} del mes`;
   $('borrarEj').hidden = !E.movs.some(g => g.ejemplo);
 }
-$('verTodos').addEventListener('click', () => App.movs.abrir({titulo: 'Movimientos del mes', meses: [mesHoy()], tipos: App.movs.TODOS, orden: 'fecha', periodo: mesLargo(mesHoy()).toLowerCase()}));
+const verMes = () => App.movs.abrir({titulo: 'Movimientos del mes', meses: [mesHoy()], tipos: App.movs.TODOS, orden: 'fecha', periodo: mesLargo(mesHoy()).toLowerCase()});
+$('verTodos').addEventListener('click', verMes);
+$('hoyMes').addEventListener('click', verMes);
 
 // Borrar pide confirmación y deja Deshacer unos segundos. Lo usa la hoja para corregir un movimiento.
 async function borrarConConfirmar(g){

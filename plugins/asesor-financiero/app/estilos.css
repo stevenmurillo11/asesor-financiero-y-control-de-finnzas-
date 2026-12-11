@@ -44,6 +44,10 @@ p.lbl{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transfor
 .big{margin:4px 0 0;font-weight:300;font-size:min(84px,calc(170cqi / var(--n,6)));line-height:1.05;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pace{margin:8px auto 0;max-width:34em;font-size:15px;color:var(--tinta-viva)}
 .pace b{white-space:nowrap}
+/* Lo que entró y salió en el mes, bajo "Puedes gastar hoy". Se toca para ver los movimientos del mes. */
+.mesLinea{display:block;margin:12px auto 0;min-height:36px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.14);color:var(--tinta-viva);font-size:14px;font-weight:500}
+.mesLinea b{font-weight:700}.mesLinea span{white-space:nowrap}
+.hero:has(.big.over) .mesLinea{color:#fff}
 .hero:has(.big.over) p.lbl,.hero:has(.big.over) .pace{color:#fff}
 .hero .btns{justify-content:center}
 

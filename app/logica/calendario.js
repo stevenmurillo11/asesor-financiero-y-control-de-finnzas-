@@ -63,6 +63,12 @@
     return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
 
+  // ¿Ya está anotado este ingreso? Uno de monto parecido (±20 %) a 4 días o menos. Sirve para no anotar el sueldo dos veces.
+  function ingresoRepetido({movimientos = [], monto, fecha}) {
+    if (!fechaValida(fecha) || !(+monto > 0)) return null;
+    return movimientos.find(m => m?.tipo === 'ingreso' && fechaValida(m.fecha) && parecido(+monto, +m.monto) && Math.abs(entre(fecha, m.fecha)) <= 4) || null;
+  }
+
   function proximos({cfg, hoy, dias = 14}) {
     const hasta = mover(hoy, dias - 1), out = [];
     for (const fj of cfg?.fijos || [])
@@ -83,7 +89,7 @@
     return out;
   }
 
-  const api = {fechasSueldo, esPagoExtra, sueldosPorConfirmar, proximos, semanas};
+  const api = {fechasSueldo, esPagoExtra, sueldosPorConfirmar, ingresoRepetido, proximos, semanas};
   root.Calendario = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
