@@ -26,7 +26,7 @@ const tipoDe = cat => cat === 'ingreso' ? 'ingreso' : cat === 'ahorro' ? 'ahorro
 const mesHoy = () => hoyStr().slice(0, 7);
 const mesLargo = m => { const i = +m.slice(5) - 1; return MESES[i][0].toUpperCase() + MESES[i].slice(1) + ' ' + m.slice(0, 4); };
 const conSigno = n => (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n));
-const corto = n => { const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '−' : ''; return s + (a >= 10000 ? '$' + (a / 1000).toFixed(0) + 'k' : money(Math.round(a))); };
+const corto = n => { const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '−' : ''; return s + (a >= 10000 ? '$' + (a / 1000).toFixed(0) + 'k' : money(Math.round(a)).replace(/[.,]00$/, '')); };
 function aviso(el, t, mala){ const m = $(el); m.textContent = t; m.classList.toggle('bad', !!mala); }
 function toast(t, conDeshacer){
   $('toastTxt').textContent = t; $('deshacer').hidden = !conDeshacer; $('toast').hidden = false;
@@ -48,3 +48,8 @@ $('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf')
 App.vistas = App.vistas || {};
 App.repintar = () => { for (const v of Object.values(App.vistas)) v.pintar(); };
 App.ui = {$, esc, pad, hoyStr, mesHoy, MESES, fechaCorta, conSigno, toast, confirmar, aviso, money: n => money(n)};
+// Las cifras grandes se achican según cuántos caracteres tienen, para que un monto largo quepa en el celular (estilos.css usa --n).
+document.querySelectorAll('.big').forEach(el => {
+  const medir = () => el.style.setProperty('--n', Math.max(4, el.textContent.trim().length));
+  medir(); new MutationObserver(medir).observe(el, {childList: true, characterData: true, subtree: true});
+});
