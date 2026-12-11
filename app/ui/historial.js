@@ -17,7 +17,7 @@ function grafica(rs, actual){
   const n = rs.length || 1, G = 40, W = 340, slot = (W - G) / n, cifras = slot >= 46;
   const H = 222, top = 8, bot = 48;
   const maxIn = Math.max(1, ...rs.map(r => Math.max(0, r.entro))), maxOut = Math.max(1, ...rs.map(r => Math.max(0, r.salio)));
-  const k = (H - top - bot) / (maxIn + maxOut), y0 = top + maxIn * k, bw = Math.max(6, Math.min(26, slot * .5));
+  const k = (H - top - bot) / (maxIn + maxOut), y0 = top + maxIn * k, bw = Math.max(6, Math.min(18, slot * .4));
   const cada = Math.ceil(26 / slot); // si no caben todos los nombres, uno de cada tantos, contando desde el más nuevo
   const g = rs.map((r, i) => {
     const x = G + slot * i + slot / 2, mes = MESES[+r.mes.slice(5) - 1].slice(0, 3), neg = r.resultado < 0 ? ' neg' : '';
@@ -30,7 +30,11 @@ function grafica(rs, actual){
       + ((n - 1 - i) % cada ? '' : `<text x="${x.toFixed(1)}" y="${H - bot + 18}" text-anchor="middle"${r.mes === actual ? ' class="act"' : ''}>${esc(mes)}</text>`) + `${res}</g>`;
   }).join('');
   const lbl = `<text class="lbl" x="0" y="${(y0 - 6).toFixed(1)}">entró</text><text class="lbl" x="0" y="${(y0 + 16).toFixed(1)}">salió</text><text class="lbl" x="0" y="${H - 6}">quedó</text>`;
-  $('hGraf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entró, salió y lo que quedó, por mes">${lbl}${g}<line x1="${G}" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--mute)" stroke-width="1"/></svg><div class="tip" id="hTip" hidden></div>`;
+  // La curva de lo que quedó cada mes, en la misma escala que las barras: arriba de la línea si sobró, abajo si faltó.
+  const pts = rs.map((r, i) => [G + slot * i + slot / 2, y0 - r.resultado * k]), d = Curva.camino(pts);
+  const curva = (pts.length > 1 ? `<path class="curva-fondo" d="${d}"/><path class="curva" d="${d}"/>` : '')
+    + pts.map(([x, y]) => `<circle class="punto" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`).join('');
+  $('hGraf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entró, salió y lo que quedó, por mes">${lbl}<line class="cero" x1="${G}" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}"/>${g}${curva}</svg><div class="tip" id="hTip" hidden></div>`;
 }
 function pintarHistorial(){
   if (!E.listo.cfg || !E.listo.movs) return;

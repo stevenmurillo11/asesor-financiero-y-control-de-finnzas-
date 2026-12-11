@@ -40,11 +40,11 @@ h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12p
 /* La cifra grande: etiqueta en mayúsculas, la cifra fina y una línea debajo */
 .hero{margin-top:10px;padding:18px 16px;text-align:center;background:var(--viva);container-type:inline-size}
 .hero:has(.big.over){background:var(--rojo)}
-.lbl{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-viva)}
+p.lbl{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-viva)}
 .big{margin:4px 0 0;font-weight:300;font-size:min(84px,calc(170cqi / var(--n,6)));line-height:1.05;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pace{margin:8px auto 0;max-width:34em;font-size:15px;color:var(--tinta-viva)}
 .pace b{white-space:nowrap}
-.hero:has(.big.over) .lbl,.hero:has(.big.over) .pace{color:#fff}
+.hero:has(.big.over) p.lbl,.hero:has(.big.over) .pace{color:#fff}
 .hero .btns{justify-content:center}
 
 /* Campos y botones */
@@ -148,7 +148,16 @@ button:disabled{opacity:.45;cursor:default}
 .graf text.lbl{font-size:12px}
 .graf circle.rt{fill:var(--tinta);stroke:var(--tarjeta);stroke-width:2}
 .graf circle.rt.neg{fill:var(--coral)}
-.tip{position:absolute;z-index:2;pointer-events:none;background:#fff;color:var(--mar);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.leyenda{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:-4px 0 10px;color:var(--tinta-2);font-size:13px}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.sw.in{background:var(--s-in)}.sw.out{background:var(--s-out)}
+.sw.cur{width:16px;height:2px;border-radius:1px;background:#fff}
+.graf .cero{stroke:rgba(255,255,255,.35);stroke-width:1}
+.graf .curva-fondo{fill:none;stroke:var(--tarjeta);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.graf .curva{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.graf .punto{fill:#fff;stroke:var(--tarjeta);stroke-width:2;pointer-events:none}
+.tip{position:absolute;z-index:2;pointer-events:none;background:#fff;color:var(--mar);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;width:max-content;max-width:230px;transform:translate(-50%,-100%);box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .meses{list-style:none;margin:0 -16px;padding:0}
 .meses li:nth-child(even) button{background:var(--hondo)}
 .meses button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:4px 12px;align-items:center;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;padding:10px 16px;min-height:60px;font-weight:400}
