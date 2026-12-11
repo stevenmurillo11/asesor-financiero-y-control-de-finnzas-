@@ -49,7 +49,7 @@ function pintarHeroe(hoy){
     $('hoyLbl').textContent = 'Puedes gastar hoy';
     num.textContent = money(Math.max(0, r.hoyQueda));
   }
-  num.classList.toggle('over', r.pasadoMes);
+  num.classList.toggle('over', -r.quedaMes > Ritmo.tolerancia(E.cfg));
   const partes = [];
   if (r.hoyQueda < 0) partes.push(`Hoy vas ${money(-r.hoyQueda)} por encima del ritmo.`);
   const txtRacha = racha == null ? '' : `Racha: ${plural(racha, 'día anotado', 'días anotados')}`;
@@ -116,9 +116,9 @@ function pintarProximos(hoy){
 }
 
 function pintarCategorias(mes){
-  const cats = E.cfg?.categorias || [], porCat = C.resumenMes(E.movs, mes).porCategoria;
+  const cats = E.cfg?.categorias || [], porCat = C.resumenMes(E.movs, mes).porCategoria, tol = Ritmo.tolerancia(E.cfg);
   $('cats').innerHTML = cats.map(c => {
-    const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = p > 100 ? 'over' : p >= 80 ? 'warn' : '';
+    const v = porCat[c.id] || 0, p = c.limite ? Math.max(0, v) / c.limite * 100 : 0, cls = Ritmo.nivelBarra(v, c.limite, tol);
     return `<div class="cat ${cls}"><b>${esc(c.nombre)}${(c.clase || 'dia') === 'fijo' ? '<span class="tag">fijo</span>' : ''}</b><span class="v"><strong>${esc(money(v))}</strong> de ${esc(money(+c.limite || 0))}</span><div class="bar"><i class="${cls}" style="width:${Math.min(100, p).toFixed(1)}%"></i></div></div>`;
   }).join('') || '<p class="hint">Sin categorías todavía.</p>';
 }
