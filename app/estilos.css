@@ -223,3 +223,9 @@ button:disabled{opacity:.5;cursor:default}
 .opcion small{display:block;color:var(--mute);font-size:14px;line-height:1.4}
 #masPrivacidad p{margin:0 0 8px}
 #masPrivacidad p:last-child{margin:0}
+/* App de otra persona o sin sesión */
+body[data-ajena] .wrap>:not(#ajena),body[data-ajena] .barra,body[data-ajena] .fab,body[data-ajena] .toast{display:none!important}
+.ajena{padding:32px 0;max-width:560px}
+.ajena h1{margin:0 0 16px}
+.ajena p{margin:0 0 12px;font-size:17px}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:10px;font-weight:800;text-decoration:none}

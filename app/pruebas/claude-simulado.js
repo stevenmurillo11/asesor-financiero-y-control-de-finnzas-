@@ -4,6 +4,7 @@
 // __sinUsuario: la página no recibe usuario (como alguien que abre un enlace público sin cuenta).
 // __retrasoMovimientos: milisegundos que tarda en llegar la lista de movimientos.
 // __retrasoEscrituras: milisegundos que tarda cada lectura o escritura de un documento (mala señal).
+// __ajena: hay usuario, pero no es la dueña y no puede escribir (alguien con un enlace de la app de otra persona).
 module.exports = function simulado(semilla) {
   const KEY = '__store';
   const opciones = Object.fromEntries(Object.entries(semilla).filter(([k]) => k.startsWith('__')));
@@ -37,7 +38,8 @@ module.exports = function simulado(semilla) {
   window.__store = () => Object.fromEntries(store);
   const sample = async () => ({text: ''});
   sample.json = async () => window.__respuesta || ({movimientos: [{monto: 45, tipo: 'gasto', categoria: 'mercado', nota: 'súper', fecha: '2026-12-10'}, {monto: 200, tipo: 'ahorro', categoria: 'ahorro', nota: 'a mi ahorro', fecha: '2026-12-10'}], dudas: ''});
-  const user = opciones.__sinUsuario ? null : {id: async () => 'u_prueba', isOwner: async () => true};
+  const user = opciones.__sinUsuario ? null : opciones.__ajena ? {id: async () => 'u_otra', isOwner: async () => false, can: async () => false}
+    : {id: async () => 'u_prueba', isOwner: async () => true, can: async () => true};
   window.claude = {use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'user' ? user : null};
 };
 

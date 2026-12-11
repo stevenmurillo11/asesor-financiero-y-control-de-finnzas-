@@ -42,16 +42,21 @@ App.datos = (() => {
   return {
     get listo(){ return !!db; },
     rutas,
-    // Abre la base de datos y averigua quién es la persona. Devuelve false si no hay base de datos o no hay
-    // usuario (por ejemplo, alguien que abre un enlace público sin sesión).
+    // Abre la base de datos y averigua quién es la persona. {ok: false, motivo: 'sin-usuario'} si no hay base de
+    // datos o no hay usuario (alguien que abre un enlace público sin sesión); 'ajena' si quien la abre no es la
+    // dueña y no puede escribir (alguien con el enlace de la app de otra persona). Si no se sabe, se deja entrar.
     async conectar(){
+      let base = null, user = null, uid = null;
       try {
-        const [base, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-        const uid = base && user ? await user.id() : null;
-        if (!uid) return false;
-        db = base; E.uid = uid; R = rutas(uid);
-        return true;
-      } catch(e){ return false; }
+        [base, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+        uid = base && user ? await user.id() : null;
+      } catch(e){ /* sin usuario */ }
+      if (!uid) return {ok: false, motivo: 'sin-usuario'};
+      const pregunta = async f => { try { return await f(); } catch(e){ return null; } };
+      const duena = await pregunta(() => user.isOwner?.()), escribe = await pregunta(() => user.can?.('data.write'));
+      if (duena === false && escribe === false) return {ok: false, motivo: 'ajena'};
+      db = base; E.uid = uid; R = rutas(uid);
+      return {ok: true};
     },
     // handlers: {config(cfg|null), movimientos(lista), meses({mes: doc}, fresco), dias({mes: doc})}; error() si no hay permiso.
     suscribir(h, error){
