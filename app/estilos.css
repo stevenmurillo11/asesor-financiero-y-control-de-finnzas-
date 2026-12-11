@@ -32,7 +32,7 @@ h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12p
 .card,.bloque,.cols>section,.hero{background:var(--tarjeta);border-radius:16px;padding:16px}
 .card,.bloque{margin-top:10px}
 .cols>.card{margin-top:0}
-#vistaMas .card,#vistaPlan .card{margin-top:10px}
+#vistaMas .card,#vistaAyuda .card{margin-top:10px}
 .cols{display:grid;gap:10px;margin-top:10px}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .hint{margin:0 0 10px;color:var(--tinta-2)}
@@ -325,3 +325,66 @@ body[data-ajena] .wrap>:not(#ajena),body[data-ajena] .barra,body[data-ajena] .fa
 .cuadre.falta{border:1.5px solid var(--coral)}
 .list.toca li.nada{padding:10px 16px}
 .gdet .cat b{font-size:15px}.gdet .cat .v{font-size:14px}
+
+/* Ayuda financiera */
+.ay-pila{display:flex;flex-direction:column}
+.ay-txt p{margin:0 0 10px}
+.ay-txt>:last-child{margin-bottom:0}
+.ay-txt b{font-variant-numeric:tabular-nums}
+.ay-cuenta{margin:0 0 12px}
+.ay-cuenta div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0}
+.ay-cuenta div+div{border-top:1px solid var(--linea)}
+.ay-cuenta dt{color:var(--tinta-viva)}
+.ay-cuenta dt small{display:block;color:var(--tinta-2);font-size:13px}
+.ay-cuenta dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ay-cuenta .total dt{color:var(--tinta);font-weight:600}
+.ay-cuenta .total dd{font-size:20px;color:var(--agua)}
+.ay-cuenta .falta dd{color:var(--coral-texto)}
+.ay-falta{color:var(--coral-texto);font-weight:600}
+.ay-paso{font-size:18px;font-weight:600;line-height:1.35}
+.ay-bar{height:8px;border-radius:4px;margin:2px 0 8px}
+.ay-bar i{background:var(--agua)}
+.ay-meta{color:var(--tinta-viva)}
+.ay-mes{padding:10px 12px;border-radius:12px;background:var(--hondo)}
+.ay-orden{margin:0 0 10px;padding-left:22px}
+.ay-orden li{margin:4px 0}
+.ay-sub2{margin:14px 0 4px!important;font-weight:600}
+.ay-extras{list-style:none;margin:0;padding:0}
+.ay-extras li{padding:8px 0;border-top:1px solid var(--linea);font-size:15px;color:var(--tinta-viva)}
+.ay-extras b{color:var(--tinta)}
+.desp{margin-top:12px;border-top:1px solid var(--linea)}
+.desp summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--tinta-viva);cursor:pointer;list-style:none}
+.desp summary::-webkit-details-marker{display:none}
+.desp summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--tinta-2);transition:transform .15s}
+.desp[open] summary::after{transform:rotate(90deg)}
+.desp p,.ay-puntos{margin:0 0 8px;color:var(--tinta-2)}
+.ay-puntos{padding-left:20px}
+.ay-puntos li{margin:6px 0}
+.ay-recortes{list-style:none;margin:8px -16px 0;padding:0}
+.ay-recortes>li{border-top:1px solid var(--linea)}
+.ay-rec{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto 14px;gap:10px;align-items:center;min-height:60px;padding:8px 16px;text-align:left;background:transparent;color:var(--tinta);border:0;border-radius:0;font-weight:400}
+.ay-rec:focus-visible{outline-offset:-3px}
+.ay-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--hondo);color:var(--tinta-viva);font-size:14px;font-weight:600}
+.ay-rec .t{font-weight:600}
+.ay-rec small{display:block;color:var(--tinta-2);font-size:13px;line-height:1.35}
+.ay-rec .m{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--agua)}
+.ay-rec .m small{text-align:right;font-weight:400}
+.ay-rec .ch{color:var(--tinta-2);font-size:20px;transition:transform .15s}
+.abierto>.ay-rec .ch{transform:rotate(90deg)}
+.ay-sus{list-style:none;margin:0;padding:0;background:var(--hondo)}
+.ay-sus button{width:100%;display:flex;justify-content:space-between;gap:12px;min-height:48px;padding:8px 16px 8px 52px;background:transparent;color:var(--tinta);border:0;border-radius:0;font-weight:400;text-align:left}
+.ay-sus .m{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ay-pie{margin:10px 0 0}
+.ay-sub{margin:20px 0 8px;font-size:16px;font-weight:600;line-height:1.35}
+.ay-preg{margin:12px 0 8px;font-weight:500}
+.ay-en-linea{display:flex;gap:8px}
+.ay-en-linea input{flex:1;font-variant-numeric:tabular-nums}
+.ay-fila label{margin-top:0;color:var(--tinta);font-weight:600}
+.ay-fila .hint{margin:8px 0 0;font-size:14px}
+.ay-acc{display:flex;gap:6px;flex:none}
+.ay-pistas{list-style:none;margin:6px 0 0;padding:0}
+.ay-pistas li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;margin-top:6px;border-radius:10px;background:var(--hondo);color:var(--tinta-viva);font-size:15px}
+.chico{min-height:40px;padding:6px 12px;font-size:15px}
+.ay-deuda{margin-top:8px;padding:4px 12px 12px;border-radius:12px;background:var(--hondo)}
+.ay-deuda input,.ay-deuda select{background:var(--hoja)}
+.aviso-edu{margin:16px 6px 0;color:var(--tinta-2);font-size:13px;line-height:1.5;text-align:center}

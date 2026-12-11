@@ -12,17 +12,21 @@
   const nuevoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const FREC = {mensual: 'una vez al mes', quincenal: 'dos veces al mes', 'cada-2-semanas': 'cada 2 semanas', semanal: 'cada semana'};
 
-  // ¿Cuadra el presupuesto? La suma de los límites contra lo que entra (sueldos de abajo o promedio de los meses cerrados).
+  // ¿Cuadra el presupuesto? La suma de los límites contra lo que entra en un mes normal (sueldos de abajo o el mes cerrado más bajo).
   function pintarCuadre(){
     const el = $('presCuadre');
     if (!E.cfg || !E.listo.movs){ el.hidden = true; return; }
     const actual = mesHoy(), cerrados = C.listaMeses(E.movs, actual, Object.keys(E.meses)).filter(m => m !== actual).slice(0, 6);
     const r = C.cuadre({categorias: E.cfg.categorias, ingresos: E.cfg.ingresos, resumenes: cerrados.map(m => C.resumenMes(E.movs, m))});
-    const fuente = r.fuente === 'sueldos' ? `tus sueldos dejan ${money(r.entra)}` : `en tus últimos meses te entró en promedio ${money(r.entra)}`;
+    const fuente = r.fuente === 'sueldos' ? `un mes normal te deja ${money(r.entra)}` : `tu mes más bajo de los últimos te dejó ${money(r.entra)}`;
     el.classList.toggle('falta', r.queda < 0);
     el.innerHTML = r.queda == null ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes.`
       : r.queda >= 0 ? `Tus límites suman <b>${esc(money(r.limites))}</b> al mes y ${esc(fuente)}: quedan <b>${esc(money(r.queda))}</b> para ahorrar.`
       : `Tus límites suman <b>${esc(money(r.limites))}</b> al mes, pero ${esc(fuente)}: te faltan <b>${esc(money(-r.queda))}</b>. Baja algún límite.`;
+    // Los sueldos cada 2 semanas traen un tercer pago dos meses al año, y los semanales un quinto cuatro meses al año.
+    const fr = new Set((E.cfg.ingresos || []).map(x => x.frecuencia));
+    if (r.fuente === 'sueldos' && fr.has('cada-2-semanas')) el.innerHTML += ' Dos meses al año te llega un sueldo extra: en Ayuda ves cómo repartirlo.';
+    else if (r.fuente === 'sueldos' && fr.has('semanal')) el.innerHTML += ' Cuatro meses al año te llega un pago extra.';
     // Lo que ya llegó este mes (un sueldo confirmado en Hoy se ve aquí también).
     const entro = C.resumenMes(E.movs, actual).entro;
     if (entro > 0) el.innerHTML += ` En ${esc(MESES[+actual.slice(5) - 1])} ya te entró <b>${esc(money(entro))}</b>${r.fuente === 'sueldos' ? ` de unos ${esc(money(r.entra))} que esperas al mes` : ''}.`;

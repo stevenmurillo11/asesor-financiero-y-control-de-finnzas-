@@ -105,14 +105,16 @@
     return out;
   }
 
-  function sugerencias({movimientos, categorias, fijos, cerrados, hoy, ingresoBase}) {
+  // apartados: ids de las categorías de gastos del año. Se gastan de golpe, así que no dicen «se pasa» ni «se disparó».
+  function sugerencias({movimientos, categorias, fijos, cerrados, hoy, ingresoBase, apartados = []}) {
     const meses = (cerrados || []).slice(0, 3);
     if (!meses.length) return {items: [], meses: [], total3: 0, falta: 'Hace falta al menos un mes cerrado con movimientos para ver dónde recortar.'};
     const res = (cerrados || []).slice(0, 4).map(m => C().resumenMes(movimientos || [], m));
-    const items = [...sobreLimite(categorias, res.slice(0, 3)), ...suscripciones({movimientos, categorias, fijos, meses, hoy}),
+    const aparte = new Set(apartados), conLimite = (categorias || []).filter(c => !aparte.has(c?.id));
+    const items = [...sobreLimite(conLimite, res.slice(0, 3)), ...suscripciones({movimientos, categorias, fijos, meses, hoy}),
       ...hormiga({movimientos, categorias, hoy, ingresoBase})];
     // Una categoría que se pasa del límite y además se disparó sale una sola vez: la de más ahorro.
-    for (const d of disparos(categorias, res)) {
+    for (const d of disparos(conLimite, res)) {
       const i = items.findIndex(x => x.tipo === 'limite' && x.categoria === d.categoria);
       if (i < 0) items.push(d); else if (d.anual > items[i].anual) items[i] = d;
     }

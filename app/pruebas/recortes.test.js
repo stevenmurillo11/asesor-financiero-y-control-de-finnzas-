@@ -84,3 +84,8 @@ test('hormiga sin ingreso usa el 1 % de los límites de día a día', () => {
   const r = R.sugerencias({movimientos: [...movs, ...chicos], categorias: cats, fijos, cerrados, hoy: '2026-12-11', ingresoBase: null});
   assert.deepEqual(r.items.filter(i => i.tipo === 'hormiga').map(i => i.nombre), ['Cafe Luna']);
 });
+
+test('los apartados (gastos del año) no salen como «se pasa del límite» ni «se disparó»: se gastan de golpe', () => {
+  const r = R.sugerencias({movimientos: movs, categorias: cats, fijos, cerrados, hoy: '2026-12-11', ingresoBase: 4000, apartados: ['comida', 'transporte']});
+  assert.deepEqual(r.items.map(i => i.tipo), ['hormiga', 'suscripciones']);
+});
