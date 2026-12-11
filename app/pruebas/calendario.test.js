@@ -59,3 +59,24 @@ test('semanas de diciembre empiezan en martes y terminan en jueves', () => {
   assert.deepEqual(s[0], [null, 1, 2, 3, 4, 5, 6]);
   assert.deepEqual(s[s.length - 1], [28, 29, 30, 31, null, null, null]);
 });
+
+const quince = {id: 'q1', nombre: 'Sueldo', monto: 2650, frecuencia: 'quincenal', dias: [15, 30]};
+test('sueldosPorConfirmar da por recibido un ingreso parecido anotado a mano o del extracto', () => {
+  const pend = movimientos => K.sueldosPorConfirmar({ingresos: [quince], hoy: '2026-12-02', inicio: '2026-11-01', movimientos}).map(x => x.fecha);
+  assert.deepEqual(pend([]), ['2026-11-15', '2026-11-30']);
+  assert.deepEqual(pend([{tipo: 'ingreso', monto: 2650, fecha: '2026-11-15', origen: 'manual'}]), ['2026-11-30']);
+  assert.deepEqual(pend([{tipo: 'ingreso', monto: 2600, fecha: '2026-11-13', origen: 'extracto'}, {tipo: 'ingreso', monto: 2700, fecha: '2026-12-02', origen: 'voz'}]), []);
+});
+
+test('sueldosPorConfirmar no confunde el sueldo con otro ingreso o con uno lejano', () => {
+  const pend = movimientos => K.sueldosPorConfirmar({ingresos: [quince], hoy: '2026-12-02', inicio: '2026-11-01', movimientos}).map(x => x.fecha);
+  assert.deepEqual(pend([{tipo: 'ingreso', monto: 100, fecha: '2026-11-15'}]), ['2026-11-15', '2026-11-30'], 'monto muy distinto');
+  assert.deepEqual(pend([{tipo: 'ingreso', monto: 2650, fecha: '2026-11-05'}]), ['2026-11-15', '2026-11-30'], 'diez días antes');
+  assert.deepEqual(pend([{tipo: 'gasto', monto: 2650, fecha: '2026-11-15'}]), ['2026-11-15', '2026-11-30'], 'un gasto no es sueldo');
+});
+
+test('sueldosPorConfirmar: un ingreso confirma una sola fecha', () => {
+  const semanal = {id: 'w1', nombre: 'Pago', monto: 500, frecuencia: 'semanal', ancla: '2026-11-06'};
+  const r = K.sueldosPorConfirmar({ingresos: [semanal], hoy: '2026-11-17', inicio: '2026-11-01', movimientos: [{tipo: 'ingreso', monto: 500, fecha: '2026-11-10'}]});
+  assert.deepEqual(r.map(x => x.fecha), ['2026-11-13']);
+});

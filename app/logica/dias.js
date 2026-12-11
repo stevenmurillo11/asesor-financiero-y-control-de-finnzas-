@@ -14,23 +14,26 @@
     return set;
   }
 
-  function diasPendientes({inicio, hoy, diasDocs, movimientos}) {
+  // Un mes confirmado (lo cerró la persona o se cargó de sus extractos) ya está completo.
+  const confirmados = mesesDocs => new Set(Object.entries(mesesDocs || {}).filter(([, d]) => d?.confirmado).map(([m]) => m));
+
+  function diasPendientes({inicio, hoy, diasDocs, movimientos, mesesDocs}) {
     const fechas = [], sinRecuerdo = [];
     if (!C().fechaValida(inicio) || inicio >= hoy) return {fechas, sinRecuerdo};
-    const ok = listos(diasDocs, movimientos);
+    const ok = listos(diasDocs, movimientos), conf = confirmados(mesesDocs);
     for (let f = inicio; f < hoy; f = mover(f, 1)) {
-      if (ok.has(f)) continue;
+      if (ok.has(f) || conf.has(f.slice(0, 7))) continue;
       fechas.push(f);
       if ((diasDocs?.[f.slice(0, 7)] || {})[f] === 'sin-recuerdo') sinRecuerdo.push(f);
     }
     return {fechas, sinRecuerdo};
   }
 
-  function racha({inicio, hoy, diasDocs, movimientos}) {
+  function racha({inicio, hoy, diasDocs, movimientos, mesesDocs}) {
     if (!C().fechaValida(inicio)) return 0;
-    const ok = listos(diasDocs, movimientos);
-    let n = ok.has(hoy) && hoy >= inicio ? 1 : 0;
-    for (let f = mover(hoy, -1); f >= inicio && ok.has(f); f = mover(f, -1)) n++;
+    const ok = listos(diasDocs, movimientos), conf = confirmados(mesesDocs), listo = f => ok.has(f) || conf.has(f.slice(0, 7));
+    let n = listo(hoy) && hoy >= inicio ? 1 : 0;
+    for (let f = mover(hoy, -1); f >= inicio && listo(f); f = mover(f, -1)) n++;
     return n;
   }
 

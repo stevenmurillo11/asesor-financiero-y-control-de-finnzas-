@@ -100,3 +100,12 @@ test('sin gastos no hay NaN', () => {
 test('juntar suma varios meses', () => {
   assert.deepEqual(Grupos.juntar([{a: 1.1, b: 2}, {a: 2.2}, {}]), {a: 3.3, b: 2});
 });
+
+test('resumir trae el detalle por categoría de cada grupo, de la que más gastó a la que menos', () => {
+  const cats = [{id: 'mercado', nombre: 'Mercado'}, {id: 'comida', nombre: 'Comida fuera'}, {id: 'carro', nombre: 'Préstamo del carro'}];
+  const r = Grupos.resumir(cats, {mercado: 100, comida: 250, viejo: 9}, 2);
+  const comida = r.filas.find(f => f.id === 'comida');
+  assert.deepEqual(comida.detalle, [{id: 'comida', nombre: 'Comida fuera', monto: 125}, {id: 'mercado', nombre: 'Mercado', monto: 50}]);
+  assert.deepEqual(r.filas.find(f => f.id === 'transporte').detalle, [{id: 'carro', nombre: 'Préstamo del carro', monto: 0}], 'las categorías sin gasto también están');
+  assert.deepEqual(r.filas.find(f => f.id === 'otros').detalle, [{id: 'viejo', nombre: 'viejo', monto: 4.5}], 'una categoría que ya no está queda con su id');
+});

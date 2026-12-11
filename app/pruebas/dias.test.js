@@ -52,3 +52,10 @@ test('racha no cuenta antes del inicio', () => {
   const todos = {'2026-12': {'2026-12-05': 'listo', '2026-12-06': 'listo', '2026-12-07': 'listo'}};
   assert.equal(D.racha({inicio: '2026-12-06', hoy, diasDocs: todos, movimientos: []}), 2);
 });
+
+test('un mes confirmado (por ejemplo, cargado de extractos) no deja días pendientes', () => {
+  const mesesDocs = {'2026-11': {confirmado: true}, '2026-10': {confirmado: false}};
+  const r = D.diasPendientes({inicio: '2026-10-30', hoy: '2026-12-03', diasDocs: {}, movimientos: [], mesesDocs});
+  assert.deepEqual(r.fechas, ['2026-10-30', '2026-10-31', '2026-12-01', '2026-12-02']);
+  assert.equal(D.racha({inicio: '2026-10-30', hoy: '2026-12-01', diasDocs: {}, movimientos: [], mesesDocs}), 30);
+});

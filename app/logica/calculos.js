@@ -99,7 +99,25 @@
     return mesDoc?.confirmado ? 'confirmado' : 'sin-confirmar';
   }
 
-  const api = {centavos, mesDe, fechaValida, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, mesesPorMantener, estadoMes};
+  // Lo que deja al mes cada sueldo configurado, según cada cuánto llega.
+  const VECES_AL_MES = {mensual: 1, quincenal: 2, 'cada-2-semanas': 26 / 12, semanal: 52 / 12};
+  function ingresoMensual(ingresos) {
+    return centavos((ingresos || []).reduce((s, x) => s + (+x?.monto || 0) * (VECES_AL_MES[x?.frecuencia] || 0), 0));
+  }
+
+  // ¿Cuadra el presupuesto? La suma de los límites contra lo que entra al mes: los sueldos configurados o, si no hay,
+  // el promedio de los meses cerrados que tuvieron ingresos. queda es null si no se sabe cuánto entra.
+  function cuadre({categorias, ingresos, resumenes}) {
+    const limites = centavos((categorias || []).reduce((s, c) => s + (+c?.limite || 0), 0));
+    let entra = ingresoMensual(ingresos), fuente = entra > 0 ? 'sueldos' : null;
+    if (!fuente) {
+      const con = (resumenes || []).filter(r => r?.entro > 0);
+      if (con.length) { entra = centavos(con.reduce((s, r) => s + r.entro, 0) / con.length); fuente = 'historial'; }
+    }
+    return {limites, entra, fuente, queda: fuente ? centavos(entra - limites) : null};
+  }
+
+  const api = {centavos, ingresoMensual, cuadre, mesDe, fechaValida, resumenMes, listaMeses, resumenPeriodo, fijosPendientes, mesesPorMantener, estadoMes};
   root.Calculos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

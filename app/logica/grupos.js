@@ -45,12 +45,19 @@
     const div = meses > 0 ? meses : 1;
     const grupoDe = {}, cats = Object.fromEntries(LISTA.map(g => [g.id, []]));
     for (const c of categorias || []) { const g = de(c); grupoDe[c.id] = g; cats[g].push(c.nombre || c.id); }
-    const suma = Object.fromEntries(LISTA.map(g => [g.id, 0]));
+    const suma = Object.fromEntries(LISTA.map(g => [g.id, 0])), detalle = Object.fromEntries(LISTA.map(g => [g.id, []]));
+    for (const c of categorias || []) detalle[grupoDe[c.id]].push({id: c.id, nombre: c.nombre || c.id, monto: 0});
     for (const [id, v] of Object.entries(porCategoria || {})) {
       const g = grupoDe[id] || adivinar({id});
       suma[g] += +v || 0;
+      const d = detalle[g].find(x => x.id === id);
+      if (d) d.monto = +v || 0; else detalle[g].push({id, nombre: id, monto: +v || 0});
     }
-    const filas = LISTA.map(g => ({...g, monto: centavos(suma[g.id] / div), cats: cats[g.id]}));
+    // Cada grupo con sus categorías, de la que más gastó a la que menos (las sin gasto, en su orden).
+    for (const g of LISTA) {
+      detalle[g.id] = detalle[g.id].map((d, i) => ({...d, monto: centavos(d.monto / div), i})).sort((a, b) => b.monto - a.monto || a.i - b.i).map(({i, ...d}) => d);
+    }
+    const filas = LISTA.map(g => ({...g, monto: centavos(suma[g.id] / div), cats: cats[g.id], detalle: detalle[g.id]}));
     const total = centavos(filas.reduce((s, f) => s + Math.max(0, f.monto), 0));
     for (const f of filas) f.parte = total > 0 ? Math.max(0, f.monto) / total : 0;
     return {total, filas};

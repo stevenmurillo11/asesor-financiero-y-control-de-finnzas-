@@ -42,13 +42,23 @@
     return delMes.length >= 3 && delMes[2] === fecha;
   }
 
+  const parecido = (m, esperado) => m > 0 && (!(esperado > 0) || Math.abs(m - esperado) <= esperado * .2);
+
   function sueldosPorConfirmar({ingresos = [], hoy, inicio, movimientos = []}) {
     const out = [];
     for (const ing of ingresos) {
       const desde = [inicio, mover(hoy, -31), ing.ancla].filter(fechaValida).sort().pop() || hoy;
       const hechos = new Set(movimientos.filter(m => m.tipo === 'ingreso' && m.sueldo === ing.id).map(m => m.sueldoFecha));
-      for (const fecha of fechasSueldo(ing, desde, hoy))
-        if (!hechos.has(fecha)) out.push({ingreso: ing, fecha, monto: +ing.monto || 0, extra: esPagoExtra(ing, fecha)});
+      // Un ingreso anotado de otra forma (a mano, por voz, del extracto) cuenta si es de un monto parecido y cerca de la
+      // fecha. Cada ingreso confirma una sola fecha, para que un pago semanal no se dé por recibido dos veces.
+      const sueltos = movimientos.filter(m => m?.tipo === 'ingreso' && !m.sueldo && fechaValida(m.fecha) && parecido(+m.monto, +ing.monto));
+      const usados = new Set();
+      for (const fecha of fechasSueldo(ing, desde, hoy)) {
+        if (hechos.has(fecha)) continue;
+        const m = sueltos.find(x => !usados.has(x) && Math.abs(entre(fecha, x.fecha)) <= 4);
+        if (m) { usados.add(m); continue; }
+        out.push({ingreso: ing, fecha, monto: +ing.monto || 0, extra: esPagoExtra(ing, fecha)});
+      }
     }
     return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
