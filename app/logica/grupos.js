@@ -11,14 +11,21 @@
     {id: 'otros', nombre: 'Gastos del año y otros', color: '#0fb89a'},
   ];
   const IDS = new Set(LISTA.map(g => g.id));
+  // El nombre del grupo en el idioma de la app (el de LISTA es el respaldo en español).
+  const Textos = () => root.Textos || (typeof require !== 'undefined' ? require('./textos.js') : null);
+  const nombre = id => { const T = Textos(), k = 'grupo.' + id; return T && T.t(k) !== k ? T.t(k) : (LISTA.find(g => g.id === id) || {}).nombre || id; };
 
-  // Palabras que delatan el grupo, sin acentos. Se prueban en este orden: si un nombre tiene palabras de
-  // dos grupos, gana el primero ("Compras del mercado" es comida). Las de 4 letras o más valen como raíz.
+  // Palabras que delatan el grupo, sin acentos, en español y en inglés. Se prueban en este orden: si un nombre tiene
+  // palabras de dos grupos, gana el primero ("Compras del mercado" es comida). Las de 4 letras o más valen como raíz.
   const PISTAS = [
-    ['comida', 'mercado comida supermercado super restaurante domicilio almuerzo cafe viveres despensa'],
-    ['transporte', 'carro auto moto transporte gasolina combustible uber taxi bus metro parqueadero parqueo parking peaje vehiculo'],
-    ['casa', 'casa hogar arriendo alquiler renta hipoteca vivienda servicio luz agua internet celular telefon colegio escuela estudio universidad educacion salud medic farmacia cuidado mascota compartido familia hijo hermano seguro'],
-    ['gustos', 'compra ropa salida entretenimiento suscripcion streaming gusto ocio cuota gimnasio gym juego viaje'],
+    ['comida', 'mercado comida supermercado super restaurante domicilio almuerzo cafe viveres despensa'
+      + ' grocer food restaurant dining eating delivery takeout lunch coffee'],
+    ['transporte', 'carro auto moto transporte gasolina combustible uber taxi bus metro parqueadero parqueo parking peaje vehiculo'
+      + ' car transport fuel gasoline toll train subway transit lyft'],
+    ['casa', 'casa hogar arriendo alquiler renta hipoteca vivienda servicio luz agua internet celular telefon colegio escuela estudio universidad educacion salud medic farmacia cuidado mascota compartido familia hijo hermano seguro'
+      + ' home house rent mortgage housing utilit electric water phone school tuition education health doctor pharmacy pets care shared family kids child insurance'],
+    ['gustos', 'compra ropa salida entretenimiento suscripcion streaming gusto ocio cuota gimnasio gym juego viaje'
+      + ' shop clothes clothing entertain subscription game movie travel trip gift hobby install'],
   ].map(([id, txt]) => [id, txt.split(' ')]);
 
   const palabras = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
@@ -57,13 +64,13 @@
     for (const g of LISTA) {
       detalle[g.id] = detalle[g.id].map((d, i) => ({...d, monto: centavos(d.monto / div), i})).sort((a, b) => b.monto - a.monto || a.i - b.i).map(({i, ...d}) => d);
     }
-    const filas = LISTA.map(g => ({...g, monto: centavos(suma[g.id] / div), cats: cats[g.id], detalle: detalle[g.id]}));
+    const filas = LISTA.map(g => ({...g, nombre: nombre(g.id), monto: centavos(suma[g.id] / div), cats: cats[g.id], detalle: detalle[g.id]}));
     const total = centavos(filas.reduce((s, f) => s + Math.max(0, f.monto), 0));
     for (const f of filas) f.parte = total > 0 ? Math.max(0, f.monto) / total : 0;
     return {total, filas};
   }
 
-  const api = {LISTA, adivinar, de, resumir, juntar};
+  const api = {LISTA, nombre, adivinar, de, resumir, juntar};
   root.Grupos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

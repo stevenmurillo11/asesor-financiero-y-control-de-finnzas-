@@ -5,14 +5,15 @@
 (function (root) {
   const dep = (nombre, archivo) => root[nombre] || (typeof require !== 'undefined' ? require(archivo) : null);
   const C = () => dep('Calculos', './calculos.js'), D = () => dep('Desglose', './desglose.js');
+  const t = (k, d) => dep('Textos', './textos.js').t(k, d);
   const centavos = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const sinTildes = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const fechaMas = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const esGasto = m => m && m.tipo !== 'ingreso' && m.tipo !== 'ahorro';
   const mediana = xs => { const s = [...xs].sort((a, b) => a - b), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
-  const esSuscripciones = c => sinTildes((c?.id || '') + ' ' + (c?.nombre || '')).includes('suscrip');
+  const esSuscripciones = c => /suscrip|subscription/.test(sinTildes((c?.id || '') + ' ' + (c?.nombre || '')));
   // Pagos a tarjetas de las que no hay extracto: no se sabe en qué se fueron, así que no son un gasto que recortar.
-  const esSinDetalle = c => /sin detalle/.test(sinTildes((c?.id || '') + ' ' + (c?.nombre || '')));
+  const esSinDetalle = c => /sin detalle|no detail|without detail|unitemized/.test(sinTildes((c?.id || '') + ' ' + (c?.nombre || '')));
   // En cuántos de n meses tiene que salir un pago para ser de cada mes.
   const minimoMeses = n => (n >= 6 ? 5 : n >= 3 ? n : Infinity);
 
@@ -118,7 +119,7 @@
   // sinDetalle: lo que suman en esos meses los pagos a tarjetas sin extracto, para decirlo aparte.
   function sugerencias({movimientos, categorias, fijos, cerrados, hoy, ingresoBase, apartados = []}) {
     const meses = (cerrados || []).slice(0, 6);
-    if (!meses.length) return {items: [], meses: [], total3: 0, sinDetalle: null, falta: 'Hace falta al menos un mes cerrado con movimientos para ver dónde recortar.'};
+    if (!meses.length) return {items: [], meses: [], total3: 0, sinDetalle: null, falta: t('recortes.falta')};
     const res = meses.map(m => C().resumenMes(movimientos || [], m));
     const aparte = new Set(apartados), conLimite = (categorias || []).filter(c => !aparte.has(c?.id) && !esSinDetalle(c));
     const idsSin = (categorias || []).filter(esSinDetalle).map(c => c.id);

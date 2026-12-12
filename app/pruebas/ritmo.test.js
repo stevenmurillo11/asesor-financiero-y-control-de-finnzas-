@@ -146,3 +146,16 @@ test('nivelBarra sigue la misma regla', () => {
   assert.equal(R.nivelBarra(100, 150, 25), '');
   assert.equal(R.nivelBarra(5, 0, 25), '');
 });
+
+const Textos = require('../logica/textos.js');
+const enIngles = f => { Textos.ponerIdioma('en'); try { return f(); } finally { Textos.ponerIdioma('es'); } };
+
+test('en inglés: el consejo del día y la fila del día a día', () => {
+  const ritmo = R.puedesGastarHoy({categorias, movimientos: base, hoy});
+  assert.equal(enIngles(() => R.consejo({ritmo, avisos: [], categorias, fmt})), 'To stay within your total, spend at most $12.86 a day. Most room left: Mercado.');
+  const pasado = R.puedesGastarHoy({categorias, movimientos: [...base, g('mercado', 400, '2026-12-02')], hoy});
+  assert.equal(enIngles(() => R.consejo({ritmo: pasado, avisos: [], categorias, fmt})), "No room left this month: every non-essential expense adds to the $130.00 you're over.");
+  const cats = [{id: 'mercado', nombre: 'Groceries', limite: 300, clase: 'dia'}, {id: 'comida', nombre: 'Food', limite: 150, clase: 'dia'}];
+  const a = enIngles(() => R.avisos({categorias: cats, movimientos: [g('mercado', 400, '2026-12-02')], mes: '2026-12'}));
+  assert.equal(a.find(x => x.id === '_dia').nombre, 'Day to day');
+});

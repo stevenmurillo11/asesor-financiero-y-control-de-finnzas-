@@ -84,3 +84,9 @@ test('porFecha ordena del más nuevo al más viejo y total suma en centavos', ()
   assert.deepEqual(D.porFecha([movs[0], movs[4], movs[2]]).map(m => m.id), ['e', 'c', 'a']);
   assert.equal(D.total([{monto: 0.1}, {monto: 0.2}, {monto: '1'}]), 1.3);
 });
+
+test('en inglés, porComercio llama «No description» a lo que no la tiene', () => {
+  const Textos = require('../logica/textos.js');
+  Textos.ponerIdioma('en');
+  try { assert.equal(D.porComercio([movs[7]])[0].nombre, 'No description'); } finally { Textos.ponerIdioma('es'); }
+});

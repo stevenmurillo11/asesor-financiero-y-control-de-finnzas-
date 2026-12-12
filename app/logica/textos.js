@@ -15,10 +15,36 @@
 
   const ES = {
     'comun.meses': plural('1 mes', '{n} meses'),
+
+    // Lógica
+    'ritmo.pasado': 'Ya no queda margen este mes: cada gasto que no sea necesario aumenta los {monto} de más.',
+    'ritmo.porDia': 'Para no pasarte del total, gasta máximo {monto} por día.',
+    'ritmo.mejor': ' Donde más margen te queda: {nombre}.',
+    'ritmo.dia': 'Día a día',
+    'recortes.falta': 'Hace falta al menos un mes cerrado con movimientos para ver dónde recortar.',
+    'desglose.sinDescripcion': 'Sin descripción',
+    'grupo.transporte': 'Carro y transporte',
+    'grupo.comida': 'Comida',
+    'grupo.casa': 'Casa y familia',
+    'grupo.gustos': 'Gustos',
+    'grupo.otros': 'Gastos del año y otros',
   };
 
   const EN = {
     'comun.meses': plural('1 month', '{n} months'),
+
+    // Lógica
+    'ritmo.pasado': "No room left this month: every non-essential expense adds to the {monto} you're over.",
+    'ritmo.porDia': 'To stay within your total, spend at most {monto} a day.',
+    'ritmo.mejor': ' Most room left: {nombre}.',
+    'ritmo.dia': 'Day to day',
+    'recortes.falta': 'You need at least one closed month with entries to see where to cut back.',
+    'desglose.sinDescripcion': 'No description',
+    'grupo.transporte': 'Car & transportation',
+    'grupo.comida': 'Food',
+    'grupo.casa': 'Home & family',
+    'grupo.gustos': 'Wants',
+    'grupo.otros': 'Yearly & other',
   };
 
   const TEXTOS = {es: ES, en: EN};

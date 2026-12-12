@@ -157,3 +157,10 @@ test('mesesCompletos quita el mes en que empezó a mitad, salvo que tenga movimi
   assert.deepEqual(P.mesesCompletos({meses, inicio: '2026-10-20', movimientos: [...movs, {tipo: 'ingreso', monto: 900, fecha: '2026-10-05'}]}), meses);
   assert.deepEqual(P.mesesCompletos({meses, inicio: undefined, movimientos: movs}), meses);
 });
+
+test('gastos del año con nombre en inglés', () => {
+  assert.equal(P.bloqueDe({nombre: 'Yearly expenses'}), 'apartado');
+  assert.equal(P.bloqueDe({nombre: 'Annual fees'}), 'apartado');
+  assert.equal(P.bloqueDe({nombre: 'One-time expenses'}), 'apartado');
+  assert.equal(P.bloqueDe({nombre: 'Groceries'}), 'necesidad');
+});

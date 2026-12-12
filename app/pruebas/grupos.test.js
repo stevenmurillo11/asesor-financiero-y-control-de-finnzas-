@@ -109,3 +109,27 @@ test('resumir trae el detalle por categoría de cada grupo, de la que más gast�
   assert.deepEqual(r.filas.find(f => f.id === 'transporte').detalle, [{id: 'carro', nombre: 'Préstamo del carro', monto: 0}], 'las categorías sin gasto también están');
   assert.deepEqual(r.filas.find(f => f.id === 'otros').detalle, [{id: 'viejo', nombre: 'viejo', monto: 4.5}], 'una categoría que ya no está queda con su id');
 });
+
+const Textos = require('../logica/textos.js');
+
+test('los nombres de los grupos salen en el idioma de la app', () => {
+  assert.equal(Grupos.nombre('otros'), 'Gastos del año y otros');
+  Textos.ponerIdioma('en');
+  try {
+    assert.equal(Grupos.nombre('otros'), 'Yearly & other');
+    assert.equal(Grupos.nombre('transporte'), 'Car & transportation');
+    assert.deepEqual(Grupos.resumir([{id: 'a', nombre: 'Groceries'}], {a: 10}).filas.map(f => f.nombre),
+      ['Car & transportation', 'Food', 'Home & family', 'Wants', 'Yearly & other']);
+  } finally { Textos.ponerIdioma('es'); }
+});
+
+test('adivina el grupo con nombres en inglés', () => {
+  const casos = [
+    ['Groceries', 'comida'], ['Restaurants & takeout', 'comida'], ['Food', 'comida'],
+    ['Transportation', 'transporte'], ['Car loan', 'transporte'], ['Fuel', 'transporte'],
+    ['Rent', 'casa'], ['School tuition', 'casa'], ['Utilities', 'casa'], ['Pharmacy & health', 'casa'], ['Shared household', 'casa'],
+    ['Video games', 'gustos'], ['Clothing', 'gustos'], ['Movies & fun', 'gustos'], ['Subscriptions', 'gustos'], ['Phone installments', 'casa'],
+    ['Cash', 'otros'], ['Cards, no detail', 'otros'], ['Yearly expenses', 'otros'], ['Other', 'otros'],
+  ];
+  for (const [nombre, grupo] of casos) assert.equal(Grupos.adivinar({nombre}), grupo, nombre);
+});

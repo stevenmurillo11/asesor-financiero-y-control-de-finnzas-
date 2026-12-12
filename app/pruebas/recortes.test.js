@@ -116,3 +116,20 @@ test('los apartados (gastos del año) no salen como «se pasa del límite» ni �
   const r = R.sugerencias({movimientos: movs, categorias: cats, fijos, cerrados, hoy: '2026-12-11', ingresoBase: 4000, apartados: ['comida', 'internet']});
   assert.deepEqual(r.items.map(i => i.tipo), ['hormiga', 'suscripciones']);
 });
+
+const Textos = require('../logica/textos.js');
+
+test('con nombres en inglés: «Cards, no detail» y «Subscriptions» se reconocen igual que en español', () => {
+  const ingl = cats.map(c => c.id === 'tarjetas' ? {...c, nombre: 'Cards, no detail'} : c.id === 'subs' ? {...c, nombre: 'Subscriptions'} : c);
+  const r = R.sugerencias({movimientos: movs, categorias: ingl, fijos, cerrados, hoy: '2026-12-11', ingresoBase: 4000}), base = todo();
+  assert.deepEqual(r.sinDetalle, base.sinDetalle);
+  assert.equal(r.items.some(i => i.categoria === 'tarjetas'), false);
+  assert.deepEqual(r.items.filter(i => i.tipo === 'suscripciones'), base.items.filter(i => i.tipo === 'suscripciones'));
+});
+
+test('en inglés: lo que falta para ver dónde recortar', () => {
+  Textos.ponerIdioma('en');
+  try {
+    assert.equal(R.sugerencias({movimientos: [], categorias: cats, cerrados: []}).falta, 'You need at least one closed month with entries to see where to cut back.');
+  } finally { Textos.ponerIdioma('es'); }
+});

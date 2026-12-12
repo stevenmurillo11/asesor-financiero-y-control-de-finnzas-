@@ -40,7 +40,7 @@
   function bloqueDe(cat) {
     if (BLOQUES.has(cat?.bloque)) return cat.bloque;
     if (dep('Grupos', './grupos.js').de(cat) === 'gustos') return 'gusto';
-    if (/\b(ano|anos|anual|anuales|unico|unicos)\b/.test(sinTildes(cat?.nombre))) return 'apartado';
+    if (/\b(ano|anos|anual|anuales|unico|unicos|year|years|yearly|annual|annually)\b|\bone[- ]time\b/.test(sinTildes(cat?.nombre))) return 'apartado';
     return 'necesidad';
   }
   function necesidades(categorias) {
