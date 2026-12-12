@@ -32,10 +32,11 @@ App.idioma = (() => {
     return true;
   }
 
-  // Al llegar la configuración: su idioma manda (sin idioma, español). Sin configuración todavía, el que eligió
-  // la persona en este navegador o español. Devuelve true si cambió; quien llama repinta.
+  // Al llegar la configuración: su idioma manda (sin idioma, español). Sin configuración todavía, la misma regla
+  // que al arrancar, para no saltar de idioma. Devuelve true si cambió; quien llama repinta.
+  const sinDatos = () => Textos.elegir({guardado: leer(), navegador: navigator.language});
   function conConfig(cfg){
-    const l = cfg ? (cfg.idioma === 'en' ? 'en' : 'es') : Textos.elegir({guardado: leer()});
+    const l = cfg ? (cfg.idioma === 'en' ? 'en' : 'es') : sinDatos();
     if (cfg) recordar(l);
     return poner(l);
   }
@@ -51,7 +52,7 @@ App.idioma = (() => {
   // Lo que el código escribe una sola vez (el título, los estados) se vuelve a escribir con un gancho.
   const alCambiar = f => { ganchos.push(f); };
 
-  Textos.ponerIdioma(Textos.elegir({guardado: leer(), navegador: navigator.language}));
+  Textos.ponerIdioma(sinDatos());
   aplicar(document, true);
   return {aplicar, conConfig, cambiar, alCambiar};
 })();

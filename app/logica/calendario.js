@@ -1,6 +1,8 @@
-// Fechas de sueldo, lo que viene en los próximos días y la cuadrícula del calendario. Sin dependencias.
+// Fechas de sueldo, lo que viene en los próximos días y la cuadrícula del calendario. Solo usa Textos, para el
+// nombre de un sueldo que no tiene nombre.
 // Las fechas se manejan en UTC a mediodía para no correr días por la zona horaria.
 (function (root) {
+  const sueldo = () => (root.Textos || require('./textos.js')).t('mas.sueldo.nombre.v');
   const D = f => new Date(f + 'T12:00:00Z');
   const S = d => d.toISOString().slice(0, 10);
   const mover = (f, n) => { const d = D(f); d.setUTCDate(d.getUTCDate() + n); return S(d); };
@@ -74,7 +76,7 @@
     for (const fj of cfg?.fijos || [])
       for (const fecha of porDiaDelMes([+fj.dia || 1], hoy, hasta)) out.push({fecha, tipo: 'fijo', nombre: fj.nombre, monto: +fj.monto || 0});
     for (const ing of cfg?.ingresos || [])
-      for (const fecha of fechasSueldo(ing, hoy, hasta)) out.push({fecha, tipo: 'sueldo', nombre: ing.nombre || 'Sueldo', monto: +ing.monto || 0});
+      for (const fecha of fechasSueldo(ing, hoy, hasta)) out.push({fecha, tipo: 'sueldo', nombre: ing.nombre || sueldo(), monto: +ing.monto || 0});
     const orden = {sueldo: 0, fijo: 1};
     return out.sort((a, b) => a.fecha.localeCompare(b.fecha) || orden[a.tipo] - orden[b.tipo]);
   }

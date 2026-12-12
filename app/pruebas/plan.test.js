@@ -116,6 +116,13 @@ test('mezcla: arriesgado solo con el fondo completo; antes cuenta como moderado'
   assert.equal(P.reparto({paso: 4, S: 100, perfil: 'arriesgado'}).acciones, 85);
 });
 
+test('sueldosExtra: un sueldo sin nombre se llama como en el idioma de la app', () => {
+  const T = require('../logica/textos.js');
+  const ing = {monto: 1000, frecuencia: 'cada-2-semanas', ancla: '2027-01-01'};
+  T.ponerIdioma('en');
+  try { assert.equal(P.sueldosExtra({ingresos: [ing], hoy: '2027-01-02'})[0].nombre, 'Paycheck'); } finally { T.ponerIdioma('es'); }
+});
+
 test('sueldosExtra reparte cada tercer pago del mes: 50 % a la etapa, 20 % a gastos del año y 30 % libre', () => {
   const ing = {id: 's1', nombre: 'Sueldo', monto: 1999.99, frecuencia: 'cada-2-semanas', ancla: '2027-01-01'};
   const xs = P.sueldosExtra({ingresos: [ing], hoy: '2027-01-02'});

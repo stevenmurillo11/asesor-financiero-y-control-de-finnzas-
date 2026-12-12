@@ -54,6 +54,15 @@ test('proximos pone el sueldo antes que un fijo el mismo día', () => {
   assert.deepEqual(K.proximos({cfg, hoy: '2026-12-28'}).map(x => x.tipo + ' ' + x.fecha), ['sueldo 2027-01-01', 'fijo 2027-01-01']);
 });
 
+test('un sueldo sin nombre se llama como en el idioma de la app', () => {
+  const T = require('../logica/textos.js');
+  const sinNombre = {...quincena, nombre: ''};
+  const nombre = () => K.proximos({cfg: {ingresos: [sinNombre]}, hoy: '2026-12-28'})[0].nombre;
+  assert.equal(nombre(), 'Sueldo');
+  T.ponerIdioma('en');
+  try { assert.equal(nombre(), 'Paycheck'); } finally { T.ponerIdioma('es'); }
+});
+
 test('semanas de diciembre empiezan en martes y terminan en jueves', () => {
   const s = K.semanas('2026-12');
   assert.deepEqual(s[0], [null, 1, 2, 3, 4, 5, 6]);

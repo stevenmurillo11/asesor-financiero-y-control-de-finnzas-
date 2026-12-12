@@ -1,6 +1,6 @@
 // El plan de la pestaña Ayuda: cuánto deja un mes normal, en qué etapa del ahorro está la persona, cómo repartir
 // lo que queda y los sueldos extra. Son las reglas de skills/presupuesto/references/metodo.md e inversion.md.
-// Sin dependencias fuera de Calculos, Calendario y Grupos: lo usan la página y las pruebas de Node.
+// Sin dependencias fuera de Calculos, Calendario, Grupos y Textos: lo usan la página y las pruebas de Node.
 (function (root) {
   const dep = (nombre, archivo) => root[nombre] || (typeof require !== 'undefined' ? require(archivo) : null);
   const C = () => dep('Calculos', './calculos.js');
@@ -119,7 +119,7 @@
       for (const fecha of K.fechasSueldo(ing, hoy, hasta)) {
         if (!K.esPagoExtra(ing, fecha)) continue;
         const m = aCent(ing.monto), etapaC = Math.round(m * 0.5), anual = Math.round(m * 0.2);
-        out.push({fecha, nombre: ing.nombre || 'Sueldo', monto: deCent(m), etapa: deCent(etapaC), anual: deCent(anual), libre: deCent(m - etapaC - anual)});
+        out.push({fecha, nombre: ing.nombre || dep('Textos', './textos.js').t('mas.sueldo.nombre.v'), monto: deCent(m), etapa: deCent(etapaC), anual: deCent(anual), libre: deCent(m - etapaC - anual)});
       }
     }
     return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
