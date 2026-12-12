@@ -86,6 +86,7 @@ Dale el enlace y dile cómo tenerla en el teléfono, en pocas líneas:
 - Abre el enlace en el celular (Safari en iPhone, Chrome en Android) con su cuenta de Claude iniciada.
 - iPhone: **Compartir → Agregar a pantalla de inicio**. Android: **⋮ → Agregar a la pantalla principal**. Queda como un ícono más.
 - La primera vez: **Empezar** con el presupuesto que le dejaste.
+- Viene en español. Si la prefiere en inglés: **Más → Idioma · Language → English**. En inglés las pestañas se llaman Today, History, Help y More.
 - Es personal: si otra persona la quiere, que instale el asesor y haga su propia app; un enlace a la suya no le sirve.
 
 Después, en `perfil.md`, cambia la línea a `- App del celular: sí (<enlace>)` y anota en "Historial de cambios": `AAAA-MM-DD: app del celular publicada.`

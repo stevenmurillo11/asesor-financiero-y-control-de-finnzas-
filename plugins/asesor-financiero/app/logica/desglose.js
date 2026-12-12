@@ -2,6 +2,7 @@
 // y juntarlos por comercio. Sin dependencias fuera de Calculos: lo usan la página y las pruebas de Node.
 (function (root) {
   const C = () => root.Calculos || (typeof require !== 'undefined' ? require('./calculos.js') : null);
+  const t = k => (root.Textos || require('./textos.js')).t(k);
   const centavos = n => Math.round(n * 100) / 100;
   const MENORES = new Set(['a', 'al', 'con', 'de', 'del', 'e', 'el', 'en', 'la', 'las', 'lo', 'los', 'o', 'para', 'por', 'u', 'y']);
   const sinTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -58,7 +59,7 @@
     const grupos = new Map();
     for (const m of porFecha(lista)) {
       const k = clave(m.nota);
-      if (!grupos.has(k)) grupos.set(k, {clave: k, nombre: limpiar(m.nota) || 'Sin descripción', movs: []});
+      if (!grupos.has(k)) grupos.set(k, {clave: k, nombre: limpiar(m.nota) || t('desglose.sinDescripcion'), movs: []});
       grupos.get(k).movs.push(m);
     }
     return [...grupos.values()].map(g => ({...g, n: g.movs.length, total: total(g.movs), ultima: g.movs[0].fecha || ''}))

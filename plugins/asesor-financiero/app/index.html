@@ -22,19 +22,20 @@
   <symbol id="i-grupos" viewBox="0 0 24 24"><path d="M10.5 4.5a8 8 0 1 0 9 9h-9z"/><path d="M13.5 2.5a8 8 0 0 1 8 8h-8z"/></symbol>
   <symbol id="i-brujula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-tijera" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3L20 18M8.2 15.7L20 6"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></symbol>
   <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
 </defs></svg>
 <div class="wrap">
   <section class="ajena" id="ajena" hidden>
-    <h1>Esta app es personal</h1>
-    <p>Guarda el presupuesto y los gastos de quien la creó, y solo esa persona puede usarla.</p>
-    <p>Para tener la tuya, instala el Asesor financiero en Claude (en el computador): te hace unas preguntas, arma tu presupuesto y te deja tu propia app.</p>
-    <p><a class="primary boton" href="https://github.com/stevenmurillo11/asesor-financiero-y-control-de-finnzas-" target="_blank" rel="noopener">Ver cómo instalarlo</a></p>
-    <p class="hint">¿Es tuya? Ábrela con tu sesión de Claude iniciada.</p>
+    <h1 data-t="ajena.titulo">Esta app es personal</h1>
+    <p data-t="ajena.p1">Guarda el presupuesto y los gastos de quien la creó, y solo esa persona puede usarla.</p>
+    <p data-t="ajena.p2">Para tener la tuya, instala el Asesor financiero en Claude (en el computador): te hace unas preguntas, arma tu presupuesto y te deja tu propia app.</p>
+    <p><a class="primary boton" href="https://github.com/stevenmurillo11/asesor-financiero-y-control-de-finnzas-" target="_blank" rel="noopener" data-t="ajena.instalar">Ver cómo instalarlo</a></p>
+    <p class="hint" data-t="ajena.tuya">¿Es tuya? Ábrela con tu sesión de Claude iniciada.</p>
   </section>
   <header class="top">
-    <h1 id="titulo">Hoy</h1>
-    <p class="sub" id="sub">Cargando tu presupuesto…</p>
+    <h1 id="titulo" data-t-js="nav.hoy">Hoy</h1>
+    <p class="sub" id="sub" data-t-js="app.cargando">Cargando tu presupuesto…</p>
   </header>
 
   <div class="franja" id="franja" role="alert" hidden></div>
@@ -43,71 +44,71 @@
 
   <section class="card pend" id="pendientes" hidden>
     <p id="pendTxt"></p>
-    <div class="btns"><button class="primary" id="pendAbrir" type="button">Completarlos</button></div>
+    <div class="btns"><button class="primary" id="pendAbrir" type="button" data-t="hoy.completar">Completarlos</button></div>
   </section>
 
   <section class="hero" aria-live="polite">
-    <p class="lbl" id="hoyLbl">Puedes gastar hoy</p>
+    <p class="lbl" id="hoyLbl" data-t-js="hoy.puedes">Puedes gastar hoy</p>
     <p class="big" id="hoyNum">…</p>
     <p class="pace" id="hoySub"></p>
     <button type="button" class="mesLinea" id="hoyMes" hidden></button>
-    <div class="btns" id="vacio" hidden><button class="primary" id="usarEj">Usar un presupuesto de ejemplo</button></div>
+    <div class="btns" id="vacio" hidden><button class="primary" id="usarEj" data-t="hoy.usarEj">Usar un presupuesto de ejemplo</button></div>
   </section>
 
   <section class="card" id="asesorCard" hidden>
-    <h2><svg class="ico" aria-hidden="true"><use href="#i-sobre"/></svg>Tu asesor te dejó tu presupuesto</h2>
-    <p class="hint">Lo armaste en el chat. Revisa los límites y toca Empezar; después puedes cambiarlos en Más.</p>
+    <h2><svg class="ico" aria-hidden="true"><use href="#i-sobre"/></svg><span data-t="hoy.asesor.titulo">Tu asesor te dejó tu presupuesto</span></h2>
+    <p class="hint" data-t="hoy.asesor.hint">Lo armaste en el chat. Revisa los límites y toca Empezar; después puedes cambiarlos en Más.</p>
     <ul class="lista-ajuste" id="asesorLista"></ul>
-    <div class="btns"><button class="primary" id="asesorEmpezar" type="button">Empezar</button></div>
+    <div class="btns"><button class="primary" id="asesorEmpezar" type="button" data-t="hoy.asesor.empezar">Empezar</button></div>
     <p class="msg" id="asesorMsg"></p>
   </section>
 
   <section class="card" id="sueldoCard" hidden>
     <p class="pregunta" id="sueldoTxt"></p>
     <div class="btns">
-      <button class="primary" id="sueldoSi" type="button">Sí</button>
-      <button class="ghost" id="sueldoOtro" type="button">Llegó otro monto</button>
-      <button class="ghost" id="sueldoNo" type="button">Todavía no</button>
+      <button class="primary" id="sueldoSi" type="button" data-t="comun.si">Sí</button>
+      <button class="ghost" id="sueldoOtro" type="button" data-t="hoy.sueldo.otro">Llegó otro monto</button>
+      <button class="ghost" id="sueldoNo" type="button" data-t="hoy.sueldo.no">Todavía no</button>
     </div>
     <form id="sueldoForm" novalidate hidden>
-      <label for="sueldoMonto">¿Cuánto llegó?</label>
+      <label for="sueldoMonto" data-t="hoy.sueldo.cuanto">¿Cuánto llegó?</label>
       <input id="sueldoMonto" inputmode="decimal" autocomplete="off" placeholder="0">
-      <div class="btns"><button class="primary" type="submit">Guardar</button></div>
+      <div class="btns"><button class="primary" type="submit" data-t="comun.guardar">Guardar</button></div>
     </form>
     <p class="msg" id="sueldoMsg"></p>
   </section>
 
   <section class="bloque" id="proxBox">
-    <h2><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Próximos 14 días</h2>
+    <h2><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span data-t="hoy.prox">Próximos 14 días</span></h2>
     <ul class="list prox" id="proximos"></ul>
-    <div class="btns"><button class="ghost" id="verCal" type="button">Ver calendario</button></div>
+    <div class="btns"><button class="ghost" id="verCal" type="button" data-t="hoy.verCal">Ver calendario</button></div>
   </section>
 
   <div class="cols">
     <section class="card">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg>En qué se te va</h2>
-      <p class="hint">Lo de este mes, en 5 grupos. Toca uno para ver sus categorías y lo que compraste.</p>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg><span data-t="hoy.seTeVa">En qué se te va</span></h2>
+      <p class="hint" data-t="hoy.seTeVa.hint">Lo de este mes, en 5 grupos. Toca uno para ver sus categorías y lo que compraste.</p>
       <div class="grupos" id="gruposHoy"></div>
     </section>
     <section>
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Movimientos del mes</h2>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span data-t="hoy.movs">Movimientos del mes</span></h2>
       <ul class="list toca" id="lista"></ul>
-      <div class="btns"><button class="ghost" id="verTodos" type="button" hidden>Ver todos</button><button class="ghost" id="borrarEj" type="button" hidden>Borrar los ejemplos</button></div>
+      <div class="btns"><button class="ghost" id="verTodos" type="button" hidden data-t-js="hoy.verTodos">Ver todos</button><button class="ghost" id="borrarEj" type="button" hidden data-t="hoy.borrarEj">Borrar los ejemplos</button></div>
     </section>
   </div>
-  <div class="btns midia"><button class="ghost" id="btnMiDia" type="button">Mi día: cerrar el día</button></div>
+  <div class="btns midia"><button class="ghost" id="btnMiDia" type="button" data-t="hoy.miDia">Mi día: cerrar el día</button></div>
 
   </div>
 
   <div id="vistaHist" hidden>
-    <div class="periodo" role="group" aria-label="Período">
-      <button type="button" data-periodo="6" aria-pressed="true">6 meses</button>
-      <button type="button" data-periodo="12" aria-pressed="false">12 meses</button>
-      <button type="button" data-periodo="todo" aria-pressed="false">Todo</button>
+    <div class="periodo" role="group" aria-label="Período" data-t-aria="hist.periodo">
+      <button type="button" data-periodo="6" aria-pressed="true" data-t="hist.6">6 meses</button>
+      <button type="button" data-periodo="12" aria-pressed="false" data-t="hist.12">12 meses</button>
+      <button type="button" data-periodo="todo" aria-pressed="false" data-t="hist.todo">Todo</button>
     </div>
     <form class="buscar" id="hBuscarForm" role="search">
-      <input type="search" id="hBuscar" enterkeyhint="search" autocomplete="off" placeholder="Buscar: uber, mercado, arriendo…" aria-label="Buscar en tus movimientos">
-      <button class="ghost" type="submit">Buscar</button>
+      <input type="search" id="hBuscar" enterkeyhint="search" autocomplete="off" placeholder="Buscar: uber, mercado, arriendo…" aria-label="Buscar en tus movimientos" data-t-placeholder="hist.buscar.ph" data-t-aria="hist.buscar.aria">
+      <button class="ghost" type="submit" data-t="hist.buscar">Buscar</button>
     </form>
     <section class="hero" aria-live="polite">
       <p class="lbl" id="hLbl">…</p>
@@ -117,18 +118,18 @@
     </section>
     <div class="cols">
       <section class="card viz">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-ola"/></svg>Entró, salió y quedó, por mes</h2>
-        <p class="leyenda" aria-hidden="true"><span><i class="sw in"></i>Entró</span><span><i class="sw out"></i>Salió</span><span><i class="sw cur"></i>Quedó</span></p>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-ola"/></svg><span data-t="hist.graf">Entró, salió y quedó, por mes</span></h2>
+        <p class="leyenda" aria-hidden="true"><span><i class="sw in"></i><span data-t="hist.entro">Entró</span></span><span><i class="sw out"></i><span data-t="hist.salio">Salió</span></span><span><i class="sw cur"></i><span data-t="hist.quedo">Quedó</span></span></p>
         <div class="graf" id="hGraf"></div>
         <p class="hint" id="hNota" style="margin:10px 0 0"></p>
       </section>
       <section class="card">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg>En qué se te fue</h2>
-        <p class="hint"><span id="hGruposNota"></span> Toca un grupo para ver sus categorías y lo que compraste.</p>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-grupos"/></svg><span data-t="hist.seTeFue">En qué se te fue</span></h2>
+        <p class="hint"><span id="hGruposNota"></span> <span data-t="hist.seTeFue.hint">Toca un grupo para ver sus categorías y lo que compraste.</span></p>
         <div class="grupos" id="hGrupos"></div>
       </section>
       <section>
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>Mes a mes</h2>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span data-t="hist.mesAMes">Mes a mes</span></h2>
         <ul class="meses" id="hLista"></ul>
       </section>
     </div>
@@ -136,176 +137,184 @@
 
   <div id="vistaAyuda" hidden>
     <section class="card" id="ayAsesor" hidden>
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-sobre"/></svg>Tu asesor actualizó tus datos</h2>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-sobre"/></svg><span data-t="ay.asesor.titulo">Tu asesor actualizó tus datos</span></h2>
       <p id="ayAsesorTxt"></p>
-      <div class="btns"><button class="primary" id="ayAsesorUsar" type="button">Usar estos</button><button class="ghost" id="ayAsesorDejar" type="button">Dejar los míos</button></div>
+      <div class="btns"><button class="primary" id="ayAsesorUsar" type="button" data-t="ay.asesor.usar">Usar estos</button><button class="ghost" id="ayAsesorDejar" type="button" data-t="ay.asesor.dejar">Dejar los míos</button></div>
       <p class="msg" id="ayAsesorMsg"></p>
     </section>
-    <p class="hint" id="aySinPres" hidden>Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
+    <p class="hint" id="aySinPres" hidden data-t="comun.sinPres">Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
     <div class="ay-pila" id="ayPila">
       <section class="card" id="ayMes">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-sueldo"/></svg>Tu mes normal</h2>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-sueldo"/></svg><span data-t="ay.mes">Tu mes normal</span></h2>
         <div class="ay-txt" id="ayMesTxt"></div>
       </section>
       <section class="card" id="ayAhorro">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-brujula"/></svg>A dónde va tu ahorro</h2>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-brujula"/></svg><span data-t="ay.ahorro">A dónde va tu ahorro</span></h2>
         <div class="ay-txt" id="ayAhorroTxt"></div>
         <details class="desp">
-          <summary>Cómo invertir</summary>
+          <summary data-t="ay.invertir">Cómo invertir</summary>
           <ul class="ay-puntos">
-            <li>Fondos indexados amplios: muchas empresas en un solo fondo, sin elegir acciones sueltas.</li>
-            <li>De bajo costo: comisión anual por debajo del 0,5 %, ideal cerca del 0,3 %. Con los años, la comisión pesa mucho.</li>
-            <li>Un aporte automático el día que te pagan, aunque sea pequeño. La constancia importa más que el momento.</li>
-            <li>No vendas cuando el mercado cae: las caídas son normales y vender ahí convierte la baja en pérdida.</li>
-            <li>Lo que vas a usar en menos de 3 años no va a acciones: va al fondo de emergencia o a ahorro seguro.</li>
-            <li>Antes de abrir una cuenta, revisa que la entidad esté regulada en tu país, cuánto cobra por manejo y por retirar, y que el dinero esté a tu nombre.</li>
+            <li data-t="ay.inv1">Fondos indexados amplios: muchas empresas en un solo fondo, sin elegir acciones sueltas.</li>
+            <li data-t="ay.inv2">De bajo costo: comisión anual por debajo del 0,5 %, ideal cerca del 0,3 %. Con los años, la comisión pesa mucho.</li>
+            <li data-t="ay.inv3">Un aporte automático el día que te pagan, aunque sea pequeño. La constancia importa más que el momento.</li>
+            <li data-t="ay.inv4">No vendas cuando el mercado cae: las caídas son normales y vender ahí convierte la baja en pérdida.</li>
+            <li data-t="ay.inv5">Lo que vas a usar en menos de 3 años no va a acciones: va al fondo de emergencia o a ahorro seguro.</li>
+            <li data-t="ay.inv6">Antes de abrir una cuenta, revisa que la entidad esté regulada en tu país, cuánto cobra por manejo y por retirar, y que el dinero esté a tu nombre.</li>
           </ul>
         </details>
         <details class="desp" id="ayUS" hidden>
-          <summary>Nota de EE. UU.</summary>
-          <p>Dónde invertir pesa tanto como cuánto. En EE. UU., el orden general es aprovechar primero la parte del 401(k) que iguala tu empleador y usar cuentas con ventajas de impuestos (como una IRA) antes de una cuenta normal. Confírmalo con un profesional.</p>
+          <summary data-t="ay.us">Nota de EE. UU.</summary>
+          <p data-t="ay.us.txt">Dónde invertir pesa tanto como cuánto. En EE. UU., el orden general es aprovechar primero la parte del 401(k) que iguala tu empleador y usar cuentas con ventajas de impuestos (como una IRA) antes de una cuenta normal. Confírmalo con un profesional.</p>
         </details>
       </section>
       <section class="card" id="ayRecortes">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-tijera"/></svg>Dónde recortar</h2>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-tijera"/></svg><span data-t="ay.recortes">Dónde recortar</span></h2>
         <div class="ay-txt" id="ayRecortesTxt"></div>
         <ul class="ay-recortes" id="ayRecortesLista"></ul>
         <p class="hint ay-pie" id="ayRecortesPie"></p>
         <p class="hint" id="ayRecortesSinDetalle" hidden></p>
       </section>
       <section class="card" id="ayAfinar">
-        <h2><svg class="ico" aria-hidden="true"><use href="#i-ajustes"/></svg>Para afinar tus consejos</h2>
-        <p class="hint">Todo es opcional. Cada respuesta se guarda sola y solo tú la ves.</p>
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-ajustes"/></svg><span data-t="ay.afinar">Para afinar tus consejos</span></h2>
+        <p class="hint" data-t="ay.afinar.hint">Todo es opcional. Cada respuesta se guarda sola y solo tú la ves.</p>
         <form id="ayAhorroForm" class="ay-fila">
-          <label for="ayAhorroIn">¿Cuánto tienes ahorrado que podrías sacar en una semana?</label>
-          <div class="ay-en-linea"><input id="ayAhorroIn" inputmode="decimal" autocomplete="off" placeholder="0"><button class="ghost" type="submit">Guardar</button></div>
+          <label for="ayAhorroIn" data-t="ay.ahorroPreg">¿Cuánto tienes ahorrado que podrías sacar en una semana?</label>
+          <div class="ay-en-linea"><input id="ayAhorroIn" inputmode="decimal" autocomplete="off" placeholder="0"><button class="ghost" type="submit" data-t="comun.guardar">Guardar</button></div>
           <p class="hint" id="ayAhorroNota"></p>
         </form>
-        <h3 class="ay-sub">Deudas</h3>
+        <h3 class="ay-sub" data-t="ay.deudas">Deudas</h3>
         <ul class="lista-ajuste" id="ayDeudas"></ul>
         <ul class="ay-pistas" id="ayDeudasPistas"></ul>
-        <div class="btns"><button class="ghost" type="button" id="ayDeudaNueva">Agregar una deuda</button></div>
+        <div class="btns"><button class="ghost" type="button" id="ayDeudaNueva" data-t="ay.deudaNueva">Agregar una deuda</button></div>
         <form id="ayDeudaForm" class="ay-deuda" hidden>
           <input type="hidden" id="ayDId">
           <input type="hidden" id="ayDFijo">
-          <label for="ayDNombre">Qué es</label>
-          <input id="ayDNombre" maxlength="40" autocomplete="off" placeholder="Préstamo del carro">
-          <label for="ayDTipo">Tipo</label>
+          <label for="ayDNombre" data-t="comun.queEs">Qué es</label>
+          <input id="ayDNombre" maxlength="40" autocomplete="off" placeholder="Préstamo del carro" data-t-placeholder="ay.d.nombre.ph">
+          <label for="ayDTipo" data-t="ay.d.tipo">Tipo</label>
           <select id="ayDTipo">
-            <option value="tarjeta">Tarjeta de crédito</option>
-            <option value="consumo">Crédito de consumo o libre inversión</option>
-            <option value="vehiculo">Préstamo del carro o la moto</option>
-            <option value="estudio">Crédito de estudio</option>
-            <option value="vivienda">Hipoteca o vivienda</option>
-            <option value="informal">Préstamo de un familiar, un amigo o informal</option>
-            <option value="otra">Otra</option>
+            <option value="tarjeta" data-t="deuda.tarjeta">Tarjeta de crédito</option>
+            <option value="consumo" data-t="deuda.consumo">Crédito de consumo o libre inversión</option>
+            <option value="vehiculo" data-t="deuda.vehiculo">Préstamo del carro o la moto</option>
+            <option value="estudio" data-t="deuda.estudio">Crédito de estudio</option>
+            <option value="vivienda" data-t="deuda.vivienda">Hipoteca o vivienda</option>
+            <option value="informal" data-t="deuda.informal">Préstamo de un familiar, un amigo o informal</option>
+            <option value="otra" data-t="deuda.otra">Otra</option>
           </select>
           <div class="two">
-            <div><label for="ayDSaldo">Lo que debes hoy</label><input id="ayDSaldo" inputmode="decimal" autocomplete="off"></div>
-            <div><label for="ayDCuota">Cuota al mes</label><input id="ayDCuota" inputmode="decimal" autocomplete="off"></div>
+            <div><label for="ayDSaldo" data-t="ay.d.saldo">Lo que debes hoy</label><input id="ayDSaldo" inputmode="decimal" autocomplete="off"></div>
+            <div><label for="ayDCuota" data-t="ay.d.cuota">Cuota al mes</label><input id="ayDCuota" inputmode="decimal" autocomplete="off"></div>
           </div>
           <div class="two">
-            <div><label for="ayDTasa">Tasa anual (%)</label><input id="ayDTasa" inputmode="decimal" autocomplete="off" placeholder="Si no la sabes, déjala vacía"></div>
-            <div id="ayDPagaBox"><label for="ayDPaga">¿La pagas completa cada mes?</label><select id="ayDPaga"><option value="">No sé</option><option value="si">Sí</option><option value="no">No</option></select></div>
+            <div><label for="ayDTasa" data-t="ay.d.tasa">Tasa anual (%)</label><input id="ayDTasa" inputmode="decimal" autocomplete="off" placeholder="Si no la sabes, déjala vacía" data-t-placeholder="ay.d.tasa.ph"></div>
+            <div id="ayDPagaBox"><label for="ayDPaga" data-t="ay.d.paga">¿La pagas completa cada mes?</label><select id="ayDPaga"><option value="" data-t="comun.noSe">No sé</option><option value="si" data-t="comun.si">Sí</option><option value="no" data-t="comun.no">No</option></select></div>
           </div>
-          <div class="btns"><button class="primary" type="submit" id="ayDGuardar">Guardar deuda</button><button class="ghost" type="button" id="ayDCancelar">Cancelar</button></div>
+          <div class="btns"><button class="primary" type="submit" id="ayDGuardar" data-t-js="ay.d.guardar">Guardar deuda</button><button class="ghost" type="button" id="ayDCancelar" data-t="comun.cancelar">Cancelar</button></div>
         </form>
         <p class="msg" id="ayDeudaMsg"></p>
-        <h3 class="ay-sub">Tu hogar</h3>
-        <p class="ay-preg" id="ayOtroLbl">¿Alguien más en tu hogar tiene ingresos?</p>
-        <div class="pills" role="radiogroup" aria-labelledby="ayOtroLbl" data-campo="otroIngreso"><button type="button" class="pill" role="radio" data-v="si">Sí</button><button type="button" class="pill" role="radio" data-v="no">No</button></div>
-        <p class="ay-preg" id="ayDepLbl">¿Alguien depende de tu dinero (hijos, un familiar)?</p>
-        <div class="pills" role="radiogroup" aria-labelledby="ayDepLbl" data-campo="dependientes"><button type="button" class="pill" role="radio" data-v="si">Sí</button><button type="button" class="pill" role="radio" data-v="no">No</button></div>
-        <p class="hint">Si pagas el colegio o los gastos de alguien, cuenta como dependiente.</p>
-        <h3 class="ay-sub" id="ayPerfilLbl">Si tu inversión baja un 20 % en un mes, ¿qué harías?</h3>
+        <h3 class="ay-sub" data-t="ay.hogar">Tu hogar</h3>
+        <p class="ay-preg" id="ayOtroLbl" data-t="ay.otroIngreso">¿Alguien más en tu hogar tiene ingresos?</p>
+        <div class="pills" role="radiogroup" aria-labelledby="ayOtroLbl" data-campo="otroIngreso"><button type="button" class="pill" role="radio" data-v="si" data-t="comun.si">Sí</button><button type="button" class="pill" role="radio" data-v="no" data-t="comun.no">No</button></div>
+        <p class="ay-preg" id="ayDepLbl" data-t="ay.dependientes">¿Alguien depende de tu dinero (hijos, un familiar)?</p>
+        <div class="pills" role="radiogroup" aria-labelledby="ayDepLbl" data-campo="dependientes"><button type="button" class="pill" role="radio" data-v="si" data-t="comun.si">Sí</button><button type="button" class="pill" role="radio" data-v="no" data-t="comun.no">No</button></div>
+        <p class="hint" data-t="ay.dep.hint">Si pagas el colegio o los gastos de alguien, cuenta como dependiente.</p>
+        <h3 class="ay-sub" id="ayPerfilLbl" data-t="ay.perfil">Si tu inversión baja un 20 % en un mes, ¿qué harías?</h3>
         <div class="opciones" role="radiogroup" aria-labelledby="ayPerfilLbl">
-          <label class="opcion"><input type="radio" name="ayPerfil" value="conservador"><span><b>Vendería para no perder más</b><small>Perfil conservador.</small></span></label>
-          <label class="opcion"><input type="radio" name="ayPerfil" value="moderado"><span><b>Esperaría a que se recupere</b><small>Perfil moderado.</small></span></label>
-          <label class="opcion"><input type="radio" name="ayPerfil" value="arriesgado"><span><b>Compraría más, porque está barato</b><small>Perfil arriesgado. Cuenta solo con el fondo de emergencia completo.</small></span></label>
+          <label class="opcion"><input type="radio" name="ayPerfil" value="conservador"><span><b data-t="ay.perfil.c">Vendería para no perder más</b><small data-t="ay.perfil.c.d">Perfil conservador.</small></span></label>
+          <label class="opcion"><input type="radio" name="ayPerfil" value="moderado"><span><b data-t="ay.perfil.m">Esperaría a que se recupere</b><small data-t="ay.perfil.m.d">Perfil moderado.</small></span></label>
+          <label class="opcion"><input type="radio" name="ayPerfil" value="arriesgado"><span><b data-t="ay.perfil.a">Compraría más, porque está barato</b><small data-t="ay.perfil.a.d">Perfil arriesgado. Cuenta solo con el fondo de emergencia completo.</small></span></label>
         </div>
         <p class="msg" id="ayAfinarMsg"></p>
       </section>
     </div>
-    <p class="aviso-edu">Esto es orientación educativa general con tus números. No es una recomendación personalizada de inversión ni reemplaza a un asesor financiero certificado. Antes de invertir, revisa costos, regulación e impuestos.</p>
+    <p class="aviso-edu" data-t="ay.aviso">Esto es orientación educativa general con tus números. No es una recomendación personalizada de inversión ni reemplaza a un asesor financiero certificado. Antes de invertir, revisa costos, regulación e impuestos.</p>
   </div>
 
   <div id="vistaMas" hidden>
-    <p class="hint" id="masSinPres" hidden>Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
+    <p class="hint" id="masSinPres" hidden data-t="comun.sinPres">Primero hace falta un presupuesto. Vuelve a Hoy y usa el de ejemplo, o pídeselo al asesor del chat.</p>
     <section class="card" id="masPresupuesto">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-cartera"/></svg>Mi presupuesto</h2>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-cartera"/></svg><span data-t="mas.pres">Mi presupuesto</span></h2>
       <p class="cuadre" id="presCuadre" hidden></p>
-      <p class="hint">El límite de cada categoría al mes. «Día a día» cuenta para «Puedes gastar hoy»; «Fijo» es solo para pagos que se repiten cada mes con el mismo monto, como un préstamo o el internet; lo que no pasa cada mes, como la ropa, va en «Día a día». El grupo decide dónde aparece en «En qué se te va».</p>
+      <p class="hint" data-t="mas.pres.hint">El límite de cada categoría al mes. «Día a día» cuenta para «Puedes gastar hoy»; «Fijo» es solo para pagos que se repiten cada mes con el mismo monto, como un préstamo o el internet; lo que no pasa cada mes, como la ropa, va en «Día a día». El grupo decide dónde aparece en «En qué se te va».</p>
       <div id="catsEditar"></div>
-      <div class="btns"><button class="ghost" type="button" id="catNueva">Agregar categoría</button></div>
+      <div class="btns"><button class="ghost" type="button" id="catNueva" data-t="mas.catNueva">Agregar categoría</button></div>
       <p class="msg" id="presMsg"></p>
     </section>
 
     <section class="card" id="masFijos">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-repite"/></svg>Pagos fijos</h2>
-      <p class="hint">Se anotan solos el día que tocan.</p>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-repite"/></svg><span data-t="mas.fijos">Pagos fijos</span></h2>
+      <p class="hint" data-t="mas.fijos.hint">Se anotan solos el día que tocan.</p>
       <ul class="lista-ajuste" id="fijosLista"></ul>
       <form id="fijoNuevo" novalidate>
-        <h3 class="sub3">Agregar un pago fijo</h3>
-        <label for="fijoNombre">Qué es</label><input id="fijoNombre" maxlength="40" autocomplete="off" placeholder="Internet, gimnasio…">
+        <h3 class="sub3" data-t="mas.fijo.agregar">Agregar un pago fijo</h3>
+        <label for="fijoNombre" data-t="comun.queEs">Qué es</label><input id="fijoNombre" maxlength="40" autocomplete="off" placeholder="Internet, gimnasio…" data-t-placeholder="mas.fijo.nombre.ph">
         <div class="two">
-          <div><label for="fijoMonto">Monto</label><input id="fijoMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-          <div><label for="fijoDia">Día del mes</label><input id="fijoDia" inputmode="numeric" autocomplete="off" placeholder="1 a 31"></div>
+          <div><label for="fijoMonto" data-t="comun.monto">Monto</label><input id="fijoMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div><label for="fijoDia" data-t="mas.fijo.dia">Día del mes</label><input id="fijoDia" inputmode="numeric" autocomplete="off" placeholder="1 a 31" data-t-placeholder="mas.fijo.dia.ph"></div>
         </div>
-        <label for="fijoCat">Categoría</label><select id="fijoCat"></select>
-        <div class="btns"><button class="primary" type="submit">Agregar pago fijo</button></div>
+        <label for="fijoCat" data-t="comun.categoria">Categoría</label><select id="fijoCat"></select>
+        <div class="btns"><button class="primary" type="submit" data-t="mas.fijo.boton">Agregar pago fijo</button></div>
         <p class="msg" id="fijoMsg"></p>
       </form>
     </section>
 
     <section class="card" id="masSueldos">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-sueldo"/></svg>Sueldos</h2>
-      <p class="hint">Con esto, Hoy te pregunta si te llegó cada pago y lo anota con un toque.</p>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-sueldo"/></svg><span data-t="mas.sueldos">Sueldos</span></h2>
+      <p class="hint" data-t="mas.sueldos.hint">Con esto, Hoy te pregunta si te llegó cada pago y lo anota con un toque.</p>
       <ul class="lista-ajuste" id="sueldosLista"></ul>
       <form id="sueldoNuevo" novalidate>
-        <h3 class="sub3">Agregar un sueldo</h3>
+        <h3 class="sub3" data-t="mas.sueldo.agregar">Agregar un sueldo</h3>
         <div class="two">
-          <div><label for="sNombre">Nombre</label><input id="sNombre" maxlength="40" autocomplete="off" value="Sueldo"></div>
-          <div><label for="sMonto">Monto que te llega</label><input id="sMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div><label for="sNombre" data-t="mas.sueldo.nombre">Nombre</label><input id="sNombre" maxlength="40" autocomplete="off" value="Sueldo" data-t-value="mas.sueldo.nombre.v"></div>
+          <div><label for="sMonto" data-t="mas.sueldo.monto">Monto que te llega</label><input id="sMonto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         </div>
-        <label for="sFrecuencia">Cada cuánto</label>
+        <label for="sFrecuencia" data-t="mas.sueldo.frec">Cada cuánto</label>
         <select id="sFrecuencia">
-          <option value="mensual">Una vez al mes</option>
-          <option value="quincenal">Dos veces al mes (días fijos)</option>
-          <option value="cada-2-semanas">Cada 2 semanas</option>
-          <option value="semanal">Cada semana</option>
+          <option value="mensual" data-t="frec.mensual.op">Una vez al mes</option>
+          <option value="quincenal" data-t="frec.quincenal.op">Dos veces al mes (días fijos)</option>
+          <option value="cada-2-semanas" data-t="frec.cada2.op">Cada 2 semanas</option>
+          <option value="semanal" data-t="frec.semanal.op">Cada semana</option>
         </select>
-        <label for="sAncla">Fecha de un pago real</label><input id="sAncla" type="date">
+        <label for="sAncla" data-t="mas.sueldo.ancla">Fecha de un pago real</label><input id="sAncla" type="date">
         <div class="two" id="sDias" hidden>
-          <div><label for="sDia1">Primer día</label><input id="sDia1" inputmode="numeric" placeholder="15"></div>
-          <div><label for="sDia2">Segundo día</label><input id="sDia2" inputmode="numeric" placeholder="30"></div>
+          <div><label for="sDia1" data-t="mas.sueldo.dia1">Primer día</label><input id="sDia1" inputmode="numeric" placeholder="15"></div>
+          <div><label for="sDia2" data-t="mas.sueldo.dia2">Segundo día</label><input id="sDia2" inputmode="numeric" placeholder="30"></div>
         </div>
-        <div class="btns"><button class="primary" type="submit">Agregar sueldo</button></div>
+        <div class="btns"><button class="primary" type="submit" data-t="mas.sueldo.boton">Agregar sueldo</button></div>
         <p class="msg" id="sueldoNuevoMsg"></p>
       </form>
     </section>
 
     <section class="card" id="masInsistencia">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg>Qué tan insistente soy</h2>
-      <div class="opciones" role="radiogroup" aria-label="Insistencia">
-        <label class="opcion"><input type="radio" name="insistencia" value="suave"><span><b>Suave</b><small>Una franja en Hoy cuando te acercas al límite o te pasas.</small></span></label>
-        <label class="opcion"><input type="radio" name="insistencia" value="normal"><span><b>Normal</b><small>Además, una pantalla completa la primera vez que abres la app cada día que estás pasado.</small></span></label>
-        <label class="opcion"><input type="radio" name="insistencia" value="muy"><span><b>Muy insistente</b><small>Pantalla completa cada vez que abres la app mientras estés pasado, franja en todas las pestañas y un aviso al anotar en esa categoría.</small></span></label>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span data-t="mas.insistencia">Qué tan insistente soy</span></h2>
+      <div class="opciones" role="radiogroup" aria-label="Insistencia" data-t-aria="mas.insistencia.aria">
+        <label class="opcion"><input type="radio" name="insistencia" value="suave"><span><b data-t="ins.suave">Suave</b><small data-t="ins.suave.d">Una franja en Hoy cuando te acercas al límite o te pasas.</small></span></label>
+        <label class="opcion"><input type="radio" name="insistencia" value="normal"><span><b data-t="ins.normal">Normal</b><small data-t="ins.normal.d">Además, una pantalla completa la primera vez que abres la app cada día que estás pasado.</small></span></label>
+        <label class="opcion"><input type="radio" name="insistencia" value="muy"><span><b data-t="ins.muy">Muy insistente</b><small data-t="ins.muy.d">Pantalla completa cada vez que abres la app mientras estés pasado, franja en todas las pestañas y un aviso al anotar en esa categoría.</small></span></label>
+      </div>
+    </section>
+
+    <section class="card" id="masIdioma">
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-globo"/></svg><span data-t="mas.idioma">Idioma · Language</span></h2>
+      <div class="opciones" role="radiogroup" aria-label="Idioma · Language" data-t-aria="mas.idioma">
+        <label class="opcion"><input type="radio" name="idioma" value="es"><span><b lang="es">Español</b></span></label>
+        <label class="opcion"><input type="radio" name="idioma" value="en"><span><b lang="en">English</b></span></label>
       </div>
     </section>
 
     <section class="card" id="masPrivacidad">
-      <h2><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Privacidad</h2>
-      <p>Solo tú ves tus datos. Se guardan en tu espacio privado dentro de tu cuenta de Claude; ni quien creó esta app puede verlos.</p>
-      <p>No se guardan fotos, extractos, contraseñas, números de cuenta o de tarjeta, documentos ni direcciones.</p>
-      <p>Cuando le pides a Claude que entienda lo que dictaste, el texto pasa por tu cuenta de Claude, como en cualquier chat.</p>
-      <p>El código de la app es público: puedes revisar qué hace con tus datos.</p>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg><span data-t="mas.priv">Privacidad</span></h2>
+      <p data-t="mas.priv1">Solo tú ves tus datos. Se guardan en tu espacio privado dentro de tu cuenta de Claude; ni quien creó esta app puede verlos.</p>
+      <p data-t="mas.priv2">No se guardan fotos, extractos, contraseñas, números de cuenta o de tarjeta, documentos ni direcciones.</p>
+      <p data-t="mas.priv3">Cuando le pides a Claude que entienda lo que dictaste, el texto pasa por tu cuenta de Claude, como en cualquier chat.</p>
+      <p data-t="mas.priv4">El código de la app es público: puedes revisar qué hace con tus datos.</p>
     </section>
 
     <footer class="estado" id="estado">
-    <p>Lo marcado «ejemplo» es de muestra.</p>
-    <p id="eDb">Datos guardados: conectando…</p>
-    <p id="eClaude">Claude entiende lo que dices: aún sin probar.</p>
-    <p id="eDict">Dictado propio de la página: buscando…</p>
+    <p data-t="estado.ejemplo">Lo marcado «ejemplo» es de muestra.</p>
+    <p id="eDb" data-t-js="estado.db.conectando">Datos guardados: conectando…</p>
+    <p id="eClaude" data-t-js="estado.claude.sinProbar">Claude entiende lo que dices: aún sin probar.</p>
+    <p id="eDict" data-t-js="estado.dict.buscando">Dictado propio de la página: buscando…</p>
   </footer>
   </div>
 
@@ -316,8 +325,8 @@
     <p id="confTxt"></p>
     <div class="det" id="confDet"></div>
     <div class="btns">
-      <button class="ghost" value="no" id="confNo" autofocus>Cancelar</button>
-      <button class="peligro" value="si" id="confSi">Sí, borrar</button>
+      <button class="ghost" value="no" id="confNo" autofocus data-t="comun.cancelar">Cancelar</button>
+      <button class="peligro" value="si" id="confSi" data-t-js="conf.borrar">Sí, borrar</button>
     </div>
   </form>
 </dialog>
@@ -326,40 +335,40 @@
     <h3 id="dTit"></h3>
     <p id="dEstado"></p>
     <div class="dnums" id="dNums"></div>
-    <p class="hint" id="dSinPres" hidden>Ese mes aún no tenías presupuesto: ves solo lo que gastaste.</p>
+    <p class="hint" id="dSinPres" hidden data-t="hist.dSinPres">Ese mes aún no tenías presupuesto: ves solo lo que gastaste.</p>
     <div id="dCats"></div>
-    <div class="btns"><button class="ghost" type="button" id="dTodos">Ver todos los movimientos del mes</button></div>
+    <div class="btns"><button class="ghost" type="button" id="dTodos" data-t="hist.dTodos">Ver todos los movimientos del mes</button></div>
     <div class="btns">
-      <button class="primary" type="button" id="dConfirmar" hidden>Ya anoté todo este mes</button>
-      <button class="ghost" value="cerrar" id="dCerrar">Cerrar</button>
+      <button class="primary" type="button" id="dConfirmar" hidden data-t="hist.dConfirmar">Ya anoté todo este mes</button>
+      <button class="ghost" value="cerrar" id="dCerrar" data-t="comun.cerrar">Cerrar</button>
     </div>
   </form>
 </dialog>
 <dialog class="conf hoja" id="diasDlg" aria-labelledby="diasTit">
   <form method="dialog">
-    <h3 id="diasTit">Días por anotar</h3>
-    <p>Anota lo que gastaste ese día o márcalo. Para marcar varios a la vez, elígelos y usa los botones de abajo.</p>
+    <h3 id="diasTit" data-t="dias.titulo">Días por anotar</h3>
+    <p data-t="dias.hint">Anota lo que gastaste ese día o márcalo. Para marcar varios a la vez, elígelos y usa los botones de abajo.</p>
     <ul class="dias" id="diasLista"></ul>
-    <p class="hint dias-varios" id="diasCuantos">Elegidos: 0</p>
+    <p class="hint dias-varios" id="diasCuantos" data-t-js="dias.elegidos0">Elegidos: 0</p>
     <div class="btns">
-      <button class="ghost" type="button" id="diasNada" disabled>No gasté nada</button>
-      <button class="ghost" type="button" id="diasTodo" disabled>Ya está todo</button>
-      <button class="ghost" type="button" id="diasOlvido" disabled>No me acuerdo</button>
+      <button class="ghost" type="button" id="diasNada" disabled data-t="dias.nada">No gasté nada</button>
+      <button class="ghost" type="button" id="diasTodo" disabled data-t="dias.todo">Ya está todo</button>
+      <button class="ghost" type="button" id="diasOlvido" disabled data-t="dias.olvido">No me acuerdo</button>
     </div>
-    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+    <div class="btns"><button class="primary" value="cerrar" data-t="comun.cerrar">Cerrar</button></div>
   </form>
 </dialog>
 <dialog class="conf hoja" id="calDlg" aria-labelledby="calTit">
   <form method="dialog">
     <div class="cal-top">
-      <button class="ghost" type="button" id="calAnt" aria-label="Mes anterior">‹</button>
+      <button class="ghost" type="button" id="calAnt" aria-label="Mes anterior" data-t-aria="cal.ant">‹</button>
       <h3 id="calTit"></h3>
-      <button class="ghost" type="button" id="calSig" aria-label="Mes siguiente">›</button>
+      <button class="ghost" type="button" id="calSig" aria-label="Mes siguiente" data-t-aria="cal.sig">›</button>
     </div>
-    <div class="cal-sem" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-sem" aria-hidden="true" data-t="cal.sem"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-dia" id="calDia" aria-live="polite"></div>
-    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+    <div class="btns"><button class="primary" value="cerrar" data-t="comun.cerrar">Cerrar</button></div>
   </form>
 </dialog>
 <dialog class="pantalla" id="pantalla" aria-labelledby="pantallaTit">
@@ -367,51 +376,51 @@
     <p class="pantalla-ico" aria-hidden="true">!</p>
     <h2 id="pantallaTit"></h2>
     <p id="pantallaTxt"></p>
-    <button class="primary" value="ok" id="pantallaOk">Entendido</button>
+    <button class="primary" value="ok" id="pantallaOk" data-t="pantalla.ok">Entendido</button>
   </form>
 </dialog>
 <dialog class="conf hoja-agregar" id="agregarDlg" aria-labelledby="agregarTit">
   <div class="hoja-in">
     <div class="hoja-top">
-      <button type="button" class="ghost redondo" id="agregarVolver" aria-label="Volver" hidden>‹</button>
-      <h3 id="agregarTit">Agregar</h3>
-      <button type="button" class="ghost redondo" id="agregarCerrar" aria-label="Cerrar">×</button>
+      <button type="button" class="ghost redondo" id="agregarVolver" aria-label="Volver" hidden data-t-aria="comun.volver">‹</button>
+      <h3 id="agregarTit" data-t-js="agregar.titulo">Agregar</h3>
+      <button type="button" class="ghost redondo" id="agregarCerrar" aria-label="Cerrar" data-t-aria="comun.cerrar">×</button>
     </div>
     <div class="menu-agregar" id="agregarMenu">
-      <button type="button" data-agregar="gasto"><b>Gasto</b><small>Lo que pagaste</small></button>
-      <button type="button" data-agregar="ingreso"><b>Ingreso</b><small>Lo que te entró</small></button>
-      <button type="button" data-agregar="dictar"><b>Dictar</b><small>Dilo como te salga y Claude lo anota</small></button>
-      <button type="button" data-agregar="midia"><b>Mi día</b><small>Mira lo de hoy y ciérralo</small></button>
+      <button type="button" data-agregar="gasto"><b data-t="agregar.gasto">Gasto</b><small data-t="agregar.gasto.d">Lo que pagaste</small></button>
+      <button type="button" data-agregar="ingreso"><b data-t="agregar.ingreso">Ingreso</b><small data-t="agregar.ingreso.d">Lo que te entró</small></button>
+      <button type="button" data-agregar="dictar"><b data-t="agregar.dictar">Dictar</b><small data-t="agregar.dictar.d">Dilo como te salga y Claude lo anota</small></button>
+      <button type="button" data-agregar="midia"><b data-t="midia.titulo">Mi día</b><small data-t="agregar.midia.d">Mira lo de hoy y ciérralo</small></button>
     </div>
     <div id="panelForm" hidden>
 <form id="rapido" novalidate>
           <div class="two">
-            <div><label for="monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-            <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+            <div><label for="monto" data-t="comun.monto">Monto</label><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div><label for="fecha" data-t="agregar.fecha">Fecha</label><input id="fecha" type="date"></div>
           </div>
           <div id="catZona">
-          <label id="catLbl">Categoría</label>
+          <label id="catLbl" data-t="comun.categoria">Categoría</label>
           <div class="pills" id="pills" role="radiogroup" aria-labelledby="catLbl"></div>
           <p class="pasado-aviso" id="pasadoAviso" role="status" hidden></p>
           </div>
-          <label for="nota">Nota (opcional)</label>
-          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue">
+          <label for="nota" data-t="agregar.nota">Nota (opcional)</label>
+          <input id="nota" maxlength="60" autocomplete="off" placeholder="Dónde o qué fue" data-t-placeholder="agregar.nota.ph">
           <p class="hint origen" id="editOrigen" hidden></p>
-          <div class="btns"><button class="primary" type="submit" id="guardarBtn">Guardar gasto</button><button class="ghost peligro-txt" type="button" id="editBorrar" hidden>Borrar</button></div>
+          <div class="btns"><button class="primary" type="submit" id="guardarBtn" data-t-js="agregar.guardarGasto">Guardar gasto</button><button class="ghost peligro-txt" type="button" id="editBorrar" hidden data-t="comun.borrar">Borrar</button></div>
           <p class="msg" id="rapMsg"></p>
         </form>
     </div>
     <div id="panelVoz" hidden>
-        <p class="hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
-        <label for="vozTxt">Lo que gastaste</label>
-        <textarea id="vozTxt" placeholder="Hoy gasté…"></textarea>
+        <p class="hint" data-t="agregar.voz.hint">Toca el micrófono de tu teclado y dilo como te salga: «45 en el súper, 12 de gasolina y ayer me pagaron 2400».</p>
+        <label for="vozTxt" data-t="agregar.voz.lbl">Lo que gastaste</label>
+        <textarea id="vozTxt" placeholder="Hoy gasté…" data-t-placeholder="agregar.voz.ph"></textarea>
         <div class="btns">
-          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Dictar</span></button>
-          <button class="primary" id="entender" type="button">Entender</button>
+          <button class="ghost" id="mic" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt" data-t-js="agregar.dictar">Dictar</span></button>
+          <button class="primary" id="entender" type="button" data-t-js="agregar.entender">Entender</button>
         </div>
         <div id="revision" hidden>
           <ul class="rev" id="revLista"></ul>
-          <div class="btns"><button class="primary" id="guardarRev" type="button">Guardar todo</button><button class="ghost" id="cancelarRev" type="button">Cancelar</button></div>
+          <div class="btns"><button class="primary" id="guardarRev" type="button" data-t="agregar.guardarTodo">Guardar todo</button><button class="ghost" id="cancelarRev" type="button" data-t="comun.cancelar">Cancelar</button></div>
         </div>
         <p class="msg" id="vozMsg"></p>
       
@@ -420,39 +429,40 @@
 </dialog>
 <dialog class="conf hoja" id="movsDlg" aria-labelledby="movsTit">
   <form method="dialog">
-    <div class="hoja-top"><h3 id="movsTit"></h3><button class="ghost redondo" value="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="hoja-top"><h3 id="movsTit"></h3><button class="ghost redondo" value="cerrar" aria-label="Cerrar" data-t-aria="comun.cerrar">×</button></div>
     <p id="movsSub"></p>
-    <div class="periodo orden" id="movsOrden" role="group" aria-label="Cómo ordenar">
-      <button type="button" data-orden="comercio" aria-pressed="true">Por comercio</button>
-      <button type="button" data-orden="fecha" aria-pressed="false">Por fecha</button>
+    <div class="periodo orden" id="movsOrden" role="group" aria-label="Cómo ordenar" data-t-aria="movs.orden">
+      <button type="button" data-orden="comercio" aria-pressed="true" data-t="movs.porComercio">Por comercio</button>
+      <button type="button" data-orden="fecha" aria-pressed="false" data-t="movs.porFecha">Por fecha</button>
     </div>
     <div id="movsLista"></div>
-    <p class="hint pie">Toca un movimiento para corregirlo o pasarlo a otra categoría.</p>
-    <div class="btns"><button class="primary" value="cerrar">Cerrar</button></div>
+    <p class="hint pie" data-t="movs.pie">Toca un movimiento para corregirlo o pasarlo a otra categoría.</p>
+    <div class="btns"><button class="primary" value="cerrar" data-t="comun.cerrar">Cerrar</button></div>
   </form>
 </dialog>
 <dialog class="conf hoja" id="miDiaDlg" aria-labelledby="miDiaTit">
   <form method="dialog">
-    <h3 id="miDiaTit">Mi día</h3>
+    <h3 id="miDiaTit" data-t="midia.titulo">Mi día</h3>
     <p id="miDiaTxt"></p>
     <ul class="list" id="miDiaLista"></ul>
     <div class="btns apilados">
-      <button type="button" class="primary" id="diaTodo">Ya anoté todo</button>
-      <button type="button" class="ghost" id="diaNada">Hoy no gasté nada</button>
-      <button type="button" class="ghost" id="diaFalta">Agregar lo que falta</button>
+      <button type="button" class="primary" id="diaTodo" data-t="midia.todo">Ya anoté todo</button>
+      <button type="button" class="ghost" id="diaNada" data-t="midia.nada">Hoy no gasté nada</button>
+      <button type="button" class="ghost" id="diaFalta" data-t="midia.falta">Agregar lo que falta</button>
     </div>
-    <div class="btns"><button class="ghost" value="cerrar">Cerrar</button></div>
+    <div class="btns"><button class="ghost" value="cerrar" data-t="comun.cerrar">Cerrar</button></div>
   </form>
 </dialog>
-<nav class="barra" aria-label="Secciones">
-  <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Hoy</span></button>
-  <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Historial</span></button>
-  <button type="button" id="navAyuda" data-vista="ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Ayuda</span></button>
-  <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button>
+<nav class="barra" aria-label="Secciones" data-t-aria="nav.aria">
+  <button type="button" id="navHoy" data-vista="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-t="nav.hoy">Hoy</span></button>
+  <button type="button" id="navHist" data-vista="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="nav.hist">Historial</span></button>
+  <button type="button" id="navAyuda" data-vista="ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="nav.ayuda">Ayuda</span></button>
+  <button type="button" id="navMas" data-vista="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-t="nav.mas">Más</span></button>
 </nav>
-<button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button">Deshacer</button></div>
+<button type="button" class="fab" id="btnAgregar" aria-label="Agregar un gasto o ingreso" data-t-aria="fab.aria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="deshacer" type="button" data-t="toast.deshacer">Deshacer</button></div>
 
+<script src="logica/textos.js"></script>
 <script src="logica/calculos.js"></script>
 <script src="logica/dinero.js"></script>
 <script src="logica/ritmo.js"></script>
@@ -465,6 +475,7 @@
 <script src="logica/plan.js"></script>
 <script src="logica/recortes.js"></script>
 <script src="ui/base.js"></script>
+<script src="ui/idioma.js"></script>
 <script src="ui/grupos.js"></script>
 <script src="ui/datos.js"></script>
 <script src="ui/nav.js"></script>

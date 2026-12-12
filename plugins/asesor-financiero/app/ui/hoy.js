@@ -3,8 +3,7 @@
 let borrado = null, calMes = null, calSel = null;
 const selDias = new Set(), pospuestosAqui = new Set();
 
-const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-function fechaLarga(f){ const d = new Date(f + 'T12:00:00'); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; }
+function fechaLarga(f){ const d = new Date(f + 'T12:00:00'); return tx('fecha.larga', {dia: Textos.dia(d.getDay()), d: d.getDate(), mes: Textos.mes(d.getMonth())}); }
 const diasDelMes = mes => new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
 
 // localStorage puede fallar (modo privado, permisos): entonces se recuerda solo mientras la página está abierta.
@@ -26,8 +25,8 @@ function pintarHoy(){
   pintarMes(mes);
   if (!E.cfg){
     revisarAsesor();
-    $('hoyLbl').textContent = 'Sin presupuesto'; $('hoyNum').hidden = true;
-    $('hoySub').textContent = asesorDoc ? 'Tu asesor ya lo armó: revísalo aquí abajo.' : 'Aún no hay presupuesto guardado.';
+    $('hoyLbl').textContent = tx('hoy.sinPres'); $('hoyNum').hidden = true;
+    $('hoySub').textContent = tx(asesorDoc ? 'hoy.asesorListo' : 'hoy.sinPresGuardado');
     $('vacio').hidden = !!asesorDoc; pintarAsesor(); pintarGrupos(mes); pintarLista(mes); return;
   }
   $('vacio').hidden = true; $('asesorCard').hidden = true; $('hoyNum').hidden = false;
@@ -46,19 +45,19 @@ function pintarHeroe(hoy){
   const racha = E.listo.dias && C.fechaValida(E.cfg.inicio) ? Dias.racha({inicio: E.cfg.inicio, hoy, diasDocs: E.dias, movimientos: E.movs, mesesDocs: E.meses}) : null;
   const num = $('hoyNum');
   if (r.pasadoMes){
-    $('hoyLbl').textContent = 'Te pasaste este mes';
+    $('hoyLbl').textContent = tx('hoy.tePasaste');
     num.textContent = '−' + money(-r.quedaMes);
   } else {
-    $('hoyLbl').textContent = 'Puedes gastar hoy';
+    $('hoyLbl').textContent = tx('hoy.puedes');
     num.textContent = money(Math.max(0, r.hoyQueda));
   }
   num.classList.toggle('over', -r.quedaMes > Ritmo.tolerancia(E.cfg));
   const partes = [];
-  if (r.hoyQueda < 0) partes.push(`Hoy vas ${money(-r.hoyQueda)} por encima del ritmo.`);
-  const txtRacha = racha == null ? '' : `Racha: ${plural(racha, 'día anotado', 'días anotados')}`;
-  if (!r.pasadoMes) partes.push(`Del día a día te quedan ${money(r.quedaMes)} para ${plural(r.diasQuedan, 'día', 'días')}` + (txtRacha ? ' · ' + txtRacha : '') + '.');
-  else partes.push(`Cada gasto que no sea necesario aumenta lo que te pasaste.` + (txtRacha ? ' ' + txtRacha + '.' : ''));
-  if (r.desdeDia) partes.push(`Este mes cuenta desde el día ${r.desdeDia}.`);
+  if (r.hoyQueda < 0) partes.push(tx('hoy.porEncima', {monto: money(-r.hoyQueda)}));
+  const txtRacha = racha == null ? '' : tx('hoy.racha', {n: racha});
+  if (!r.pasadoMes) partes.push(tx('hoy.quedan', {monto: money(r.quedaMes), n: r.diasQuedan}) + (txtRacha ? ' · ' + txtRacha : '') + '.');
+  else partes.push(tx('hoy.cadaGasto') + (txtRacha ? ' ' + txtRacha + '.' : ''));
+  if (r.desdeDia) partes.push(tx('hoy.desdeDia', {d: r.desdeDia}));
   $('hoySub').textContent = partes.join(' ');
 }
 
@@ -66,8 +65,8 @@ function pintarHeroe(hoy){
 function pintarMes(mes){
   const r = C.resumenMes(E.movs, mes), el = $('hoyMes');
   el.hidden = !(r.entro || r.salio);
-  const nombre = MESES[+mes.slice(5) - 1];
-  el.innerHTML = `<span>${esc(nombre[0].toUpperCase() + nombre.slice(1))}: entró <b>${esc(money(r.entro))}</b></span> · <span>salió <b>${esc(money(r.salio))}</b></span>`;
+  const nombre = Textos.mes(+mes.slice(5) - 1);
+  el.innerHTML = hx('hoy.mes', {mes: nombre[0].toUpperCase() + nombre.slice(1), entro: money(r.entro), salio: money(r.salio)});
 }
 
 function pintarPendientes(hoy){
@@ -76,9 +75,9 @@ function pintarPendientes(hoy){
   const n = pd.fechas.length;
   $('pendientes').hidden = !n;
   if (!n) return;
-  let t = `${n === 1 ? 'Te falta' : 'Te faltan'} ${plural(n, 'día', 'días')} por anotar: ${Dias.rangos(pd.fechas)}.`;
-  if (n >= 7) t += ' Si son muchos, pásale capturas o el extracto al asesor del chat, o márcalos juntos aquí.';
-  if (pd.sinRecuerdo.length) t += ` ${pd.sinRecuerdo.length} sin recordar: pide el extracto.`;
+  let t = tx('hoy.pend', {n, rangos: Dias.rangos(pd.fechas)});
+  if (n >= 7) t += tx('hoy.pend.muchos');
+  if (pd.sinRecuerdo.length) t += tx('hoy.pend.sinRecuerdo', {n: pd.sinRecuerdo.length});
   $('pendTxt').textContent = t;
 }
 
@@ -87,19 +86,19 @@ function pintarSueldo(hoy){
   sueldoActual = sueldosVisibles(hoy)[0] || null;
   $('sueldoCard').hidden = !sueldoActual;
   if (!sueldoActual) return;
-  const x = sueldoActual, nombre = x.ingreso.nombre || 'Sueldo';
-  const que = /^sueldo$/i.test(nombre) ? 'tu sueldo' : `«${nombre}»`;
-  let t = `¿Te llegó ${que} de ${money(x.monto)}? Tocaba el ${fechaCorta(x.fecha)}.`;
-  if (x.extra) t += ' Es un pago extra: la idea es 50% a tu etapa de ahorro, 20% a apartados o metas y 30% libre.';
+  const x = sueldoActual, nombre = x.ingreso.nombre || tx('mas.sueldo.nombre.v');
+  const que = /^(sueldo|paycheck)$/i.test(nombre) ? tx('hoy.sueldo.tuyo') : tx('comun.comillas', {x: nombre});
+  let t = tx('hoy.sueldo.preg', {que, monto: money(x.monto), fecha: fechaCorta(x.fecha)});
+  if (x.extra) t += tx('hoy.sueldo.extra');
   $('sueldoTxt').textContent = t;
 }
 async function guardarSueldo(monto){
   const x = sueldoActual; if (!x || guardandoSueldo) return;
   guardandoSueldo = true;
   try {
-    await App.datos.guardarMovimientos([{tipo: 'ingreso', categoria: 'ingreso', monto, nota: x.ingreso.nombre || 'Sueldo', fecha: x.fecha, origen: 'sueldo', sueldo: x.ingreso.id, sueldoFecha: x.fecha}]);
-    $('sueldoForm').hidden = true; aviso('sueldoMsg', ''); toast(`Anotado: ${money(monto)} de ${x.ingreso.nombre || 'sueldo'}. Ya suma a lo que entró en ${MESES[+x.fecha.slice(5, 7) - 1]}.`);
-  } catch(e){ aviso('sueldoMsg', 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.', true); }
+    await App.datos.guardarMovimientos([{tipo: 'ingreso', categoria: 'ingreso', monto, nota: x.ingreso.nombre || tx('mas.sueldo.nombre.v'), fecha: x.fecha, origen: 'sueldo', sueldo: x.ingreso.id, sueldoFecha: x.fecha}]);
+    $('sueldoForm').hidden = true; aviso('sueldoMsg', ''); toast(tx('hoy.sueldo.anotado', {monto: money(monto), nombre: x.ingreso.nombre || tx('hoy.sueldo.min'), mes: Textos.mes(+x.fecha.slice(5, 7) - 1)}));
+  } catch(e){ aviso('sueldoMsg', tx('comun.errReintentar'), true); }
   finally { guardandoSueldo = false; }
 }
 $('sueldoSi').addEventListener('click', () => { if (sueldoActual) guardarSueldo(sueldoActual.monto); });
@@ -107,7 +106,7 @@ $('sueldoOtro').addEventListener('click', () => { $('sueldoForm').hidden = false
 $('sueldoForm').addEventListener('submit', e => {
   e.preventDefault();
   const m = parseMonto($('sueldoMonto').value);
-  if (!(m > 0)) return aviso('sueldoMsg', 'Escribe el monto que llegó.', true);
+  if (!(m > 0)) return aviso('sueldoMsg', tx('hoy.sueldo.escribe'), true);
   $('sueldoMonto').value = ''; guardarSueldo(m);
 });
 $('sueldoNo').addEventListener('click', () => {
@@ -119,21 +118,21 @@ $('sueldoNo').addEventListener('click', () => {
 
 function filaProximo(x){
   const signo = x.tipo === 'sueldo' ? '+' : '−';
-  return `<li><span class="d">${esc(fechaCorta(x.fecha))}</span><span class="n">${esc(x.nombre)}<small>${x.tipo === 'sueldo' ? 'ingreso' : 'pago fijo'}</small></span><span class="m ${x.tipo === 'sueldo' ? 'in' : ''}">${signo}${esc(money(x.monto))}</span></li>`;
+  return `<li><span class="d">${esc(fechaCorta(x.fecha))}</span><span class="n">${esc(x.nombre)}<small>${esc(tx(x.tipo === 'sueldo' ? 'prox.ingreso' : 'prox.fijo'))}</small></span><span class="m ${x.tipo === 'sueldo' ? 'in' : ''}">${signo}${esc(money(x.monto))}</span></li>`;
 }
 function pintarProximos(hoy){
   const lista = Calendario.proximos({cfg: E.cfg, hoy});
-  $('proximos').innerHTML = lista.map(filaProximo).join('') || '<li class="nada">Nada programado en estos días.</li>';
+  $('proximos').innerHTML = lista.map(filaProximo).join('') || `<li class="nada">${esc(tx('hoy.prox.nada'))}</li>`;
 }
 
 // Los 5 grupos de este mes; cada categoría lleva su barra contra el límite.
 function pintarGrupos(mes){
   const cats = E.cfg?.categorias || [], porCat = C.resumenMes(E.movs, mes).porCategoria;
-  $('gruposHoy').innerHTML = GruposVista.html(Grupos.resumir(cats, porCat), {clave: 'gruposHoy', vacio: 'Todavía no hay gastos este mes.',
+  $('gruposHoy').innerHTML = GruposVista.html(Grupos.resumir(cats, porCat), {clave: 'gruposHoy', vacio: tx('hoy.grupos.vacio'),
     limites: Object.fromEntries(cats.map(c => [c.id, c])), tol: Ritmo.tolerancia(E.cfg)});
 }
-GruposVista.alTocar('gruposHoy', ({cats, titulo}) => App.movs.abrir({titulo, meses: [mesHoy()], categorias: cats, periodo: mesLargo(mesHoy()).toLowerCase(),
-  vacio: 'Todavía no hay gastos aquí este mes.'}));
+GruposVista.alTocar('gruposHoy', ({cats, titulo}) => App.movs.abrir({titulo, meses: [mesHoy()], categorias: cats, periodo: mesPeriodo(mesHoy()),
+  vacio: tx('hoy.movs.vacio')}));
 
 const EN_HOY = 8;
 function movsDelMes(mes){
@@ -141,12 +140,12 @@ function movsDelMes(mes){
 }
 function pintarLista(mes){
   const orden = movsDelMes(mes);
-  $('lista').innerHTML = orden.slice(0, EN_HOY).map(g => App.movs.fila(g)).join('') || '<li class="nada">Nada anotado este mes todavía.</li>';
+  $('lista').innerHTML = orden.slice(0, EN_HOY).map(g => App.movs.fila(g)).join('') || `<li class="nada">${esc(tx('hoy.lista.nada'))}</li>`;
   $('verTodos').hidden = orden.length <= EN_HOY;
-  $('verTodos').textContent = `Ver los ${orden.length} del mes`;
+  $('verTodos').textContent = tx('hoy.verLos', {n: orden.length});
   $('borrarEj').hidden = !E.movs.some(g => g.ejemplo);
 }
-const verMes = () => App.movs.abrir({titulo: 'Movimientos del mes', meses: [mesHoy()], tipos: App.movs.TODOS, orden: 'fecha', periodo: mesLargo(mesHoy()).toLowerCase()});
+const verMes = () => App.movs.abrir({titulo: tx('hoy.movs'), meses: [mesHoy()], tipos: App.movs.TODOS, orden: 'fecha', periodo: mesPeriodo(mesHoy())});
 $('verTodos').addEventListener('click', verMes);
 $('hoyMes').addEventListener('click', verMes);
 
@@ -155,32 +154,32 @@ async function borrarConConfirmar(g){
   if (!g || !App.datos.listo) return;
   const que = Desglose.limpiar(g.nota) || catNombre(g.categoria);
   const ok = await confirmar({
-    titulo: g.tipo === 'ingreso' ? '¿Borrar este ingreso?' : g.tipo === 'ahorro' ? '¿Borrar este movimiento al ahorro?' : '¿Borrar este gasto?',
-    texto: 'Se quita de tu mes y de tus totales.',
+    titulo: tx(g.tipo === 'ingreso' ? 'borrar.ingreso' : g.tipo === 'ahorro' ? 'borrar.ahorro' : 'borrar.gasto'),
+    texto: tx('borrar.texto'),
     detalle: `${esc(que)} · <b>${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</b> · ${esc(fechaCorta(g.fecha))}`
   });
   if (!ok) return;
-  try { await App.datos.borrarMovimiento(g.id); borrado = g; toast(`Borrado: ${que}.`, true); }
-  catch(err){ toast('No se pudo borrar.'); }
+  try { await App.datos.borrarMovimiento(g.id); borrado = g; toast(tx('borrar.hecho', {que}), true); }
+  catch(err){ toast(tx('borrar.error')); }
 }
 
 $('lista').addEventListener('click', e => { const b = e.target.closest('[data-mov]'); if (b) App.agregar.editar(b.dataset.mov); });
 $('deshacer').addEventListener('click', async () => {
   if (!borrado || !App.datos.listo) return; const g = borrado; borrado = null;
-  try { await App.datos.restaurarMovimiento(g); toast('Listo, volvió.'); } catch(err){ toast('No se pudo deshacer.'); }
+  try { await App.datos.restaurarMovimiento(g); toast(tx('deshacer.hecho')); } catch(err){ toast(tx('deshacer.error')); }
 });
 $('borrarEj').addEventListener('click', async () => {
   const ej = E.movs.filter(g => g.ejemplo); if (!ej.length || !App.datos.listo) return;
   const ok = await confirmar({
-    titulo: `¿Borrar los ${ej.length} ejemplos?`,
-    texto: 'Solo se borran los movimientos marcados «ejemplo». Lo que anotaste tú se queda.',
-    boton: `Sí, borrar ${ej.length}`
+    titulo: tx('ejemplos.titulo', {n: ej.length}),
+    texto: tx('ejemplos.texto'),
+    boton: tx('ejemplos.boton', {n: ej.length})
   });
   if (!ok) return;
-  try { for (const g of ej) await App.datos.borrarMovimiento(g.id); toast(`Borré ${ej.length} ejemplos.`); } catch(err){ toast('No se pudieron borrar todos.'); }
+  try { for (const g of ej) await App.datos.borrarMovimiento(g.id); toast(tx('ejemplos.hecho', {n: ej.length})); } catch(err){ toast(tx('ejemplos.error')); }
 });
 $('usarEj').addEventListener('click', async () => {
-  try { await App.datos.guardarConfigEntera({...EJEMPLO, inicio: hoyStr()}); } catch(err){ toast('No se pudo guardar el presupuesto.'); }
+  try { await App.datos.guardarConfigEntera({...ejemplo(), inicio: hoyStr(), ...idiomaElegido()}); } catch(err){ toast(tx('hoy.ejemplo.error')); }
 });
 
 $('btnMiDia').addEventListener('click', () => App.agregar.miDia());
@@ -192,18 +191,18 @@ function pintarDias(hoy){
   const sin = new Set(pd.sinRecuerdo);
   for (const f of [...selDias]) if (!pd.fechas.includes(f)) selDias.delete(f);
   $('diasLista').innerHTML = pd.fechas.map(f => `<li data-dia="${f}">
-    <label class="dia-sel"><input type="checkbox" data-sel="${f}"${selDias.has(f) ? ' checked' : ''}><span><b>${esc(fechaLarga(f))}</b>${sin.has(f) ? '<small>no lo recuerdas: pide el extracto</small>' : ''}</span></label>
-    <div class="acc"><button type="button" class="ghost" data-accion="gasto">Agregar gasto</button><button type="button" class="ghost" data-accion="nada">No gasté nada</button><button type="button" class="ghost" data-accion="todo">Ya está todo</button><button type="button" class="ghost" data-accion="olvido">No me acuerdo</button></div>
-  </li>`).join('') || '<li class="listos">¡Listo! No te falta ningún día.</li>';
+    <label class="dia-sel"><input type="checkbox" data-sel="${f}"${selDias.has(f) ? ' checked' : ''}><span><b>${esc(fechaLarga(f))}</b>${sin.has(f) ? `<small>${esc(tx('dias.sinRecuerdo'))}</small>` : ''}</span></label>
+    <div class="acc"><button type="button" class="ghost" data-accion="gasto">${esc(tx('dias.agregarGasto'))}</button><button type="button" class="ghost" data-accion="nada">${esc(tx('dias.nada'))}</button><button type="button" class="ghost" data-accion="todo">${esc(tx('dias.todo'))}</button><button type="button" class="ghost" data-accion="olvido">${esc(tx('dias.olvido'))}</button></div>
+  </li>`).join('') || `<li class="listos">${esc(tx('dias.listos'))}</li>`;
   pintarSeleccion();
 }
 function pintarSeleccion(){
-  $('diasCuantos').textContent = `Elegidos: ${selDias.size}`;
+  $('diasCuantos').textContent = tx('dias.elegidos', {n: selDias.size});
   for (const id of ['diasNada', 'diasTodo', 'diasOlvido']) $(id).disabled = !selDias.size;
 }
 async function marcar(fechas, estado){
   try { for (const f of fechas) await App.datos.marcarDia(f, estado); }
-  catch(e){ toast('No se pudo guardar. Revisa tu conexión.'); }
+  catch(e){ toast(tx('comun.errConexion')); }
 }
 $('pendAbrir').addEventListener('click', () => { selDias.clear(); pintarDias(hoyStr()); $('diasDlg').showModal(); });
 $('diasLista').addEventListener('change', e => {
@@ -227,10 +226,10 @@ function pintarCal(){
   const conAlgo = new Set(items.map(x => +x.fecha.slice(8, 10)));
   $('calTit').textContent = mesLargo(mes);
   $('calGrid').innerHTML = Calendario.semanas(mes).flat().map(d => d == null ? '<span class="vacio"></span>'
-    : `<button type="button" data-dia="${d}" class="${conAlgo.has(d) ? 'hay' : ''}${`${mes}-${pad(d)}` === hoy ? ' hoy' : ''}${d === calSel ? ' sel' : ''}" aria-label="${d} de ${MESES[+mes.slice(5) - 1]}${conAlgo.has(d) ? ', con pagos' : ''}">${d}</button>`).join('');
-  if (calSel == null){ $('calDia').innerHTML = '<p class="hint">Los días con punto tienen un pago fijo o un sueldo. Toca un día para verlo.</p>'; return; }
+    : `<button type="button" data-dia="${d}" class="${conAlgo.has(d) ? 'hay' : ''}${`${mes}-${pad(d)}` === hoy ? ' hoy' : ''}${d === calSel ? ' sel' : ''}" aria-label="${esc(tx('cal.dia', {d, mes: Textos.mes(+mes.slice(5) - 1)}) + (conAlgo.has(d) ? tx('cal.conPagos') : ''))}">${d}</button>`).join('');
+  if (calSel == null){ $('calDia').innerHTML = `<p class="hint">${esc(tx('cal.hint'))}</p>`; return; }
   const delDia = items.filter(x => +x.fecha.slice(8, 10) === calSel);
-  $('calDia').innerHTML = `<h4>${calSel} de ${MESES[+mes.slice(5) - 1]}</h4>` + (delDia.length ? `<ul class="list prox">${delDia.map(filaProximo).join('')}</ul>` : '<p class="hint">Nada programado este día.</p>');
+  $('calDia').innerHTML = `<h4>${esc(tx('cal.dia', {d: calSel, mes: Textos.mes(+mes.slice(5) - 1)}))}</h4>` + (delDia.length ? `<ul class="list prox">${delDia.map(filaProximo).join('')}</ul>` : `<p class="hint">${esc(tx('cal.nada'))}</p>`);
 }
 const moverMes = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 $('verCal').addEventListener('click', () => { calMes = mesHoy(); calSel = null; pintarCal(); $('calDlg').showModal(); });
@@ -252,16 +251,16 @@ function pintarAsesor(){
   $('asesorCard').hidden = !asesorDoc;
   if (!asesorDoc) return;
   const fmt = n => Dinero.formato(+n || 0, asesorDoc.moneda || 'USD');
-  $('asesorLista').innerHTML = (asesorDoc.categorias || []).map(c => `<li><span><b>${esc(c.nombre)}</b><small>${c.clase === 'fijo' ? 'Fijo' : 'Día a día'}</small></span><span>${esc(fmt(c.limite))}</span></li>`).join('');
+  $('asesorLista').innerHTML = (asesorDoc.categorias || []).map(c => `<li><span><b>${esc(c.nombre)}</b><small>${esc(tx(c.clase === 'fijo' ? 'clase.fijo' : 'clase.dia'))}</small></span><span>${esc(fmt(c.limite))}</span></li>`).join('');
 }
 $('asesorEmpezar').addEventListener('click', async () => {
   if (!asesorDoc) return;
   const b = $('asesorEmpezar'); b.disabled = true; aviso('asesorMsg', '');
-  try { await App.datos.guardarConfigEntera(Migracion.desdeAsesor(asesorDoc, hoyStr())); }
-  catch(err){ b.disabled = false; return aviso('asesorMsg', 'No se pudo guardar. Revisa tu conexión.', true); }
+  try { await App.datos.guardarConfigEntera({...Migracion.desdeAsesor(asesorDoc, hoyStr()), ...idiomaElegido()}); }
+  catch(err){ b.disabled = false; return aviso('asesorMsg', tx('comun.errConexion'), true); }
   try { await App.datos.borrarPresupuestoDelAsesor(); } catch(err){ /* queda guardado igual; no se vuelve a ofrecer porque ya hay configuración */ }
   asesorDoc = null; b.disabled = false; $('asesorCard').hidden = true;
-  toast('Listo: tu presupuesto quedó guardado.');
+  toast(tx('hoy.asesor.listo'));
 });
 
 App.vistas.hoy = {pintar: pintarHoy};

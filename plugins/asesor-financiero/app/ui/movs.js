@@ -1,21 +1,20 @@
 // Hoja de movimientos: lo que hay detrás de una categoría, un grupo, un mes o una búsqueda, junto por comercio o
 // por fecha. Tocar un movimiento abre la hoja para corregirlo. Se vuelve a pintar sola cuando cambian los datos.
 App.movs = (() => {
-  const ORIGEN = {extracto: 'extracto', manual: 'a mano', voz: 'por voz', fijo: 'pago fijo', sueldo: 'sueldo', foto: 'foto', captura: 'captura'};
+  const ORIGEN = new Set(['extracto', 'manual', 'voz', 'fijo', 'sueldo', 'foto', 'captura']);
   const TODOS = ['gasto', 'ingreso', 'ahorro'];
   let q = null, orden = 'comercio';
   const abiertos = new Set();
-  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
   // La línea de abajo de un movimiento: categoría (si hace falta), de dónde vino y marcas.
   function meta(g, conCategoria){
     const partes = [];
-    if (conCategoria) partes.push(g.tipo === 'ahorro' ? '→ ahorro' : catNombre(g.categoria));
-    if (ORIGEN[g.origen]) partes.push(ORIGEN[g.origen]);
+    if (conCategoria) partes.push(g.tipo === 'ahorro' ? tx('movs.aAhorro') : catNombre(g.categoria));
+    if (ORIGEN.has(g.origen)) partes.push(tx('origen.' + g.origen));
     let tags = '';
-    if (g.ejemplo) tags += '<span class="tag">ejemplo</span>';
-    if (g.fecha > hoyStr()) tags += '<span class="tag">programado</span>';
-    if (g.editado) tags += '<span class="tag">corregido</span>';
+    if (g.ejemplo) tags += `<span class="tag">${esc(tx('tag.ejemplo'))}</span>`;
+    if (g.fecha > hoyStr()) tags += `<span class="tag">${esc(tx('tag.programado'))}</span>`;
+    if (g.editado) tags += `<span class="tag">${esc(tx('tag.corregido'))}</span>`;
     return esc(partes.join(' · ')) + tags;
   }
   const montoTxt = g => `<span class="m ${g.tipo === 'ingreso' ? 'in' : g.tipo === 'ahorro' ? 'ah' : ''}">${g.tipo === 'ingreso' ? '+' : ''}${esc(money(+g.monto || 0))}</span>`;
@@ -35,12 +34,12 @@ App.movs = (() => {
     const gastos = l.filter(g => g.tipo !== 'ingreso' && g.tipo !== 'ahorro'), entro = Desglose.total(l.filter(g => g.tipo === 'ingreso'));
     $('movsTit').textContent = q.titulo;
     const partes = [];
-    if (gastos.length) partes.push(`${money(Desglose.total(gastos))} en ${plural(gastos.length, 'gasto', 'gastos')}`);
-    if (entro) partes.push(`entró ${money(entro)}`);
-    $('movsSub').textContent = (partes.join(' · ') || 'Nada por aquí') + (q.periodo ? ` · ${q.periodo}` : '') + '.';
+    if (gastos.length) partes.push(tx('movs.enGastos', {monto: money(Desglose.total(gastos)), n: gastos.length}));
+    if (entro) partes.push(tx('movs.entro', {monto: money(entro)}));
+    $('movsSub').textContent = (partes.join(' · ') || tx('movs.nada')) + (q.periodo ? ` · ${q.periodo}` : '') + '.';
     document.querySelectorAll('#movsDlg [data-orden]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.orden === orden)));
     $('movsOrden').hidden = !l.length;
-    if (!l.length){ $('movsLista').innerHTML = `<p class="hint">${esc(q.vacio || 'No hay movimientos aquí en este período.')}</p>`; return; }
+    if (!l.length){ $('movsLista').innerHTML = `<p class="hint">${esc(q.vacio || tx('movs.vacio'))}</p>`; return; }
     if (orden === 'fecha'){ $('movsLista').innerHTML = `<ul class="list toca">${Desglose.porFecha(l).map(g => fila(g, {conCategoria: conCat})).join('')}</ul>`; return; }
     $('movsLista').innerHTML = '<ul class="clist">' + Desglose.porComercio(l).map(c => {
       if (c.n === 1){
@@ -49,7 +48,7 @@ App.movs = (() => {
       }
       const ab = abiertos.has(c.clave), signo = c.movs.every(g => g.tipo === 'ingreso') ? '+' : '';
       return `<li class="${ab ? 'abierto' : ''}"><button type="button" class="com" data-com="${esc(c.clave)}" aria-expanded="${ab}"><span class="n"><span class="t">${esc(c.nombre)}</span>`
-        + `<small>${c.n} veces · la última el ${esc(fechaCorta(c.ultima))}</small></span><span class="m">${signo}${esc(money(c.total))}</span><span class="ch" aria-hidden="true">›</span></button>`
+        + `<small>${esc(tx('movs.veces', {n: c.n, fecha: fechaCorta(c.ultima)}))}</small></span><span class="m">${signo}${esc(money(c.total))}</span><span class="ch" aria-hidden="true">›</span></button>`
         + `<ul class="list toca sub"${ab ? '' : ' hidden'}>${c.movs.map(g => fila(g, {conCategoria: conCat})).join('')}</ul></li>`;
     }).join('') + '</ul>';
   }
