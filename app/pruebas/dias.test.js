@@ -59,3 +59,12 @@ test('un mes confirmado (por ejemplo, cargado de extractos) no deja días pendie
   assert.deepEqual(r.fechas, ['2026-10-30', '2026-10-31', '2026-12-01', '2026-12-02']);
   assert.equal(D.racha({inicio: '2026-10-30', hoy: '2026-12-01', diasDocs: {}, movimientos: [], mesesDocs}), 30);
 });
+
+test('rangos en inglés', () => {
+  const Textos = require('../logica/textos.js');
+  Textos.ponerIdioma('en');
+  try {
+    assert.equal(D.rangos(['2026-12-08', '2026-12-09', '2026-12-10']), 'Dec 8–10');
+    assert.equal(D.rangos(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-03', '2026-12-05', '2026-12-06']), 'Nov 29 to Dec 1, Dec 3 and Dec 5–6');
+  } finally { Textos.ponerIdioma('es'); }
+});

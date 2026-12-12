@@ -1,9 +1,14 @@
 // Arranque: conexión con los datos y repintado. La barra de abajo vive en ui/nav.js.
+// Las claves del estado de la conexión quedan guardadas para volver a escribirlas si cambia el idioma.
+let motivoSinDatos = null, estadoDb = 'estado.db.conectando';
+function pintarDb(){ if (estadoDb) $('eDb').innerHTML = hx(estadoDb); }
 function sinDatos(motivo){
-  $('sub').textContent = motivo; $('sub').dataset.error = '1';
-  $('hoyLbl').textContent = 'Sin conexión con tus datos'; $('hoyNum').hidden = true; $('hoySub').textContent = '';
-  $('eDb').innerHTML = 'Datos guardados: <span class="no">no conectados</span>.';
+  motivoSinDatos = motivo;
+  $('sub').textContent = tx(motivo); $('sub').dataset.error = '1';
+  $('hoyLbl').textContent = tx('app.sinConexion'); $('hoyNum').hidden = true; $('hoySub').textContent = '';
+  estadoDb = 'estado.db.no'; pintarDb();
 }
+App.idioma.alCambiar(() => { if (motivoSinDatos) sinDatos(motivoSinDatos); pintarDb(); });
 
 // La app de otra persona, o sin sesión: un aviso claro en lugar de la app vacía.
 function mostrarAjena(){
@@ -13,15 +18,15 @@ function mostrarAjena(){
 
 (async () => {
   const c = window.claude;
-  if (!c?.use) return sinDatos('Abre esta página desde Claude, con tu cuenta, para ver tus datos.');
-  const t = setTimeout(() => { if (!E.listo.cfg || !E.listo.movs) sinDatos('Tus datos tardan en llegar. Revisa la conexión y vuelve a abrir la página.'); }, 10000);
-  if (!(await App.datos.conectar()).ok){ clearTimeout(t); return mostrarAjena(); }
-  const conectado = () => { if (E.listo.cfg && E.listo.movs){ clearTimeout(t); $('eDb').innerHTML = 'Datos guardados: <span class="ok">conectados a tu cuenta de Claude</span>.'; } };
+  if (!c?.use) return sinDatos('app.abrirDesdeClaude');
+  const espera = setTimeout(() => { if (!E.listo.cfg || !E.listo.movs) sinDatos('app.tardan'); }, 10000);
+  if (!(await App.datos.conectar()).ok){ clearTimeout(espera); return mostrarAjena(); }
+  const conectado = () => { if (E.listo.cfg && E.listo.movs){ clearTimeout(espera); estadoDb = 'estado.db.ok'; pintarDb(); } };
   const despues = () => { conectado(); App.repintar(); App.datos.mantener(); };
   App.datos.suscribir({
-    config(cfg){ E.cfg = cfg; if (cfg?.moneda) setMoney(cfg.moneda); E.listo.cfg = true; despues(); },
+    config(cfg){ E.cfg = cfg; if (cfg?.moneda) setMoney(cfg.moneda); E.listo.cfg = true; App.idioma.conConfig(cfg); despues(); },
     movimientos(lista){ E.movs = lista; E.listo.movs = true; despues(); },
     meses(m, fresco){ E.meses = m; E.mesesFresco = fresco; E.listo.meses = true; despues(); },
     dias(m){ E.dias = m; E.listo.dias = true; despues(); }
-  }, () => { clearTimeout(t); sinDatos('No tengo permiso para leer estos datos.'); });
+  }, () => { clearTimeout(espera); sinDatos('app.sinPermiso'); });
 })();

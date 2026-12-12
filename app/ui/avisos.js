@@ -3,7 +3,7 @@
 App.avisos = (() => {
   let revisada = false;
   const insistencia = () => E.cfg?.insistencia || 'normal';
-  const nombre = a => a.id === '_dia' ? 'el día a día' : a.nombre;
+  const nombre = a => a.id === '_dia' ? tx('avisos.elDia') : a.nombre;
   function lista(){
     if (!E.listo.cfg || !E.listo.movs || !E.cfg) return null;
     return Ritmo.avisos({categorias: E.cfg.categorias || [], movimientos: E.movs, mes: mesHoy(), inicio: E.cfg.inicio, tolerancia: Ritmo.tolerancia(E.cfg)});
@@ -14,7 +14,7 @@ App.avisos = (() => {
     if (!top){ f.hidden = true; return; }
     f.hidden = !(App.nav.actual === 'hoy' || insistencia() === 'muy');
     f.classList.toggle('pasado', top.nivel === 'pasado');
-    f.textContent = top.nivel === 'pasado' ? `Te pasaste en ${nombre(top)} por ${money(top.gastado - top.limite)}.` : `Vas en el ${Math.round(top.pct)}% de ${nombre(top)}.`;
+    f.textContent = top.nivel === 'pasado' ? tx('avisos.pasado', {nombre: nombre(top), monto: money(top.gastado - top.limite)}) : tx('avisos.va', {pct: Math.round(top.pct), nombre: nombre(top)});
   }
   function revisarPantalla(){
     if (revisada) return;
@@ -24,7 +24,7 @@ App.avisos = (() => {
     let visto = null; try { visto = localStorage.getItem('avisoVisto'); } catch(e){}
     if (!Ritmo.debeMostrarPantalla({insistencia: insistencia(), hayPasado: pasados.length > 0, hoy, vistoEl: visto})) return;
     const a = pasados[0];
-    $('pantallaTit').textContent = `Te pasaste ${money(a.gastado - a.limite)} en ${nombre(a)}`;
+    $('pantallaTit').textContent = tx('avisos.pantalla', {monto: money(a.gastado - a.limite), nombre: nombre(a)});
     const ritmo = Ritmo.puedesGastarHoy({categorias: E.cfg.categorias || [], movimientos: E.movs, hoy, inicio: E.cfg.inicio});
     $('pantallaTxt').textContent = Ritmo.consejo({ritmo, avisos: l, categorias: E.cfg.categorias || [], fmt: money});
     $('pantalla').showModal();

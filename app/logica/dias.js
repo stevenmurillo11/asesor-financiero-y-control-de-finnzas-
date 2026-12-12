@@ -1,7 +1,7 @@
 // Días por anotar, racha de días anotados y cómo escribir una lista de fechas. Sin dependencias fuera de Calculos.
 (function (root) {
   const C = () => root.Calculos || (typeof require !== 'undefined' ? require('./calculos.js') : null);
-  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const T = () => root.Textos || (typeof require !== 'undefined' ? require('./textos.js') : null);
   const mover = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
   const esPropio = m => !m.ejemplo && (!m.origen || ['manual', 'voz', 'foto'].includes(m.origen));
@@ -43,9 +43,11 @@
       const t = tramos[tramos.length - 1];
       if (t && mover(t[1], 1) === f) t[1] = f; else tramos.push([f, f]);
     }
-    const dia = f => +f.slice(8, 10), mes = f => MES[+f.slice(5, 7) - 1];
-    const txt = tramos.map(([a, b]) => a === b ? `${dia(a)} ${mes(a)}` : a.slice(0, 7) === b.slice(0, 7) ? `${dia(a)} al ${dia(b)} ${mes(b)}` : `${dia(a)} ${mes(a)} al ${dia(b)} ${mes(b)}`);
-    return txt.length < 2 ? txt.join('') : txt.slice(0, -1).join(', ') + ' y ' + txt[txt.length - 1];
+    const dia = f => +f.slice(8, 10), mes = f => T().mes(+f.slice(5, 7) - 1, true), t = (k, d) => T().t(k, d);
+    const txt = tramos.map(([a, b]) => a === b ? t('dias.r.uno', {d: dia(a), m: mes(a)})
+      : a.slice(0, 7) === b.slice(0, 7) ? t('dias.r.mismoMes', {a: dia(a), b: dia(b), m: mes(b)})
+      : t('dias.r.cruza', {a: dia(a), ma: mes(a), b: dia(b), mb: mes(b)}));
+    return txt.length < 2 ? txt.join('') : txt.slice(0, -1).join(', ') + t('comun.y') + txt[txt.length - 1];
   }
 
   const api = {esPropio, diasPendientes, racha, rangos};
