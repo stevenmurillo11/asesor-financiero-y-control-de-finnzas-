@@ -591,6 +591,9 @@ Lo que dijo la persona:
     'ay.as.txt': 'Lo que le contaste en el chat: {lista}. ¿Lo usas aquí?',
     'ay.as.listo': 'Listo: tus consejos usan lo que le contaste al asesor.',
     'ay.as.errBorrar': 'No se pudo borrar la copia. Revisa tu conexión.',
+
+    // Pantallas: elegir el idioma en Más
+    'mas.idioma.listo': 'Listo: español.',
   };
 
   const EN = {
@@ -1171,6 +1174,9 @@ What the person said:
     'ay.as.txt': 'What you told the advisor in the chat: {lista}. Use it here?',
     'ay.as.listo': 'Done: your tips now use what you told the advisor.',
     'ay.as.errBorrar': "Couldn't delete the copy. Check your connection.",
+
+    // Pantallas: elegir el idioma en Más
+    'mas.idioma.listo': 'Done: English.',
   };
 
   const TEXTOS = {es: ES, en: EN};

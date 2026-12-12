@@ -1,4 +1,4 @@
-// Pestaña Más: presupuesto, pagos fijos, sueldos, insistencia y privacidad.
+// Pestaña Más: presupuesto, pagos fijos, sueldos, insistencia, idioma y privacidad.
 // Cada cambio se guarda solo (un update del campo que cambió). No se repinta mientras la persona escribe.
 (() => {
   let firma = '', pendiente = false;
@@ -34,6 +34,7 @@
   }
 
   function pintar(){
+    marcarIdioma();
     if (!E.listo.cfg) return;
     pintarCuadre();
     const c = cfg();
@@ -146,6 +147,15 @@
     const v = ['suave', 'normal', 'muy'].includes(e.target.value) ? e.target.value : 'normal';
     try { await App.datos.guardarConfig({insistencia: v}); toast(tx('mas.insistencia.' + v)); }
     catch(err){ toast(tx('comun.noSeGuardo')); }
+  });
+
+  // Idioma: se ve con o sin presupuesto. Con presupuesto se guarda en la configuración; si no se puede, no cambia.
+  function marcarIdioma(){ for (const r of document.querySelectorAll('#masIdioma input[name=idioma]')) r.checked = r.value === Textos.idioma(); }
+  $('masIdioma').addEventListener('change', async e => {
+    if (e.target.name !== 'idioma') return;
+    try { await App.idioma.cambiar(e.target.value); toast(tx('mas.idioma.listo')); }
+    catch(err){ toast(tx('comun.noSeGuardo')); }
+    marcarIdioma();
   });
 
   App.vistas.mas = {pintar};
