@@ -27,7 +27,7 @@ Después abre Claude Code en esa carpeta y escribe "hola". Más opciones, inclui
 
 | Carpeta | Qué contiene |
 |---|---|
-| `plugins/asesor-financiero/` | El plugin: los avisos (al iniciar la sesión y antes de cada mensaje) y las skills `bienvenida`, `extractos`, `presupuesto`, `registro` y `chequeo-diario` |
+| `plugins/asesor-financiero/` | El plugin: los avisos (al iniciar la sesión y antes de cada mensaje) y las skills `bienvenida`, `extractos`, `presupuesto`, `registro`, `chequeo-diario` y `app-celular` (publica tu app del celular en tu cuenta de Claude) |
 | `ejemplos/luis/` | El perfil y el presupuesto que el plugin generó para Luis, una persona ficticia de prueba |
 | `ejemplos/valeria/` | Extractos ficticios de 5 meses (de un banco inventado) y lo que el plugin generó con ellos: movimientos clasificados, resumen, perfil y presupuesto. Sirven para probar el camino de los extractos sin usar datos reales |
 | `demo/` | La demo interactiva: la conversación de Luis paso a paso |
